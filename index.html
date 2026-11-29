@@ -2695,7 +2695,7 @@ $('tvp-body').addEventListener('change', e => {
 });
 $('tvp-body').addEventListener('scroll', e => { if (e.target.classList?.contains('track')) syncCar(e.target.parentElement); }, true);
 window.addEventListener('resize', () => { if (!$('view-tvp').hidden) document.querySelectorAll('#tvp-body .car').forEach(syncCar); });
-$('tvp-back').addEventListener('click', () => { show('cart'); renderAll(); if (tvpFirst) announceCart(); else $('svc-' + (tvpMode === 'biz' ? 'biz' : 'tv'))?.scrollIntoView({block:'center'}); });
+$('tvp-back').addEventListener('click', () => { ctxOut(); show('cart'); renderAll(); if (tvpFirst) announceCart(); else $('svc-' + (tvpMode === 'biz' ? 'biz' : 'tv'))?.scrollIntoView({block:'center'}); });
 
 /* ---------- client question + login ---------- */
 let isClient = false, cmOpener = null;
@@ -2840,7 +2840,7 @@ function renderServices(){
         </div>
       </section>`;
     }
-    return `<article class="svc" id="svc-${s.id}">
+    return `<article class="svc" id="${(state.added[s.id] || []).length ? 'offer' : 'svc'}-${s.id}">
       <div class="ico">${SVC_ICON[s.id] ? `<img src="assets/cart/${SVC_ICON[s.id]}" alt="">` : ICONS[s.icon]}</div>
       <div>${s.id === 'mob' && !isClient ? `<span class="bbadge">Rabat za łączenie do ${zl(BUNDLE_DISCOUNT)}/mies.</span>` : ''}<h3>${s.title}</h3>${PERSONAL[s.id] ? pBadges(s.id) : ''}<div class="d">${s.desc}</div>${['tv', 'mob'].includes(s.id) ? `<div class="from num">od +${fmt(minP)}/mies.</div>` : ''}</div>
       <button class="btn-s" type="button" data-open="${s.id}">+ Dodaj</button>
@@ -2848,7 +2848,8 @@ function renderServices(){
     </article>`;
   };
   const ORDER = isB2B ? ['pak', 'biz', 'tv', 'dek', 'multi'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
-  const group = (title, sub, ids) => { ids = ids.filter(id => !has(id)); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id))).join('')}` : ''; };
+  const lacks = id => !has(id) || (ADDR_SVC.includes(id) && state.nets.some(n => !netSvc(n, id).length));
+  const group = (title, sub, ids) => { ids = ids.filter(lacks); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id))).join('')}` : ''; };
   const devs = state.devs || [];
   const devCard = devs.length ? `<section class="card" id="svc-devs" style="--tint:var(--t-dek)" aria-label="Urządzenia">
       <div class="card-h"><h2>Urządzenia <span class="incart">✓ W koszyku</span></h2></div>
@@ -2863,9 +2864,16 @@ function renderServices(){
     + group('To może ci się przydać', '', ['multi']);
   /* services keep the order they were added in, so the newest sits right above 'Dodaj do pakietu' */
   const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && id === 'pak'));
-  $('services').innerHTML = added.map(id => card(svcById(id))).join('') + devCard
+  /* cards of the services added under a second internet (same look, its own address) */
+  const netCards = state.nets.map(n => ADDR_SVC.filter(id => netSvc(n, id).length).map(id => {
+    const keep = state.added[id]; state.added[id] = netSvc(n, id); cardAddr = n.id;
+    const h = card(svcById(id)).replace(`id="svc-${id}"`, `id="svc-${id}-${n.id}"`);
+    cardAddr = null; if (keep) state.added[id] = keep; else delete state.added[id];
+    return `<div class="addr-cards" data-addr="${n.id}">${h}</div>`;
+  }).join('')).join('');
+  $('services').innerHTML = added.map(id => card(svcById(id))).join('') + netCards + devCard
     + (offers ? `<div class="offers">${offers}</div>` : '');
-  const n = 1 + state.nets.length + ORDER.filter(has).length;
+  const n = 1 + state.nets.length + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
   $('mine-n').textContent = `· ${n} ${n === 1 ? 'usługa' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'usługi' : 'usług'}`;
   /* a service that just moved into the cart gets scrolled to and flashed */
   const moved = added.filter(id => !mineBefore.includes(id));
@@ -2875,12 +2883,18 @@ function renderServices(){
   }
   const go = b => b.dataset.open === 'tv' ? openTvp() : b.dataset.open === 'biz' ? openBiz() : openPanel(b.dataset.open, b);
   $('services').querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.open;
-    if (ADDR_SVC.includes(id) && state.nets.length && !(state.added[id] || []).length) return askAddr(id, () => go(b), b);
+    const id = b.dataset.open, na = b.closest('[data-addr]')?.dataset.addr;
+    if (na){ ctxIn(na); return go(b); }
+    /* '+ Dodaj' with 2+ internets: ask for the address first (only those without this service are offered) */
+    if (ADDR_SVC.includes(id) && state.nets.length && !b.closest('.card')) return askAddr(id, v => { ctxIn(v); go(b); }, b);
     go(b);
   }));
-  $('services').querySelectorAll('[data-reassign]').forEach(b => b.addEventListener('click', () => askAddr(b.dataset.reassign, () => { renderAll(); toast(`${svcById(b.dataset.reassign).title}: ${svcAddr(b.dataset.reassign)}`, false); }, b)));
-  $('services').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeSvc(b.dataset.remove)));
+  $('services').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
+    const na = b.closest('[data-addr]')?.dataset.addr, id = b.dataset.remove;
+    if (!na) return removeSvc(id);
+    const n = state.nets.find(x => x.id === na); n.svc[id] = []; fresh = new Set(); renderAll();
+    toast(`Usunięto: ${svcById(id).title} (${n2Addr(n.addr)})`, false);
+  }));
   $('services').querySelectorAll('[data-line-edit]').forEach(b => b.addEventListener('click', () => openMobPanel(b, b.dataset.lineEdit)));
   $('services').querySelectorAll('[data-vas-del]').forEach(b => b.addEventListener('click', () => {
     const [lid, vid] = b.dataset.vasDel.split(':'), l = state.lines.find(x => x.id === lid);
@@ -2957,6 +2971,11 @@ function renderSummary(){
               {key:`router2:${n.id}`, label:`Modem ${md.name} (${where})`, steps:flat(modemPrice(md, n.speed))});
     o.push({key:`akt2:${n.id}`, label:`Opłata aktywacyjna za Światłowód (${where})`, value:fmt(actFee()), n:actFee()},
            ...n.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {key:`inst2:${n.id}:${id}`, label:`${x.name} (${where})`, value:fmt(x.price), n:x.price}; }));
+    for (const id of ADDR_SVC) for (const oid of netSvc(n, id)){
+      const op = svcById(id).options.find(x => x.id === oid), label = `${op.name} (${where})`;
+      if (op.per === 'm') rows.push({key:`${id}:${oid}@${n.id}`, label, steps:optSteps(op)});
+      else o.push({key:`${id}:${oid}@${n.id}`, label, value:fmt(op.price), n:op.price});
+    }
     const pk2 = isB2B ? pakOfNet(n) : null;
     if (pk2) rows.push(...pakNetRows(pk2, n.pak).map(r => ({...r, key:`${r.key}@${n.id}`, label:`${r.label} (${where})`})));
   }
@@ -3079,28 +3098,44 @@ function renderAll(){ if (isB2B) renderSpeeds(); $('cli-note').hidden = !isClien
 let draft = null;
 /* another internet at a different address: address check first, then the usual configuration */
 const N2_CITIES = {Warszawa:['Marszałkowska', 'Puławska', 'Grochowska'], Kraków:['Długa', 'Karmelicka', 'Wielicka'], Gdańsk:['Grunwaldzka', 'Długa'], Wrocław:['Legnicka', 'Powstańców Śląskich']};
-/* with more than one internet, TV, decoder and Multiroom belong to one chosen address (state.assign[id] = 'main' or a second internet's id) */
+/* with more than one internet, each address has its own TV, decoder and Multiroom: the first internet's in state.added, a second one's in n.svc */
 const ADDR_SVC = ['tv', 'dek', 'multi'];
 const mainAddr = () => isB2B ? bAddress() : avAddress();
-const svcAddr = id => { const a = (state.assign || {})[id], n = a && a !== 'main' ? state.nets.find(x => x.id === a) : null; return n ? n2Addr(n.addr) : mainAddr(); };
-const addrSuffix = id => ADDR_SVC.includes(id) && state.nets.length ? ` (${svcAddr(id)})` : '';
-const addrTag = id => ADDR_SVC.includes(id) && state.nets.length ? `<p class="addr-tag"><span>Dla internetu: <b>${svcAddr(id)}</b></span><button type="button" data-reassign="${id}">Zmień adres</button></p>` : '';
+const netSvc = (n, id) => (n.svc || {})[id] || [];
+const addrSuffix = id => ADDR_SVC.includes(id) && state.nets.length ? ` (${mainAddr()})` : '';
+let cardAddr = null;   // set while a second internet's service cards are drawn
+const addrTag = id => ADDR_SVC.includes(id) && state.nets.length ? `<p class="addr-tag"><span>Dla internetu: <b>${cardAddr ? n2Addr(state.nets.find(x => x.id === cardAddr).addr) : mainAddr()}</b></span></p>` : '';
+/* while a panel or the TV screen works on a second internet, its services are swapped into state.added and swapped back on close */
+let addrCtx = null, ctxSaved = null, ctxDirty = false;
+function ctxIn(netId){
+  if (!netId || netId === 'main') return;
+  const n = state.nets.find(x => x.id === netId); if (!n) return;
+  addrCtx = netId; ctxDirty = true; ctxSaved = {};
+  for (const id of ADDR_SVC){ ctxSaved[id] = state.added[id]; if (netSvc(n, id).length) state.added[id] = [...netSvc(n, id)]; else delete state.added[id]; }
+}
+function ctxOut(){
+  if (!addrCtx) return;
+  const n = state.nets.find(x => x.id === addrCtx);
+  if (n){ n.svc = n.svc || {}; for (const id of ADDR_SVC) n.svc[id] = [...(state.added[id] || [])]; }
+  for (const id of ADDR_SVC){ if (ctxSaved[id]) state.added[id] = ctxSaved[id]; else delete state.added[id]; }
+  addrCtx = null; ctxSaved = null; setTimeout(() => { ctxDirty = false; }, 0);
+}
 let amSvc = null, amThen = null, amOpener = null;
 function askAddr(id, then, opener){
   amSvc = id; amThen = then; amOpener = opener;
-  const cur = (state.assign || {})[id] || '';
-  $('am-lead').textContent = `${svcById(id).title} – masz w koszyku ${state.nets.length + 1} internety. Usługę przypiszemy do wybranego adresu.`;
-  $('am-b').innerHTML = [{v:'main', a:mainAddr()}, ...state.nets.map(n => ({v:n.id, a:n2Addr(n.addr)}))].map((x, i) =>
-    `<label class="rbx"><input type="radio" name="am" value="${x.v}" ${cur === x.v ? 'checked' : ''}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Internet ${i + 1}</b><span>${x.a}</span></span></label>`).join('');
-  $('am-ok').disabled = !cur; $('am').hidden = false;
-  setTimeout(() => $('am-b').querySelector('input').focus(), 30);
+  const all = [{v:'main', a:mainAddr(), has:(state.added[id] || []).length > 0}, ...state.nets.map(n => ({v:n.id, a:n2Addr(n.addr), has:netSvc(n, id).length > 0}))];
+  const free = all.map((x, i) => ({...x, i})).filter(x => !x.has);
+  $('am-lead').textContent = `${svcById(id).title} – masz w koszyku ${all.length} internety. Wybierz adres, pod który dodać usługę.`;
+  $('am-b').innerHTML = free.map(x =>
+    `<label class="rbx"><input type="radio" name="am" value="${x.v}" ${free.length === 1 ? 'checked' : ''}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Internet ${x.i + 1}</b><span>${x.a}</span></span></label>`).join('');
+  $('am-ok').disabled = free.length !== 1; $('am').hidden = false;
+  setTimeout(() => $('am-b').querySelector('input')?.focus(), 30);
 }
 function closeAm(){ $('am').hidden = true; amOpener?.focus({preventScroll:true}); }
 $('am-b').addEventListener('change', () => $('am-ok').disabled = false);
 $('am-ok').addEventListener('click', () => {
   const v = $('am-b').querySelector('input:checked')?.value; if (!v) return;
-  state.assign = {...(state.assign || {}), [amSvc]: v};
-  $('am').hidden = true; const then = amThen; amThen = null; then?.();
+  $('am').hidden = true; const then = amThen; amThen = null; then?.(v);
 });
 $('am-x').addEventListener('click', closeAm); $('am-cancel').addEventListener('click', closeAm);
 $('am').addEventListener('click', e => { if (e.target === $('am')) closeAm(); });
@@ -3198,7 +3233,6 @@ $('nets-extra').addEventListener('click', e => {
 function removeNet2(id){
   undoState = JSON.parse(JSON.stringify(state));
   state.nets = state.nets.filter(n => n.id !== id); fresh = new Set();
-  for (const k of Object.keys(state.assign || {})) if (state.assign[k] === id) state.assign[k] = 'main';
   if (panelSvc) closePanel();
   renderSpeeds(); renderAll(); toast('Usunięto internet');
 }
@@ -3870,6 +3904,7 @@ function removeDev(){
   fresh = new Set(); closePanel(); renderAll(); toast('Usunięto urządzenie');
 }
 function closePanel(){
+  ctxOut();
   $('scrim').classList.remove('on'); $('panel').classList.remove('on'); document.body.classList.remove('side-open');
   setTimeout(() => { $('scrim').hidden = true; $('panel').hidden = true; }, 300);
   const id = panelSvc && panelSvc.id; panelSvc = null; pakFromLP = false; pakNet = null;
@@ -3951,6 +3986,7 @@ function removeSvc(id){
 }
 let toastTimer;
 function toast(t, undo = true){
+  if (ctxDirty) undo = false;
   $('toast-t').textContent = t; $('toast-undo').hidden = !undo; $('toast').classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 5000);
 }
