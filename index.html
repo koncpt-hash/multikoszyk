@@ -2111,7 +2111,7 @@ const SERVICES = [
   {id:'tv', icon:'tv', tint:'--t-tv', title:'Pakiety TV i streamingi', desc:'120+ kanałów, dekoder 4K i Amazon Prime w pakiecie', mode:'multi',
    lead:'Wybierz jeden lub kilka pakietów', options:[
     /* price = umowa na 24 mies., priceBez = umowa bezterminowa; group = można mieć tylko 1 pakiet z grupy */
-    {id:'tvap', name:'Extra TV i Prime Video z Amazon Prime', meta:'230 kanałów i Amazon Prime', price:45, steps:TV_STEPS, per:'m', group:'base',
+    {id:'tvap', name:'Extra TV z Amazon Prime', meta:'230 kanałów i Amazon Prime', price:45, steps:TV_STEPS, per:'m', group:'base',
      img:'extra-prime.jpg', logo:'logo-prime.svg', ds:'Lorem ipsum dolor sit amet'},
     {id:'extra', name:'Extra TV', meta:'Nawet 219 kanałów TV, w tym Eleven Sports', priceBez:25, per:'m', group:'base',
      img:'extra-tv.jpg', logo:'logo-tv.svg', ds:'Nawet 219 kanałów TV, w tym Eleven Sports!'},
@@ -2157,8 +2157,6 @@ const SERVICES = [
     {id:'mr', name:'Multiroom', meta:'Drugi telewizor w domu', price:15, per:'m'}]}
 ];
 const svcById = id => SERVICES.find(s => s.id === id);
-/* business carts call this package 'Extra TV z Amazon Prime'; B2C keeps the full name */
-Object.defineProperty(svcById('tv').options.find(o => o.id === 'tvap'), 'name', {get: () => isB2B ? 'Extra TV z Amazon Prime' : 'Extra TV i Prime Video z Amazon Prime'});
 const SVC_ICON = {tv:'ic-tv.svg', mob:'ic-sim.svg', dek:'ic-dekoder.svg', multi:'ic-multiroom.svg'};
 const TV_LOGOS = [['lg-prime.svg', 'Amazon Prime'], ['lg-canal.png', 'CANAL+ Seriale'], ['lg-hbo.svg', 'HBO Max'], ['lg-disney.svg', 'Disney+'], ['lg-sky.svg', 'SkyShowtime'], ['lg-netflix.svg', 'Netflix']];
 /* installation add-ons live in the internet sidebar */
@@ -2819,8 +2817,8 @@ function renderSpeeds(){
         <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${isB2B ? bAddress() : avAddress()}</small></dd>${zBtn('id="net-change"')}</div>
         <div><dt>Umowa</dt><dd>${state.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, state.speed))}/mies.</small></dd></div>
-        ${tvRow(id => state.added[id] || [], '')}
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
+        ${tvRow(id => state.added[id] || [], '')}
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakServices(pk)}${pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</small><small>${fmt(pakTotal(pk))}/mies.</small>${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
       </dl>
@@ -3235,8 +3233,8 @@ function renderNets(){
         <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${n2Addr(n.addr)}</small></dd>${zBtn(`data-net2="${n.id}"`)}</div>
         <div><dt>Umowa</dt><dd>${n.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, n.speed))}/mies.</small></dd></div>
-        ${tvRow(id => netSvc(n, id), n.id)}
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
+        ${tvRow(id => netSvc(n, id), n.id)}
         ${isB2B ? (pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakNetList(pk, n.pak)}</small><small>${fmt(pakNetRows(pk, n.pak).reduce((a, r) => a + r.steps[0][2], 0))}/mies.</small></dd>${zBtn(`data-net2-pak="${n.id}"`)}</div>`
           : `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">+ Dodaj</button></div>`) : ''}
       </dl>
