@@ -3000,7 +3000,7 @@ $('pay').addEventListener('click', e => {
   payOpen.has(b.dataset.pg) ? payOpen.delete(b.dataset.pg) : payOpen.add(b.dataset.pg);
   renderSummary(); $('pay').querySelector(`[data-pg="${b.dataset.pg}"]`)?.focus();
 });
-function renderAll(){ if (isB2B) renderSpeeds(); $('cli-note').hidden = !isClient || isB2B; $('b2b-note').hidden = $('vat-sw').hidden = !isB2B;
+function renderAll(){ if (isB2B) renderSpeeds(); $('cli-note').hidden = !isClient || isB2B; $('b2b-note').hidden = true; $('vat-sw').hidden = !isB2B; /* business VAT notice removed on request; the net/gross switch stays */
   $('b2b-vat').textContent = gross ? 'Wszystkie ceny w koszyku są cenami brutto – zawierają 23% VAT.' : 'Wszystkie ceny w koszyku są cenami netto – do kwot doliczymy 23% VAT.';
   $('vat-sw').querySelectorAll('[data-vat]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.vat === 'gross') === gross)); renderServices(); renderSummary(); if (!$('view-tvp').hidden) renderTvp(); }
 
