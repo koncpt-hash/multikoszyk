@@ -2790,7 +2790,7 @@ const zBtn = attrs => `<button class="${isB2B ? 'lnk-z' : 'btn-s'}" type="button
 const tvRow = (get, ctx) => {
   const items = isB2B ? ADDR_SVC.flatMap(id => get(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
   return `<div class="tv-row"><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small>
-    ${items.map(({id, o}) => `<span class="tvx"><span><b>${o.name}</b><small>${stepsText(optSteps(o))}</small></span><button class="lnk-z" type="button" data-inet-open="${id}" data-ctx="${ctx}">Zmień</button></span>`).join('')}</dd></div>`;
+    ${items.map(({id, o}, i) => `<span class="tvx"><span><b>${o.name}</b><small>${stepsText(optSteps(o))}</small></span>${id !== 'tv' || items.findIndex(x => x.id === 'tv') === i ? `<button class="lnk-z" type="button" data-inet-open="${id}" data-ctx="${ctx}">Zmień</button>` : ''}</span>`).join('')}</dd></div>`;
 };
 const tvFeeRows = get => isB2B ? ADDR_SVC.flatMap(id => get(id).map(oid => svcById(id).options.find(x => x.id === oid)).filter(o => o.per === 'm').map(o => ({label:o.name, steps:optSteps(o)}))) : [];
 document.addEventListener('click', e => {
