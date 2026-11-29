@@ -529,7 +529,7 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 /* two zones: what is already in the cart, then what can be added */
 .zone-h{margin:0;font-weight:700;font-size:24px;line-height:28px;color:#232323}
 .zone-h span{font-weight:500;font-size:16px;color:#666}
-.offers{display:flex;flex-direction:column;gap:12px;margin-top:20px;padding-top:24px;border-top:2px solid #ccc}
+.offers{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .offers > .zone-h + .sec-head h3{margin-top:4px}
 .incart{display:inline-block;vertical-align:2px;margin-left:8px;background:#fff;border-radius:4px;padding:2px 8px;font-weight:700;font-size:12px;line-height:18px;color:#17a02f}
 .card.flash{animation:flash 1.6s ease-out}
@@ -2843,7 +2843,7 @@ function renderServices(){
   /* services keep the order they were added in, so the newest sits right above 'Dodaj do pakietu' */
   const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && id === 'pak'));
   $('services').innerHTML = added.map(id => card(svcById(id))).join('') + devCard
-    + (offers ? `<div class="offers"><h2 class="zone-h">Dodaj do pakietu</h2>${offers}</div>` : '');
+    + (offers ? `<div class="offers">${offers}</div>` : '');
   const n = 1 + state.nets.length + ORDER.filter(has).length;
   $('mine-n').textContent = `· ${n} ${n === 1 ? 'usługa' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'usługi' : 'usług'}`;
   /* a service that just moved into the cart gets scrolled to and flashed */
