@@ -1739,6 +1739,7 @@ Paczka L (44 zł/mies. netto) to:
       <button class="bnav next" type="button" aria-label="Następne oferty">›</button>
     </div>
     <div class="bdots" id="avb-dots" aria-hidden="true"></div>
+    <div id="pkbox2-slot"></div>
   </section>
   <div data-clone-av="av-faq"></div>
   <div data-clone="lp-foot"></div>
@@ -2251,6 +2252,8 @@ const pkNote = () => `<button class="pk-note" type="button" data-pkm><span class
 /* Paczka L ad on the LP, two variants for the business to compare: A = condensed inside each dish, B = box under the dishes (?paczki=a opens A) */
 const PKL_TILES = [['cyber', 'CyberTarcza'], ['repair', 'Wsparcie zdalne'], ['ip', 'Stały adres IP'], ['sla', 'SLA 8H'], ['cloud', 'Backup 250 GB'], ['office', 'Orange Office'], ['laptop', 'Wsparcie Zaawansowane']];
 let pkVar = /[?&]paczki=a\b/.test(location.search) ? 'a' : 'b';
+/* version B: the same wide Paczka L box also under the offer cards after the address check */
+{ const c = $('pkbox').cloneNode(true); c.id = 'pkbox2'; $('pkbox2-slot').replaceWith(c); }
 /* Paczka L shows only once the Paczka S switch is on; TV is always there */
 const pkMini = () => `<div class="pk-mini"><p class="k">Na następnym kroku dodasz:</p>${lpb.pak ? `<b>Paczka L – zestaw 5 usług</b>
   <ul aria-label="Usługi do wyboru w Paczce L">${PKL_TILES.map(([ic, nm]) => `<li title="${nm}"><img src="assets/vas/${ic}.svg" alt="${nm}"></li>`).join('')}</ul>` : ''}
@@ -2477,6 +2480,7 @@ function renderAvb(){
   }).join('');
   $('avb-pak').checked = lpb.pak;
   $('avb-tv').closest('.tgl').hidden = $('avb-tvnote').hidden = pkVar !== 'b';
+  $('pkbox2').hidden = pkVar !== 'b';
   $('avb-tv').checked = lpb.tv && !bez; $('avb-tv').disabled = bez; $('avb-tv').closest('.tgl').classList.toggle('dis', bez);
   avbAlign(); avbNav();
 }
