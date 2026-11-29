@@ -139,6 +139,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pk-mini{align-items:center;text-align:center}
 .pk-mini ul{justify-content:center}
 .pk-mini .tvo{align-self:stretch;margin:6px -12px -12px;padding-top:10px;border-top:2px solid #fff;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pk-mini .tvo.solo{margin-top:0;padding-top:2px;border-top:0}
 .pk-mini .tvo img{display:block;width:100%;height:auto}
 .pk-mini .lnk{align-self:flex-start;background:none;border:0;padding:0;font:inherit;font-size:12px;line-height:16px;font-weight:700;color:#232323;text-decoration:underline;cursor:pointer}
 .avd .pk-mini{width:100%;margin-top:16px}
@@ -2250,9 +2251,10 @@ const pkNote = () => `<button class="pk-note" type="button" data-pkm><span class
 /* Paczka L ad on the LP, two variants for the business to compare: A = condensed inside each dish, B = box under the dishes (?paczki=a opens A) */
 const PKL_TILES = [['cyber', 'CyberTarcza'], ['repair', 'Wsparcie zdalne'], ['ip', 'Stały adres IP'], ['sla', 'SLA 8H'], ['cloud', 'Backup 250 GB'], ['office', 'Orange Office'], ['laptop', 'Wsparcie Zaawansowane']];
 let pkVar = /[?&]paczki=a\b/.test(location.search) ? 'a' : 'b';
-const pkMini = () => `<div class="pk-mini"><p class="k">Na następnym kroku dodasz:</p><b>Paczka L – zestaw 5 usług</b>
-  <ul aria-label="Usługi do wyboru w Paczce L">${PKL_TILES.map(([ic, nm]) => `<li title="${nm}"><img src="assets/vas/${ic}.svg" alt="${nm}"></li>`).join('')}</ul>
-  <div class="tvo"><b>Telewizja i Amazon Prime</b><img src="assets/b2b/tv-offer.svg" alt="Amazon Prime, Disney+, Netflix, CANAL+ Seriale, HBO Max, Polsat Sport Premium"></div></div>`;
+/* Paczka L shows only once the Paczka S switch is on; TV is always there */
+const pkMini = () => `<div class="pk-mini"><p class="k">Na następnym kroku dodasz:</p>${lpb.pak ? `<b>Paczka L – zestaw 5 usług</b>
+  <ul aria-label="Usługi do wyboru w Paczce L">${PKL_TILES.map(([ic, nm]) => `<li title="${nm}"><img src="assets/vas/${ic}.svg" alt="${nm}"></li>`).join('')}</ul>` : ''}
+  <div class="tvo ${lpb.pak ? '' : 'solo'}"><b>Telewizja i Amazon Prime</b><img src="assets/b2b/tv-offer.svg" alt="Amazon Prime, Disney+, Netflix, CANAL+ Seriale, HBO Max, Polsat Sport Premium"></div></div>`;
 function setPkVar(v){
   pkVar = v;
   document.querySelectorAll('[data-pvar]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pvar === v));
