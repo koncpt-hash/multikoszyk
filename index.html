@@ -571,6 +571,10 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .nrows dd{margin:0;flex:1;font-weight:700;color:#232323}
 .nrows dd small{display:block;font-weight:500;font-size:13px;color:#444}
 .nrows dd small.addr{color:#666;margin-top:2px}
+.nrows .lnk-z{flex:none;align-self:flex-start;background:none;border:0;padding:2px 0;font:inherit;font-weight:700;font-size:14px;color:#232323;text-decoration:underline;cursor:pointer}
+.nrows .tvx{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px solid #eee}
+.nrows .tvx > span{flex:1;min-width:0;display:flex;flex-direction:column}
+.nrows .tvx b{font-weight:700}
 .pk-chips{flex-direction:row;flex-wrap:wrap;margin-top:12px}
 .pk-chips .ai-chip{font-size:13px;min-height:36px;padding:6px 12px}
 .net-box .pbadges{margin-top:12px}
@@ -2695,7 +2699,7 @@ $('tvp-body').addEventListener('change', e => {
 });
 $('tvp-body').addEventListener('scroll', e => { if (e.target.classList?.contains('track')) syncCar(e.target.parentElement); }, true);
 window.addEventListener('resize', () => { if (!$('view-tvp').hidden) document.querySelectorAll('#tvp-body .car').forEach(syncCar); });
-$('tvp-back').addEventListener('click', () => { ctxOut(); show('cart'); renderAll(); if (tvpFirst) announceCart(); else $('svc-' + (tvpMode === 'biz' ? 'biz' : 'tv'))?.scrollIntoView({block:'center'}); });
+$('tvp-back').addEventListener('click', () => { ctxOut(); show('cart'); renderAll(); if (tvpFirst) announceCart(); else (isB2B && tvpMode === 'tv' ? $('speeds') : $('svc-' + (tvpMode === 'biz' ? 'biz' : 'tv')))?.scrollIntoView({block:'center'}); });
 
 /* ---------- client question + login ---------- */
 let isClient = false, cmOpener = null;
@@ -2781,6 +2785,19 @@ function announceCart(){
   toast(`W koszyku: Światłowód ${sp.name}${extra.length ? ' + ' + extra.join(', ') : ''}`, false);
 }
 
+/* business: chosen TV / decoder / Multiroom live in the Internet card's 'Telewizja' row, each with a 'Zmień' link */
+const zBtn = attrs => `<button class="${isB2B ? 'lnk-z' : 'btn-s'}" type="button" ${attrs}>Zmień</button>`;
+const tvRow = (get, ctx) => {
+  const items = isB2B ? ADDR_SVC.flatMap(id => get(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
+  return `<div class="tv-row"><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small>
+    ${items.map(({id, o}) => `<span class="tvx"><span><b>${o.name}</b><small>${stepsText(optSteps(o))}</small></span><button class="lnk-z" type="button" data-inet-open="${id}" data-ctx="${ctx}">Zmień</button></span>`).join('')}</dd></div>`;
+};
+const tvFeeRows = get => isB2B ? ADDR_SVC.flatMap(id => get(id).map(oid => svcById(id).options.find(x => x.id === oid)).filter(o => o.per === 'm').map(o => ({label:o.name, steps:optSteps(o)}))) : [];
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-inet-open]'); if (!b) return;
+  ctxIn(b.dataset.ctx); const id = b.dataset.inetOpen;
+  id === 'tv' ? openTvp() : openPanel(id, b);
+});
 /* what a package holds and costs, for the Internet card */
 const pakServices = o => o.id === 'pakL' && state.pakL ? [...PAK_L_FIXED.map(x => x.name), ...state.pakL.map(id => pklName(PAK_L_OPTS.find(x => x.id === id), state.pakLQty || {}))].join(' · ') : PAK_L_FIXED.map(x => x.name).join(' · ');
 const pakOfNet = n => n.pak ? svcById('pak').options.find(o => o.id === n.pak.id) : null;
@@ -2797,16 +2814,16 @@ function renderSpeeds(){
   $('speeds').innerHTML = `
     <div class="net-box">
       <dl class="nrows">
-        <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${isB2B ? bAddress() : avAddress()}</small></dd><button class="btn-s" type="button" id="net-change">Zmień</button></div>
+        <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${isB2B ? bAddress() : avAddress()}</small></dd>${zBtn('id="net-change"')}</div>
         <div><dt>Umowa</dt><dd>${state.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, state.speed))}/mies.</small></dd></div>
-        <div><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small></dd></div>
+        ${tvRow(id => state.added[id] || [], '')}
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
-        ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakServices(pk)}${pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</small><small>${fmt(pakTotal(pk))}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">Zmień</button></div>` : ''}
+        ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakServices(pk)}${pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</small><small>${fmt(pakTotal(pk))}/mies.</small>${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
       </dl>
       ${pBadges('net')}
-      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...(pk ? [{label:pk.name, steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
+      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...tvFeeRows(id => state.added[id] || []), ...(pk ? [{label:pk.name, steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...state.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {label:x.name, n:x.price}; })],
         state.period === '24' ? AFTER_24.net : null)}
     </div>`;
@@ -2817,8 +2834,8 @@ function renderSpeeds(){
 
 let mineBefore = [], quietRender = false;
 function renderServices(){
-  const card = s => {
-    const sel = state.added[s.id];
+  const card = (s, offer = false) => {
+    const sel = offer ? null : state.added[s.id];
     const minP = Math.min(...s.options.map(o => optPrice(o)));
     if (sel && sel.length){
       const items = sel.map(id => s.options.find(o => o.id === id));
@@ -2849,7 +2866,7 @@ function renderServices(){
   };
   const ORDER = isB2B ? ['pak', 'biz', 'tv', 'dek', 'multi'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
   const lacks = id => !has(id) || (ADDR_SVC.includes(id) && state.nets.some(n => !netSvc(n, id).length));
-  const group = (title, sub, ids) => { ids = ids.filter(lacks); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id))).join('')}` : ''; };
+  const group = (title, sub, ids) => { ids = ids.filter(lacks); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id), true)).join('')}` : ''; };
   const devs = state.devs || [];
   const devCard = devs.length ? `<section class="card" id="svc-devs" style="--tint:var(--t-dek)" aria-label="Urządzenia">
       <div class="card-h"><h2>Urządzenia <span class="incart">✓ W koszyku</span></h2></div>
@@ -2863,9 +2880,9 @@ function renderServices(){
     + devOffer
     + group('To może ci się przydać', '', ['multi']);
   /* services keep the order they were added in, so the newest sits right above 'Dodaj do pakietu' */
-  const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && id === 'pak'));
+  const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && (id === 'pak' || ADDR_SVC.includes(id))));
   /* cards of the services added under a second internet (same look, its own address) */
-  const netCards = state.nets.map(n => ADDR_SVC.filter(id => netSvc(n, id).length).map(id => {
+  const netCards = isB2B ? '' : state.nets.map(n => ADDR_SVC.filter(id => netSvc(n, id).length).map(id => {
     const keep = state.added[id]; state.added[id] = netSvc(n, id); cardAddr = n.id;
     const h = card(svcById(id)).replace(`id="svc-${id}"`, `id="svc-${id}-${n.id}"`);
     cardAddr = null; if (keep) state.added[id] = keep; else delete state.added[id];
@@ -3211,15 +3228,15 @@ function renderNets(){
     return `<section class="card" style="--tint:var(--t-net)" aria-label="Internet ${n2Addr(n.addr)}">
       <div class="card-h"><h2>Internet</h2><button class="btn-s" type="button" data-net2-del="${n.id}">Usuń</button></div>
       <div class="net-b"><div class="net-box"><dl class="nrows">
-        <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${n2Addr(n.addr)}</small></dd><button class="btn-s" type="button" data-net2="${n.id}">Zmień</button></div>
+        <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${n2Addr(n.addr)}</small></dd>${zBtn(`data-net2="${n.id}"`)}</div>
         <div><dt>Umowa</dt><dd>${n.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, n.speed))}/mies.</small></dd></div>
-        <div><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small></dd></div>
+        ${tvRow(id => netSvc(n, id), n.id)}
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
-        ${isB2B ? (pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakNetList(pk, n.pak)}</small><small>${fmt(pakNetRows(pk, n.pak).reduce((a, r) => a + r.steps[0][2], 0))}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">Zmień</button></div>`
+        ${isB2B ? (pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakNetList(pk, n.pak)}</small><small>${fmt(pakNetRows(pk, n.pak).reduce((a, r) => a + r.steps[0][2], 0))}/mies.</small></dd>${zBtn(`data-net2-pak="${n.id}"`)}</div>`
           : `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">+ Dodaj</button></div>`) : ''}
       </dl>
-      ${feesHtml(n.id, [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, n.speed))}, ...(pk ? pakNetRows(pk, n.pak) : [])], n.period,
+      ${feesHtml(n.id, [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, n.speed))}, ...tvFeeRows(id => netSvc(n, id)), ...(pk ? pakNetRows(pk, n.pak) : [])], n.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...n.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {label:x.name, n:x.price}; })],
         n.period === '24' ? AFTER_24.net : null)}
       </div></div></section>`;
