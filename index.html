@@ -408,6 +408,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vas .ln b{font-weight:700;white-space:nowrap}
 .vas .add{position:relative;margin-top:8px;height:32px;width:100%;background:#fff;border:2px solid #232323;border-radius:4px;font-weight:700;font-size:14px;line-height:20px;color:#232323}
 .vas .add img{position:absolute;right:10px;top:50%;width:18px;height:18px;transform:translateY(-50%)}
+.tvs .vas .im.blank{background:#f5f5f5}
+.vas .pk-in{margin:6px 0 0;font-size:13px;line-height:18px;font-weight:500;color:#444}
+.vas .pk-in b{font-weight:700;color:#232323}
 .vas .add[aria-pressed="true"]{background:#232323;color:#fff}
 .vas .add[aria-pressed="true"] img{filter:invert(1)}
 .vas.on .card2{border-color:#32c832}
@@ -2560,9 +2563,26 @@ function vasCard(o, hl){
 const carousel = (ids, hl = {}) => `<div class="car"><button class="nav l" type="button" aria-label="Poprzednie" hidden><img src="assets/tv/arrow-left.svg" alt=""></button>
   <div class="track">${ids.map(id => vasCard(tvOpt(id), hl[id])).join('')}</div>
   <button class="nav r" type="button" aria-label="Następne" hidden><img src="assets/tv/arrow-right.svg" alt=""></button><div class="ind" hidden></div></div>`;
+/* business: Paczka S and L on top of the add-ons screen; 'Skonfiguruj' opens the Paczki usług sidebar with that package ticked */
+const PAK_CARD = {
+  pakS: {img:'why1.jpg', ds:'CyberTarcza stacjonarna rozszerzona i Wsparcie zdalne – ochrona firmowych urządzeń i pomoc informatyka na odległość.'},
+  pakL: {img:'hero.jpg', ds:'2 usługi na stałe i 3 z 5 do wyboru: stały adres IP, SLA 8H, Backup 250 GB, Orange Office lub Wsparcie Zaawansowane.', od:true}};
+function pakCard(o){
+  const added = (state.added.pak || []).includes(o.id);
+  return `<article class="vas ${added ? 'on' : ''}" aria-label="${o.name}">
+    <div class="card2"><div class="im"><img src="assets/b2b/${PAK_CARD[o.id].img}" alt=""><span class="lg"><img src="assets/vas/safety.svg" alt=""></span></div>
+      <div class="ct"><div class="h"><h3>${o.name}</h3></div><p class="ds">${PAK_CARD[o.id].ds}</p>
+        ${added ? `<p class="pk-in"><b>W paczce:</b> ${pakServices(o)}${pakUpRows(o.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</p>` : ''}<hr>
+        <div class="plans"><div class="one"><b>${state.period === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</b><div class="ln"><span>Od 1. mies.</span><b>${added ? '' : PAK_CARD[o.id].od ? 'od ' : ''}${fmt(added ? pakTotal(o) : o.price)}/mies.${vatTag()}</b></div></div></div>
+        <button class="add" type="button" data-pkcfg="${o.id}" aria-pressed="${added}">${added ? 'Dodano – zmień' : 'Skonfiguruj'}<img src="assets/tv/plus.svg" alt=""></button></div></div></article>`;
+}
+const pakSection = () => `<section class="tvs gutter tvs-pak"><div class="hd"><h2>Usługi dodatkowe dla firmy</h2><p>Zabezpiecz firmę i dobierz wsparcie IT. Możesz wybrać 1 paczkę – skonfigurujesz ją w panelu obok.</p></div>
+  <div class="car"><button class="nav l" type="button" aria-label="Poprzednie" hidden><img src="assets/tv/arrow-left.svg" alt=""></button>
+  <div class="track">${svcById('pak').options.map(pakCard).join('')}</div>
+  <button class="nav r" type="button" aria-label="Następne" hidden><img src="assets/tv/arrow-right.svg" alt=""></button><div class="ind" hidden></div></div></section>`;
 function renderTvp(){
   const keep = [...document.querySelectorAll('#tvp-body .track')].map(t => t.scrollLeft);
-  $('tvp-body').innerHTML = TV_SECTIONS.map(sec => sec.promo
+  $('tvp-body').innerHTML = (isB2B ? pakSection() : '') + TV_SECTIONS.map(sec => sec.promo
     ? `<section class="tvp-promo gutter"><div class="promo">
         <div class="art" aria-hidden="true"><img class="sh" src="assets/tv/promo-shape.svg" alt=""><img class="girl" src="assets/tv/promo-girl.png" alt=""></div>
         <div class="left"><h2>Moc rozrywki dla Ciebie!</h2><p>Te pakiety podkręcą Twoje wieczory!</p></div>
@@ -2584,7 +2604,7 @@ function syncCar(car){
   }
 }
 let tvpFirst = false;
-function openTvp(first = false){ tvpFirst = first; $('tvp-back').textContent = first ? 'Przejdź do koszyka' : 'Wróć do koszyka'; renderTvp(); show('tvp'); requestAnimationFrame(() => document.querySelectorAll('#tvp-body .car').forEach(syncCar)); }
+function openTvp(first = false){ tvpFirst = first; $('tvp-h').textContent = isB2B ? 'Usługi dodatkowe' : 'Pakiety TV'; $('tvp-back').textContent = first ? 'Przejdź do koszyka' : 'Wróć do koszyka'; renderTvp(); show('tvp'); requestAnimationFrame(() => document.querySelectorAll('#tvp-body .car').forEach(syncCar)); }
 function toggleTv(id){
   const o = tvOpt(id), cur = state.added.tv || [];
   undoState = JSON.parse(JSON.stringify(state));
@@ -2601,6 +2621,12 @@ function toggleTv(id){
   renderTvp(); renderAll();
 }
 $('tvp-body').addEventListener('click', e => {
+  const pc = e.target.closest('[data-pkcfg]');
+  if (pc){
+    const pid = pc.dataset.pkcfg; openPanel('pak', pc);
+    const r = $('opt-' + pid); if (!r.checked){ r.checked = true; r.dispatchEvent(new Event('change', {bubbles:true})); }
+    return;
+  }
   const a = e.target.closest('[data-tv]'); if (a) return toggleTv(a.dataset.tv);
   const n = e.target.closest('.nav'); if (n){ const t = n.parentElement.querySelector('.track'); t.scrollBy({left:(n.classList.contains('l') ? -1 : 1) * t.clientWidth * .8, behavior:'smooth'}); }
 });
@@ -2643,7 +2669,7 @@ document.querySelectorAll('input[name="cli"]').forEach(i => i.addEventListener('
 $('cm-ok').addEventListener('click', () => {
   const v = document.querySelector('input[name="cli"]:checked')?.value;
   $('cm').hidden = true;
-  if (v === 'no') return cmB2B ? goCartB2B(false) : goCart(false);
+  if (v === 'no') return cmB2B ? goCartB2B(false, pkVar === 'a') : goCart(false);
   $('lg-form').reset(); show('login'); setTimeout(() => $('lg-mail').focus(), 30);
 });
 $('cm-x').addEventListener('click', closeClientModal);
@@ -2974,7 +3000,7 @@ $('pay').addEventListener('click', e => {
 });
 function renderAll(){ if (isB2B) renderSpeeds(); $('cli-note').hidden = !isClient || isB2B; $('b2b-note').hidden = $('vat-sw').hidden = !isB2B;
   $('b2b-vat').textContent = gross ? 'Wszystkie ceny w koszyku są cenami brutto – zawierają 23% VAT.' : 'Wszystkie ceny w koszyku są cenami netto – do kwot doliczymy 23% VAT.';
-  $('vat-sw').querySelectorAll('[data-vat]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.vat === 'gross') === gross)); renderServices(); renderSummary(); }
+  $('vat-sw').querySelectorAll('[data-vat]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.vat === 'gross') === gross)); renderServices(); renderSummary(); if (!$('view-tvp').hidden) renderTvp(); }
 
 /* panel */
 /* internet sidebar: contract (only for open-ended entries), speed, modem and installation in one place */
@@ -3837,7 +3863,7 @@ $('go-cart').addEventListener('click', () => { avReady(); if (!cartStarted || is
 $('go-lp').addEventListener('click', () => { isClient = false; demoRun++; $('cursor').classList.remove('on'); avReady(); show('lp'); });
 $('go-lp-b2b').addEventListener('click', () => { show('lpb'); bNav(); });
 /* business cart: same cart, business offer; the TV packages screen is skipped */
-function goCartB2B(client = false){ isB2B = true; gross = false; isClient = client; avbReady(); startCart(); show('cart'); announceCart(); }
+function goCartB2B(client = false, upsell = false){ isB2B = true; gross = false; isClient = client; avbReady(); startCart(); if (upsell) return openTvp(true); show('cart'); announceCart(); }
 $('go-cart-b2b').addEventListener('click', () => { if (!cartStarted || !isB2B){ lpb.speed = lpb.speed || '1g'; goCartB2B(); } else show('cart'); });
 
 /* ---------- AI assistant: answers in the cart's context and can change it after 'Zastosuj' ---------- */
