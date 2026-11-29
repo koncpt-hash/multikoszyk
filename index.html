@@ -2767,6 +2767,10 @@ function announceCart(){
 
 /* what a package holds and costs, for the Internet card */
 const pakServices = o => o.id === 'pakL' && state.pakL ? [...PAK_L_FIXED.map(x => x.name), ...state.pakL.map(id => pklName(PAK_L_OPTS.find(x => x.id === id), state.pakLQty || {}))].join(' · ') : PAK_L_FIXED.map(x => x.name).join(' · ');
+const pakOfNet = n => n.pak ? svcById('pak').options.find(o => o.id === n.pak.id) : null;
+const pakNetList = (o, p) => [...PAK_L_FIXED.map(x => x.name), ...(o.id === 'pakL' && p.pakL ? p.pakL.map(id => pklName(PAK_L_OPTS.find(x => x.id === id), p.pakLQty || {})) : []), ...pakUpRows(o.id, p.pakL || [], p.pakUp).map(r => r.label)].join(' · ');
+const pakNetRows = (o, p) => [{key:'pak', label:o.name, steps:optSteps(o)}, ...(o.id === 'pakL' ? pakExtras(p.pakL || [], p.pakLQty || {}) : []), ...pakUpRows(o.id, p.pakL || [], p.pakUp)];
+let pakNet = null;
 const pakTotal = o => o.price + (o.id === 'pakL' ? pakExtras().reduce((a, r) => a + r.steps[0][2], 0) : 0) + pakUpRows(o.id, state.pakL || [], state.pakUp).reduce((a, r) => a + r.steps[0][2], 0);
 /* AI hints under the package row in the business Internet card (open the assistant chat) */
 const pakAiChips = () => `<div class="ai-chips pk-chips">${PAK_AI.map(q => `<button class="ai-chip ai-stroke" type="button" data-ai="${q}"><img src="assets/ai/sparkles.svg" alt="">${q}</button>`).join('')}</div>`;
@@ -2930,6 +2934,8 @@ function renderSummary(){
               {key:`router2:${n.id}`, label:`Modem ${md.name} (${where})`, steps:flat(modemPrice(md, n.speed))});
     o.push({key:`akt2:${n.id}`, label:`Opłata aktywacyjna za Światłowód (${where})`, value:fmt(actFee()), n:actFee()},
            ...n.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {key:`inst2:${n.id}:${id}`, label:`${x.name} (${where})`, value:fmt(x.price), n:x.price}; }));
+    const pk2 = isB2B ? pakOfNet(n) : null;
+    if (pk2) rows.push(...pakNetRows(pk2, n.pak).map(r => ({...r, key:`${r.key}@${n.id}`, label:`${r.label} (${where})`})));
   }
   const mob = [];
   for (const s of SERVICES){
@@ -3117,22 +3123,26 @@ $('p-body').addEventListener('click', e => {
 function renderNets(){
   $('nets-extra').innerHTML = state.nets.map(n => {
     const sp = speedDef(n.speed, n.period), md = MODEMS.find(m => m.id === (n.modem || defaultModem(n.speed)));
-    const inst = n.inst.map(id => INSTALL.find(x => x.id === id).name);
+    const inst = n.inst.map(id => INSTALL.find(x => x.id === id).name), pk = isB2B ? pakOfNet(n) : null;
     return `<section class="card" style="--tint:var(--t-net)" aria-label="Internet ${n2Addr(n.addr)}">
       <div class="card-h"><h2>Internet</h2><button class="btn-s" type="button" data-net2-del="${n.id}">Usuń</button></div>
       <div class="net-b"><div class="net-box"><dl class="nrows">
         <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${n2Addr(n.addr)}</small></dd><button class="btn-s" type="button" data-net2="${n.id}">Zmień</button></div>
         <div><dt>Umowa</dt><dd>${n.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, n.speed))}/mies.</small></dd></div>
+        <div><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small></dd></div>
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
+        ${isB2B ? (pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakNetList(pk, n.pak)}</small><small>${fmt(pakNetRows(pk, n.pak).reduce((a, r) => a + r.steps[0][2], 0))}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">Zmień</button></div>`
+          : `<div class="pk-row"><dt>Paczka usług</dt><dd>Zabezpiecz firmę<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">+ Dodaj</button></div>`) : ''}
       </dl>
-      ${feesHtml(n.id, [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, n.speed))}], n.period,
+      ${feesHtml(n.id, [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, n.speed))}, ...(pk ? pakNetRows(pk, n.pak) : [])], n.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...n.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {label:x.name, n:x.price}; })],
         n.period === '24' ? AFTER_24.net : null)}
       </div></div></section>`;
   }).join('');
 }
 $('nets-extra').addEventListener('click', e => {
+  const p = e.target.closest('[data-net2-pak]'); if (p){ pakNet = p.dataset.net2Pak; return openPanel('pak', p); }
   const c = e.target.closest('[data-net2]'); if (c) return openNet2Panel(c, c.dataset.net2);
   const d = e.target.closest('[data-net2-del]'); if (d) removeNet2(d.dataset.net2Del);
 });
@@ -3362,7 +3372,9 @@ function openPanel(id, opener, fromLP = false){
   $('panel').querySelector('.p-foot').classList.remove('off');
   if (id === 'mob') return openMobPanel(opener);
   panelSvc = svcById(id); lastFocus = opener || document.activeElement;
-  const current = pakFromLP ? (lpPakId() ? [lpPakId()] : []) : state.added[id] || [];
+  if (id !== 'pak') pakNet = null;
+  const netP = id === 'pak' && pakNet ? state.nets.find(x => x.id === pakNet)?.pak : null;
+  const current = pakFromLP ? (lpPakId() ? [lpPakId()] : []) : id === 'pak' && pakNet ? (netP ? [netP.id] : []) : state.added[id] || [];
   const editing = current.length > 0;
   $('panel').style.setProperty('--tint', `var(${panelSvc.tint})`);
   $('p-title').textContent = panelSvc.title;
@@ -3377,14 +3389,14 @@ function openPanel(id, opener, fromLP = false){
       <span><span class="t">${o.name}${o.tag ? `<span class="mtag">${o.tag}</span>` : ''}</span><span class="d" style="display:block">${o.meta}</span>${o.id === 'pakS' ? `<span class="tl-up">Dopłać ${zl(svcById('pak').options[1].price - o.price)}/mies. i wybierz 3 dodatkowe usługi w Paczce L</span>` : ''}${o.more || o.contract ? `<span class="d tl-u">${(pakFromLP ? lpb.period : state.period) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 mies.'}</span><b class="tl-p">${fmt(o.price)}/mies.${vatTag()}</b>` : ''}${o.more ? `<button class="tl-more" type="button" aria-expanded="false" data-tl-more>Więcej</button><ul class="tl-list" hidden>${o.more.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</span>
       ${o.more || o.contract ? '' : `<span class="p num">${fmt(o.price)}<small>${o.per==='m'?'/mies.':'jednorazowo'}${isB2B ? (gross ? ' brutto' : ' + VAT') : ''}</small></span>`}</label>`).join('');
   if (id === 'pak'){
-    const src = pakFromLP ? {on:lpPakId() === 'pakL', pick:lpb.pakL, qty:lpb.pakLQty} : {on:(state.added.pak || []).includes('pakL'), pick:state.pakL, qty:state.pakLQty};
+    const src = pakFromLP ? {on:lpPakId() === 'pakL', pick:lpb.pakL, qty:lpb.pakLQty} : pakNet ? {on:netP?.id === 'pakL', pick:netP?.pakL, qty:netP?.pakLQty} : {on:(state.added.pak || []).includes('pakL'), pick:state.pakL, qty:state.pakLQty};
     pkPick = src.on ? [...(src.pick || [])] : [];
     pkQty = src.on ? {...(src.qty || {})} : {};
     $('opt-pakL').closest('label').insertAdjacentHTML('afterend', `<div class="pkl" id="pkl" ${pre.includes('pakL') ? '' : 'hidden'}></div>`);
     $('opt-pakS').closest('label').insertAdjacentHTML('afterend', `<div class="pkl" id="pks" ${pre.includes('pakS') ? '' : 'hidden'}>${pklFixed()}</div>`);
     renderPkl();
     $('p-body').querySelectorAll('[name="opt"]').forEach(i => i.addEventListener('change', () => { $('pkl').hidden = !$('opt-pakL').checked; $('pks').hidden = !$('opt-pakS').checked; }));
-    pkStep = 'conf'; pkUp = [...((pakFromLP ? lpb.pakUp : state.pakUp) || [])];
+    pkStep = 'conf'; pkUp = [...((pakFromLP ? lpb.pakUp : pakNet ? netP?.pakUp : state.pakUp) || [])];
     $('p-body').insertAdjacentHTML('beforeend', `<div class="pk-ai"><p>Nie wiesz, którą paczkę wybrać? Zapytaj Asystenta AI</p><div class="ai-chips">${PAK_AI.map(q => `<button class="ai-chip ai-stroke" type="button" data-ai="${q}"><img src="assets/ai/sparkles.svg" alt="">${q}</button>`).join('')}</div></div>`);
   }
   if (id === 'pak'){
@@ -3810,7 +3822,7 @@ function removeDev(){
 function closePanel(){
   $('scrim').classList.remove('on'); $('panel').classList.remove('on'); document.body.classList.remove('side-open');
   setTimeout(() => { $('scrim').hidden = true; $('panel').hidden = true; }, 300);
-  const id = panelSvc && panelSvc.id; panelSvc = null; pakFromLP = false;
+  const id = panelSvc && panelSvc.id; panelSvc = null; pakFromLP = false; pakNet = null;
   const target = id && document.querySelector(id === 'net2' ? '#add-net' : id === 'net' ? '#net-change' : id === 'pak' ? '#pak-change' : `#svc-${id} [data-open]`);
   (target || lastFocus)?.focus({preventScroll:true});
 }
@@ -3831,8 +3843,8 @@ function commit(){
   }
   if (s.net && draft.extra){
     undoState = JSON.parse(JSON.stringify(state));
-    const n = {id:draft.id, addr:{...draft.addr}, period:draft.period, speed:draft.speed, modem:draft.modem, inst:[...draft.inst]};
-    const i = state.nets.findIndex(x => x.id === n.id);
+    const i = state.nets.findIndex(x => x.id === draft.id);
+    const n = {pak:i >= 0 ? state.nets[i].pak : null, id:draft.id, addr:{...draft.addr}, period:draft.period, speed:draft.speed, modem:draft.modem, inst:[...draft.inst]};
     if (i < 0) state.nets.push(n); else state.nets[i] = n;
     fresh = new Set([`net2:${n.id}`, `router2:${n.id}`, `akt2:${n.id}`]);
     renderSpeeds(); renderAll(); closePanel();
@@ -3863,6 +3875,14 @@ function commit(){
     toast(`Wybrano: ${lpPakName()}`, false);
     return;
   }
+  if (s.id === 'pak' && pakNet){
+    undoState = JSON.parse(JSON.stringify(state));
+    const n = state.nets.find(x => x.id === pakNet), id = sel[0], had = !!n.pak;
+    n.pak = id ? {id, pakL:id === 'pakL' ? [...pkPick] : null, pakLQty:id === 'pakL' ? Object.fromEntries(pkPick.map(x => [x, pkQty[x]]).filter(([, q]) => q)) : null, pakUp:upKeep} : null;
+    fresh = new Set(); closePanel(); renderAll();
+    toast(`${had ? 'Zmieniono' : 'Dodano'}: ${s.options.find(o => o.id === id).name} (${n2Addr(n.addr)})`);
+    return;
+  }
   undoState = JSON.parse(JSON.stringify(state));
   const before = new Set(state.added[s.id] || []);
   if (s.id === 'pak'){ state.pakUp = upKeep; state.pakL = sel.includes('pakL') ? [...pkPick] : null; state.pakLQty = sel.includes('pakL') ? Object.fromEntries(pkPick.map(id => [id, pkQty[id]]).filter(([, q]) => q)) : null; }
@@ -3886,7 +3906,7 @@ function toast(t, undo = true){
 }
 $('toast-undo').addEventListener('click', () => { if (undoState){ state = undoState; undoState = null; fresh = new Set(); renderSpeeds(); renderAll(); } $('toast').classList.remove('on'); });
 $('p-add').addEventListener('click', commit);
-$('p-remove').addEventListener('click', () => pakFromLP ? (lpb.pak = false, closePanel(), renderB2B(), renderAvb(), avbAlign(), toast('Oferta bez paczki usług', false)) : panelSvc.dev ? removeDev() : panelSvc.mob ? removeLine(mdraft.id) : panelSvc.id === 'net2' ? removeNet2(draft.id) : removeSvc(panelSvc.id));
+$('p-remove').addEventListener('click', () => pakNet && panelSvc?.id === 'pak' ? (undoState = JSON.parse(JSON.stringify(state)), state.nets.find(x => x.id === pakNet).pak = null, closePanel(), renderAll(), toast('Usunięto paczkę usług')) : pakFromLP ? (lpb.pak = false, closePanel(), renderB2B(), renderAvb(), avbAlign(), toast('Oferta bez paczki usług', false)) : panelSvc.dev ? removeDev() : panelSvc.mob ? removeLine(mdraft.id) : panelSvc.id === 'net2' ? removeNet2(draft.id) : removeSvc(panelSvc.id));
 $('p-close').addEventListener('click', closePanel);
 $('scrim').addEventListener('click', closePanel);
 document.addEventListener('keydown', e => {
