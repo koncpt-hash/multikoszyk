@@ -2874,7 +2874,9 @@ function renderServices(){
         ${feesHtml('devs', devRows(devs), '24', devOnce(devs))}${addDevTile('Dodaj kolejne urządzenie', 'Telefon na raty, bez abonamentu komórkowego')}</div></section>` : '';
   const devOffer = devs.length || isB2B ? '' : `<div class="sec-head"><h3>Dodaj urządzenie</h3><p>Kup telefon na raty – z abonamentem lub bez</p></div>${addDevTile('Dodaj urządzenie', 'Raty 0%, dostawa razem z zamówieniem')}`;
   const offers = isB2B
-    ? group('Często kupowane razem', '', ['biz']) + group('To może ci się przydać', '', ['tv', 'dek', 'multi'])
+    ? (state.nets.length   /* with a second internet, TV / decoder / Multiroom come first, right under it */
+      ? group('To może ci się przydać', '', ['tv', 'dek', 'multi']) + group('Często kupowane razem', '', ['biz'])
+      : group('Często kupowane razem', '', ['biz']) + group('To może ci się przydać', '', ['tv', 'dek', 'multi']))
     : group('Często kupowane razem', '', ['tv', 'dek'])
     + group('W zestawie taniej!', 'Dodaj usługi do światłowodu i zyskaj rabat!', ['mob'])
     + devOffer
