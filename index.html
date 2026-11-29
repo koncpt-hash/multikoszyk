@@ -1521,7 +1521,7 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
         </div>
         <div class="czas">
           <p id="bperiod-l">Czas trwania umowy</p>
-          <p class="sub" style="margin:0" hidden>Telewizja i Amazon Prime są dostępne wyłącznie z umową na 24 miesiące.</p>
+          <p class="sub" style="margin:0" id="b-tvnote">Telewizja i Amazon Prime są dostępne wyłącznie z umową na 24 miesiące.</p>
           <div class="opts" role="group" aria-labelledby="bperiod-l">
             <button type="button" data-bperiod="24" aria-pressed="true">24 miesiące</button>
             <button type="button" data-bperiod="bez" aria-pressed="false">Bezterminowo</button>
@@ -1721,7 +1721,7 @@ Paczka L (44 zł/mies. netto) to:
         <label class="tgl" hidden><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="avb-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
       </div>
       <p class="lab">Czas trwania umowy</p>
-      <p class="hint" hidden>Telewizja i Amazon Prime są dostępne wyłącznie z umową na 24 miesiące.</p>
+      <p class="hint" id="avb-tvnote">Telewizja i Amazon Prime są dostępne wyłącznie z umową na 24 miesiące.</p>
       <div class="czas"><div class="opts">
         <button type="button" data-bperiod="24" aria-pressed="true">24 miesiące</button>
         <button type="button" data-bperiod="bez" aria-pressed="false">Bezterminowo</button>
@@ -2230,7 +2230,7 @@ const B2B = {
 const PAK_S = 10;
 const PAK_NAME = 'Paczka S';
 const lpb = {pak:false, tv:false, period:'24'};
-const bTV = () => lpb.tv && lpb.period === '24';
+const bTV = () => lpb.tv && lpb.period === '24' && pkVar === 'b';
 /* package picked on the LP (sidebar "Zmień paczkę"): Paczka S by default, or Paczka L with its 3 services */
 /* packages are no longer chosen on the LP (only advertised there); kept so the cart start stays the same */
 const lpPakId = () => lpb.pak ? 'pakS' : null;
@@ -2251,7 +2251,7 @@ const pkMini = () => `<div class="pk-mini"><p class="k">Na następnym kroku doda
 function setPkVar(v){
   pkVar = v;
   document.querySelectorAll('[data-pvar]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pvar === v));
-  renderB2B();
+  renderB2B(); if (!$('view-avb').hidden) renderAvb();
 }
 document.querySelectorAll('[data-pvar]').forEach(b => b.addEventListener('click', () => { setPkVar(b.dataset.pvar); if ($('view-lpb').hidden){ show('lpb'); bNav(); } $('b-tiles').scrollIntoView({block:'center', behavior:'smooth'}); }));
 const bWhen = ([f, t]) => lpb.period === 'bez' && f === 1 && t === 1 ? 'w pierwszym miesiącu' : `z rabatami, od ${f}.${t ? ` do ${t}.` : ''} mies.`;
@@ -2270,12 +2270,12 @@ function renderB2B(){
       <div class="sp"></div>
       <button class="cta" type="button" data-b-check="${o.id}">Sprawdź dostępność</button>
       <button class="cta2" type="button" data-b-expert>Dokończ z Biznes Ekspertem</button>
-      ${pkVar === 'a' ? pkMini() : lpb.pak ? '' : pkNote()}
+      ${pkVar === 'a' ? pkMini() : ''}
     </div></article>`;
   }).join('');
   $('b-tv').disabled = lpb.period === 'bez'; $('b-tv').closest('.tgl').classList.toggle('dis', lpb.period === 'bez');
   $('b-pak').checked = lpb.pak;
-  $('pkbox').hidden = pkVar === 'a'; document.querySelectorAll('[data-pvar]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pvar === pkVar));
+  $('pkbox').hidden = pkVar === 'a'; $('b-tv').closest('.tgl').hidden = $('b-tvnote').hidden = pkVar !== 'b'; document.querySelectorAll('[data-pvar]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pvar === pkVar));
   $('b-tiles').scrollLeft = 0; bNav();
 }
 function bNav(){
@@ -2469,6 +2469,7 @@ function renderAvb(){
     </article>`;
   }).join('');
   $('avb-pak').checked = lpb.pak;
+  $('avb-tv').closest('.tgl').hidden = $('avb-tvnote').hidden = pkVar !== 'b';
   $('avb-tv').checked = lpb.tv && !bez; $('avb-tv').disabled = bez; $('avb-tv').closest('.tgl').classList.toggle('dis', bez);
   avbAlign(); avbNav();
 }
