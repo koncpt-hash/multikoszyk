@@ -478,6 +478,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sb-btn.ghost{background:#f5f5f5;border-color:#f5f5f5}
 .sb-btn:disabled{background:#ccc;border-color:#ccc;color:#666;cursor:not-allowed}
 .sb-btn.full{width:100%}
+.am .cm-b{grid-template-columns:1fr}
+.am-lead{margin:-8px 20px 16px;font-weight:500;color:#555}
+.addr-tag{margin:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;line-height:18px;font-weight:500;color:#444}
+.addr-tag b{font-weight:700;color:#232323}
+.addr-tag button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#232323;text-decoration:underline;cursor:pointer}
 @media (max-width:640px){.cm-scrim{place-items:end center;padding:0}.cm{border-radius:16px 16px 0 0}.cm-b{grid-template-columns:1fr}.cm-f .sb-btn{flex:1}}
 .login{min-height:100vh;background:#f5f5f5;display:grid;place-items:center;padding:40px 16px}
 .lg-card{width:min(400px,100%);background:#fff;border:2px solid #ccc;border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:24px;color:#232323}
@@ -1846,6 +1851,17 @@ Paczka L (44 zł/mies. netto) to:
   </div>
 </div>
 
+<!-- ================= which internet? (shown when the cart has more than one) ================= -->
+<div class="cm-scrim am" id="am" hidden>
+  <div class="cm" role="dialog" aria-modal="true" aria-labelledby="am-h">
+    <div class="cm-h"><h2 id="am-h">Do którego internetu chcesz dodać tę usługę?</h2>
+      <button class="icon-btn" type="button" id="am-x" aria-label="Zamknij"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="#232323" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <p class="am-lead" id="am-lead"></p>
+    <div class="cm-b" role="radiogroup" aria-labelledby="am-h" id="am-b"></div>
+    <div class="cm-f"><button class="sb-btn" type="button" id="am-cancel">Anuluj</button><button class="sb-btn pri" type="button" id="am-ok" disabled>Dalej</button></div>
+  </div>
+</div>
+
 <!-- ================= login (Figma UX Logowanie 608:102999) ================= -->
 <div id="view-login" class="login" hidden>
   <form class="lg-card" id="lg-form" onsubmit="return false" aria-labelledby="lg-h">
@@ -2814,6 +2830,7 @@ function renderServices(){
         <div class="card-h"><h2>${s.title} <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-remove="${s.id}">Usuń</button></div>
         <div class="card-b">
           ${PERSONAL[s.id] ? pBadges(s.id) : ''}
+          ${addrTag(s.id)}
           <ul class="picked">${list}</ul>
           ${s.id === 'mob' ? '' : `<div class="foot-b"><button class="btn-s" type="button" data-open="${s.id}">Zmień</button></div>`}
           ${s.id === 'mob'
@@ -2856,7 +2873,13 @@ function renderServices(){
   if (moved.length && !$('view-cart').hidden && !quietRender){
     const el = $('svc-' + moved[0]); el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.add('flash');
   }
-  $('services').querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => b.dataset.open === 'tv' ? openTvp() : b.dataset.open === 'biz' ? openBiz() : openPanel(b.dataset.open, b)));
+  const go = b => b.dataset.open === 'tv' ? openTvp() : b.dataset.open === 'biz' ? openBiz() : openPanel(b.dataset.open, b);
+  $('services').querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.open;
+    if (ADDR_SVC.includes(id) && state.nets.length && !(state.added[id] || []).length) return askAddr(id, () => go(b), b);
+    go(b);
+  }));
+  $('services').querySelectorAll('[data-reassign]').forEach(b => b.addEventListener('click', () => askAddr(b.dataset.reassign, () => { renderAll(); toast(`${svcById(b.dataset.reassign).title}: ${svcAddr(b.dataset.reassign)}`, false); }, b)));
   $('services').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeSvc(b.dataset.remove)));
   $('services').querySelectorAll('[data-line-edit]').forEach(b => b.addEventListener('click', () => openMobPanel(b, b.dataset.lineEdit)));
   $('services').querySelectorAll('[data-vas-del]').forEach(b => b.addEventListener('click', () => {
@@ -2947,7 +2970,7 @@ function renderSummary(){
         rows.push(r); mob.push(r); rows.push(...vasRows([l]), ...devRows([l])); o.push(...devOnce([l]));
         continue;
       }
-      const label = op.name + (s.id === 'tv' && tvPlan(op) === 'bez' ? ' (bezterminowo)' : '');
+      const label = op.name + (s.id === 'tv' && tvPlan(op) === 'bez' ? ' (bezterminowo)' : '') + addrSuffix(s.id);
       if (op.per === 'm') rows.push({key:`${s.id}:${id}`, label, steps:optSteps(op)});
       else o.push({key:`${s.id}:${id}`, label, value:fmt(op.price), n:op.price});
       if (id === 'pakL') rows.push(...pakExtras());
@@ -3056,6 +3079,32 @@ function renderAll(){ if (isB2B) renderSpeeds(); $('cli-note').hidden = !isClien
 let draft = null;
 /* another internet at a different address: address check first, then the usual configuration */
 const N2_CITIES = {Warszawa:['Marszałkowska', 'Puławska', 'Grochowska'], Kraków:['Długa', 'Karmelicka', 'Wielicka'], Gdańsk:['Grunwaldzka', 'Długa'], Wrocław:['Legnicka', 'Powstańców Śląskich']};
+/* with more than one internet, TV, decoder and Multiroom belong to one chosen address (state.assign[id] = 'main' or a second internet's id) */
+const ADDR_SVC = ['tv', 'dek', 'multi'];
+const mainAddr = () => isB2B ? bAddress() : avAddress();
+const svcAddr = id => { const a = (state.assign || {})[id], n = a && a !== 'main' ? state.nets.find(x => x.id === a) : null; return n ? n2Addr(n.addr) : mainAddr(); };
+const addrSuffix = id => ADDR_SVC.includes(id) && state.nets.length ? ` (${svcAddr(id)})` : '';
+const addrTag = id => ADDR_SVC.includes(id) && state.nets.length ? `<p class="addr-tag"><span>Dla internetu: <b>${svcAddr(id)}</b></span><button type="button" data-reassign="${id}">Zmień adres</button></p>` : '';
+let amSvc = null, amThen = null, amOpener = null;
+function askAddr(id, then, opener){
+  amSvc = id; amThen = then; amOpener = opener;
+  const cur = (state.assign || {})[id] || '';
+  $('am-lead').textContent = `${svcById(id).title} – masz w koszyku ${state.nets.length + 1} internety. Usługę przypiszemy do wybranego adresu.`;
+  $('am-b').innerHTML = [{v:'main', a:mainAddr()}, ...state.nets.map(n => ({v:n.id, a:n2Addr(n.addr)}))].map((x, i) =>
+    `<label class="rbx"><input type="radio" name="am" value="${x.v}" ${cur === x.v ? 'checked' : ''}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Internet ${i + 1}</b><span>${x.a}</span></span></label>`).join('');
+  $('am-ok').disabled = !cur; $('am').hidden = false;
+  setTimeout(() => $('am-b').querySelector('input').focus(), 30);
+}
+function closeAm(){ $('am').hidden = true; amOpener?.focus({preventScroll:true}); }
+$('am-b').addEventListener('change', () => $('am-ok').disabled = false);
+$('am-ok').addEventListener('click', () => {
+  const v = $('am-b').querySelector('input:checked')?.value; if (!v) return;
+  state.assign = {...(state.assign || {}), [amSvc]: v};
+  $('am').hidden = true; const then = amThen; amThen = null; then?.();
+});
+$('am-x').addEventListener('click', closeAm); $('am-cancel').addEventListener('click', closeAm);
+$('am').addEventListener('click', e => { if (e.target === $('am')) closeAm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('am').hidden) closeAm(); });
 const n2Addr = a => `${a.nostreet ? '' : `ul. ${a.street} `}${a.no}${a.flat ? '/' + a.flat : ''}, ${a.city}`;
 function openNet2Panel(opener, id){
   const cur = state.nets.find(n => n.id === id);
@@ -3149,6 +3198,7 @@ $('nets-extra').addEventListener('click', e => {
 function removeNet2(id){
   undoState = JSON.parse(JSON.stringify(state));
   state.nets = state.nets.filter(n => n.id !== id); fresh = new Set();
+  for (const k of Object.keys(state.assign || {})) if (state.assign[k] === id) state.assign[k] = 'main';
   if (panelSvc) closePanel();
   renderSpeeds(); renderAll(); toast('Usunięto internet');
 }
