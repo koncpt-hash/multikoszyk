@@ -2582,7 +2582,8 @@ const pakSection = () => `<section class="tvs gutter tvs-pak"><div class="hd"><h
   <button class="nav r" type="button" aria-label="Następne" hidden><img src="assets/tv/arrow-right.svg" alt=""></button><div class="ind" hidden></div></div></section>`;
 function renderTvp(){
   const keep = [...document.querySelectorAll('#tvp-body .track')].map(t => t.scrollLeft);
-  $('tvp-body').innerHTML = (isB2B ? pakSection() : '') + TV_SECTIONS.map(sec => sec.promo
+  /* the business add-ons screen has no 'Moc rozrywki' promo */
+  $('tvp-body').innerHTML = (isB2B ? pakSection() : '') + TV_SECTIONS.filter(sec => !(isB2B && sec.promo)).map(sec => sec.promo
     ? `<section class="tvp-promo gutter"><div class="promo">
         <div class="art" aria-hidden="true"><img class="sh" src="assets/tv/promo-shape.svg" alt=""><img class="girl" src="assets/tv/promo-girl.png" alt=""></div>
         <div class="left"><h2>Moc rozrywki dla Ciebie!</h2><p>Te pakiety podkręcą Twoje wieczory!</p></div>
