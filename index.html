@@ -2157,6 +2157,8 @@ const SERVICES = [
     {id:'mr', name:'Multiroom', meta:'Drugi telewizor w domu', price:15, per:'m'}]}
 ];
 const svcById = id => SERVICES.find(s => s.id === id);
+/* business carts call this package 'Extra TV z Amazon Prime'; B2C keeps the full name */
+Object.defineProperty(svcById('tv').options.find(o => o.id === 'tvap'), 'name', {get: () => isB2B ? 'Extra TV z Amazon Prime' : 'Extra TV i Prime Video z Amazon Prime'});
 const SVC_ICON = {tv:'ic-tv.svg', mob:'ic-sim.svg', dek:'ic-dekoder.svg', multi:'ic-multiroom.svg'};
 const TV_LOGOS = [['lg-prime.svg', 'Amazon Prime'], ['lg-canal.png', 'CANAL+ Seriale'], ['lg-hbo.svg', 'HBO Max'], ['lg-disney.svg', 'Disney+'], ['lg-sky.svg', 'SkyShowtime'], ['lg-netflix.svg', 'Netflix']];
 /* installation add-ons live in the internet sidebar */
@@ -4175,7 +4177,7 @@ function aiAnswer(t){
     if ((state.added.tv || []).includes('tvap')) return {text:'Masz już Extra TV z Prime Video. Możesz dorzucić CANAL+ albo HBO Max w ekranie Pakiety TV.'};
     const tv = tvOpt('tvap');
     return {text:'Tak, jeśli oglądasz seriale i sport. Extra TV z Prime Video to 230 kanałów i Amazon Prime w jednej cenie.',
-      act:{title:'Dodaj Extra TV i Prime Video z Amazon Prime', sub:stepsText(tv.steps), apply:() => {
+      act:{title:`Dodaj ${tv.name}`, sub:stepsText(tv.steps), apply:() => {
         state.added.tv = [...(state.added.tv || []).filter(id => tvOpt(id).group !== 'base'), 'tvap']; fresh = new Set(['tv:tvap']); return 'Dodano telewizję z Amazon Prime'; }}};
   }
   if (/opłat|płac|zapłac|najwięcej|ile|cen|koszt/.test(q)){
