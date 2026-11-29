@@ -136,6 +136,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pk-mini ul{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
 .pk-mini li{width:28px;height:28px;border-radius:6px;background:#fff;display:grid;place-items:center}
 .pk-mini li img{width:18px;height:18px}
+.pk-mini .tvo{display:block;width:calc(100% + 24px);max-width:none;height:auto;margin:6px -12px -12px;border-top:2px solid #fff}
 .pk-mini .lnk{align-self:flex-start;background:none;border:0;padding:0;font:inherit;font-size:12px;line-height:16px;font-weight:700;color:#232323;text-decoration:underline;cursor:pointer}
 .pkbox[hidden]{display:none}
 .pkbox{margin-top:32px;background:#f5f5f5;border-radius:16px;padding:32px 24px;text-align:center}
@@ -1513,11 +1514,11 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
         </div>
         <div class="tgls">
           <label class="tgl" for="b-pak"><span class="t"><b>Paczka S</b><span>Bezpieczny biznes z ochroną i wsparciem <button class="lnk" type="button" data-pkm>Szczegóły</button></span></span><input type="checkbox" id="b-pak"><span class="sw" aria-hidden="true"><i></i></span></label>
-          <label class="tgl"><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="b-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
+          <label class="tgl" hidden><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="b-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
         </div>
         <div class="czas">
           <p id="bperiod-l">Czas trwania umowy</p>
-          <p class="sub" style="margin:0">Telewizja i Amazon Prime są dostępne wyłącznie z umową na 24 miesiące.</p>
+          <p class="sub" style="margin:0" hidden>Telewizja i Amazon Prime są dostępne wyłącznie z umową na 24 miesiące.</p>
           <div class="opts" role="group" aria-labelledby="bperiod-l">
             <button type="button" data-bperiod="24" aria-pressed="true">24 miesiące</button>
             <button type="button" data-bperiod="bez" aria-pressed="false">Bezterminowo</button>
@@ -1714,10 +1715,10 @@ Paczka L (44 zł/mies. netto) to:
     <div class="top">
       <div class="tgls">
         <label class="tgl" for="avb-pak"><span class="t"><b>Paczka S</b><span>Bezpieczny biznes z ochroną i wsparciem <button class="lnk" type="button" data-pkm>Szczegóły</button></span></span><input type="checkbox" id="avb-pak"><span class="sw" aria-hidden="true"><i></i></span></label>
-        <label class="tgl"><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="avb-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
+        <label class="tgl" hidden><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="avb-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
       </div>
       <p class="lab">Czas trwania umowy</p>
-      <p class="hint">Telewizja i Amazon Prime są dostępne wyłącznie z umową na 24 miesiące.</p>
+      <p class="hint" hidden>Telewizja i Amazon Prime są dostępne wyłącznie z umową na 24 miesiące.</p>
       <div class="czas"><div class="opts">
         <button type="button" data-bperiod="24" aria-pressed="true">24 miesiące</button>
         <button type="button" data-bperiod="bez" aria-pressed="false">Bezterminowo</button>
@@ -2243,7 +2244,7 @@ const PKL_TILES = [['cyber', 'CyberTarcza'], ['repair', 'Wsparcie zdalne'], ['ip
 let pkVar = /[?&]paczki=a\b/.test(location.search) ? 'a' : 'b';
 const pkMini = () => `<div class="pk-mini"><p class="k">Na następnym kroku dodasz:</p><b>Paczka L – zestaw 5 usług</b>
   <ul aria-label="Usługi do wyboru w Paczce L">${PKL_TILES.map(([ic, nm]) => `<li title="${nm}"><img src="assets/vas/${ic}.svg" alt="${nm}"></li>`).join('')}</ul>
-  <button class="lnk" type="button" data-pkm="L">Zobacz, co zawiera</button></div>`;
+  <img class="tvo" src="assets/b2b/tv-offer.svg" alt="Telewizja i Amazon Prime: Amazon Prime, Disney+, Netflix, CANAL+ Seriale, HBO Max, Polsat Sport Premium"></div>`;
 function setPkVar(v){
   pkVar = v;
   document.querySelectorAll('[data-pvar]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pvar === v));
