@@ -2780,6 +2780,7 @@ function renderSpeeds(){
         <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${isB2B ? bAddress() : avAddress()}</small></dd><button class="btn-s" type="button" id="net-change">Zmień</button></div>
         <div><dt>Umowa</dt><dd>${state.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, state.speed))}/mies.</small></dd></div>
+        <div><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small></dd></div>
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Zabezpiecz firmę<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakServices(pk)}${pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</small><small>${fmt(pakTotal(pk))}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">Zmień</button></div>` : ''}
