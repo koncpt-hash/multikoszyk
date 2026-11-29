@@ -368,6 +368,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tvs .hd p{max-width:600px;margin:0 auto;font-weight:500;color:var(--c-text-light)}
 .tvs .glow{position:absolute;left:calc(50% - 24px);top:105px;width:589px;height:493px;transform:translateX(-50%);border-radius:999px;object-fit:cover;opacity:.5;filter:blur(42px);pointer-events:none}
 .tvs .sp{height:96px}
+.tvs .sp.sm{height:24px}
 .car{position:relative;max-width:1232px;width:100%}
 .car .track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-top:34px;margin-top:-34px}
 .car .track::-webkit-scrollbar{display:none}
@@ -2589,7 +2590,7 @@ function renderTvp(){
         <div class="left"><h2>Moc rozrywki dla Ciebie!</h2><p>Te pakiety podkręcą Twoje wieczory!</p></div>
         ${carousel(sec.ids, sec.hl)}</div></section>`
     : `<section class="tvs gutter">${sec.glow ? '<img class="glow" src="assets/tv/glow.jpg" alt="">' : ''}
-        <div class="hd"><h2>${sec.title}</h2>${sec.sub ? `<p>${sec.sub}</p>` : ''}</div>${sec.glow ? '<div class="sp"></div>' : ''}
+        <div class="hd"><h2>${sec.title}</h2>${sec.sub && !(isB2B && sec.glow) ? `<p>${sec.sub}</p>` : ''}</div>${sec.glow ? `<div class="sp ${isB2B ? 'sm' : ''}"></div>` : ''}
         ${carousel(sec.ids)}</section>`).join('');
   document.querySelectorAll('#tvp-body .track').forEach((t, i) => { t.scrollLeft = keep[i] || 0; syncCar(t.parentElement); });
 }
