@@ -410,6 +410,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vas .add{position:relative;margin-top:8px;height:32px;width:100%;background:#fff;border:2px solid #232323;border-radius:4px;font-weight:700;font-size:14px;line-height:20px;color:#232323}
 .vas .add img{position:absolute;right:10px;top:50%;width:18px;height:18px;transform:translateY(-50%)}
 .tvs .vas .im.blank{background:#f5f5f5}
+.tvs-biz .car{margin-top:48px}
+.vas .im.biz{background:#f5f5f5;display:grid;place-items:center}
+.vas .im.biz .bic{position:static;width:72px;height:72px;object-fit:contain}
 .vas .pk-in{margin:6px 0 0;font-size:13px;line-height:18px;font-weight:500;color:#444}
 .vas .pk-in b{font-weight:700;color:#232323}
 .vas .add[aria-pressed="true"]{background:#232323;color:#fff}
@@ -2121,6 +2124,14 @@ const SERVICES = [
    lead:'Wybierz poziom ochrony', options:[
     {id:'ct-b', name:'CyberTarcza stacjonarna podstawowa', meta:'Ochrona urządzeń w sieci domowej', price:5, per:'m'},
     {id:'ct-r', name:'CyberTarcza stacjonarna rozszerzona', meta:'Rozszerzona ochrona i kontrola rodzicielska', price:10, per:'m'}]},
+  {id:'biz', icon:'ct', tint:'--t-usl', title:'Rozwiązania biznesowe', desc:'AI, bezpieczeństwo, wsparcie IT i narzędzia biurowe dla Twojej firmy', mode:'multi', b2b:true,
+   lead:'Wybierz rozwiązania dla firmy', options:[
+    {id:'cf', name:'Aplikacja Cyfrowa Firma', meta:'Twój zespół AI', tag:'AI', hl:'Nowość', icon:'assets/ai/sparkles-colored.svg', price:49, per:'m'},
+    {id:'klik', name:'KlikAI z Orange', meta:'Wpisz kilka zdań o firmie, a AI zbuduje demo strony internetowej', tag:'AI', icon:'assets/ai/sparkles.svg', trial:'7 dni za darmo', price:29, per:'m'},
+    {id:'ctgo', name:'CyberTarcza Go', meta:'Chroń firmę w internecie z aplikacją od Orange', tag:'Bezpieczeństwo', icon:'assets/vas/cyber.svg', trial:'30 dni za darmo', price:9, steps:[[1,1,0],[2,24,9]], per:'m'},
+    {id:'it', name:'Wsparcie IT', meta:'Pomagamy Twojej firmie działać bez przerw', tag:'Informatyka', icon:'assets/vas/repair.svg', price:19, per:'m'},
+    {id:'m365', name:'Microsoft 365', meta:'Narzędzia, które przyspieszą Twoją pracę', tag:'Biuro', icon:'assets/vas/office.svg', price:25, per:'m'},
+    {id:'pbx', name:'Wirtualna Centralka', meta:'Profesjonalna centrala telefoniczna od Orange', tag:'Połączenia', icon:'assets/vas/smartphone-happy.svg', price:30, per:'m'}]},
   {id:'multi', icon:'multi', tint:'--t-multi', title:'Multiroom', desc:'Telewizja na kolejnym telewizorze', mode:'single',
    lead:'Oglądaj telewizję w drugim pokoju', about:'Masz więcej niż 1 telewizor w domu? Dodaj usługę Multiroom na każdy dodatkowy telewizor i oglądaj telewizję równocześnie na wielu ekranach', options:[
     {id:'mr', name:'Multiroom', meta:'Drugi telewizor w domu', price:15, per:'m'}]}
@@ -2581,8 +2592,25 @@ const pakSection = () => `<section class="tvs gutter tvs-pak"><div class="hd"><h
   <div class="car"><button class="nav l" type="button" aria-label="Poprzednie" hidden><img src="assets/tv/arrow-left.svg" alt=""></button>
   <div class="track">${svcById('pak').options.map(pakCard).join('')}</div>
   <button class="nav r" type="button" aria-label="Następne" hidden><img src="assets/tv/arrow-right.svg" alt=""></button><div class="ind" hidden></div></div></section>`;
+/* business solutions as add-on cards; Cyfrowa Firma first */
+function bizCard(o){
+  const added = (state.added.biz || []).includes(o.id);
+  return `<article class="vas ${added ? 'on' : ''}" aria-label="${o.name}">
+    ${o.hl ? `<div class="hl">${o.hl}</div>` : ''}
+    <div class="card2"><div class="im biz"><img class="bic" src="${o.icon}" alt=""><span class="tg"><span>${o.tag}</span></span></div>
+      <div class="ct"><div class="h"><h3>${o.name}</h3></div><p class="ds">${o.meta}</p><hr>
+        <div class="plans"><div class="one"><b>${o.trial ? `Testuj ${o.trial}` : 'Umowa bezterminowa'}</b>
+          ${o.trial ? `<div class="ln"><span>Przez ${o.trial.replace(' za darmo', '')}</span><b>${fmt(0)}</b></div><div class="ln"><span>Potem</span><b>${fmt(o.price)}/mies.${vatTag()}</b></div>`
+                    : `<div class="ln"><span>Od 1. mies.</span><b>${fmt(o.price)}/mies.${vatTag()}</b></div>`}</div></div>
+        <button class="add" type="button" data-biz="${o.id}" aria-pressed="${added}">${added ? 'Dodano – usuń' : 'Dodaj'}<img src="assets/tv/plus.svg" alt=""></button></div></div></article>`;
+}
+const bizSection = () => `<section class="tvs gutter tvs-pak tvs-biz"><div class="hd"><h2>Rozwiązania dla Twojej firmy</h2><p>Dodaj narzędzia, które pomogą Ci prowadzić biznes. Możesz wybrać kilka.</p></div>
+  <div class="car"><button class="nav l" type="button" aria-label="Poprzednie" hidden><img src="assets/tv/arrow-left.svg" alt=""></button>
+  <div class="track">${svcById('biz').options.map(bizCard).join('')}</div>
+  <button class="nav r" type="button" aria-label="Następne" hidden><img src="assets/tv/arrow-right.svg" alt=""></button><div class="ind" hidden></div></div></section>`;
 function renderTvp(){
   const keep = [...document.querySelectorAll('#tvp-body .track')].map(t => t.scrollLeft);
+  if (tvpMode === 'biz'){ $('tvp-body').innerHTML = bizSection(); document.querySelectorAll('#tvp-body .track').forEach((t, i) => { t.scrollLeft = keep[i] || 0; syncCar(t.parentElement); }); return; }
   /* the business add-ons screen has no 'Moc rozrywki' promo */
   $('tvp-body').innerHTML = (isB2B ? pakSection() : '') + TV_SECTIONS.filter(sec => !(isB2B && sec.promo)).map(sec => sec.promo
     ? `<section class="tvp-promo gutter"><div class="promo">
@@ -2605,8 +2633,9 @@ function syncCar(car){
     ind.innerHTML = Array.from({length:pages}, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('');
   }
 }
-let tvpFirst = false;
-function openTvp(first = false){ tvpFirst = first; $('tvp-h').textContent = isB2B ? 'Usługi dodatkowe' : 'Pakiety TV'; $('tvp-back').textContent = first ? 'Przejdź do koszyka' : 'Wróć do koszyka'; renderTvp(); show('tvp'); requestAnimationFrame(() => document.querySelectorAll('#tvp-body .car').forEach(syncCar)); }
+let tvpFirst = false, tvpMode = 'tv';
+function openBiz(){ tvpMode = 'biz'; tvpFirst = false; $('tvp-h').textContent = 'Rozwiązania biznesowe'; $('tvp-back').textContent = 'Wróć do koszyka'; renderTvp(); show('tvp'); window.scrollTo(0, 0); requestAnimationFrame(() => document.querySelectorAll('#tvp-body .car').forEach(syncCar)); }
+function openTvp(first = false){ tvpMode = 'tv'; tvpFirst = first; $('tvp-h').textContent = isB2B ? 'Usługi dodatkowe' : 'Pakiety TV'; $('tvp-back').textContent = first ? 'Przejdź do koszyka' : 'Wróć do koszyka'; renderTvp(); show('tvp'); requestAnimationFrame(() => document.querySelectorAll('#tvp-body .car').forEach(syncCar)); }
 function toggleTv(id){
   const o = tvOpt(id), cur = state.added.tv || [];
   undoState = JSON.parse(JSON.stringify(state));
@@ -2623,6 +2652,17 @@ function toggleTv(id){
   renderTvp(); renderAll();
 }
 $('tvp-body').addEventListener('click', e => {
+  const bz = e.target.closest('[data-biz]');
+  if (bz){
+    const id = bz.dataset.biz, cur = state.added.biz || [], o = svcById('biz').options.find(x => x.id === id);
+    undoState = JSON.parse(JSON.stringify(state));
+    state.added.biz = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
+    if (!state.added.biz.length) delete state.added.biz;
+    fresh = new Set(cur.includes(id) ? [] : [`biz:${id}`]);
+    renderAll(); toast(`${cur.includes(id) ? 'Usunięto z pakietu' : 'Dodano do pakietu'}: ${o.name}`);
+    $('tvp-body').querySelector(`[data-biz="${id}"]`)?.focus({preventScroll:true});
+    return;
+  }
   const pc = e.target.closest('[data-pkcfg]');
   if (pc){
     const pid = pc.dataset.pkcfg; openPanel('pak', pc);
@@ -2639,7 +2679,7 @@ $('tvp-body').addEventListener('change', e => {
 });
 $('tvp-body').addEventListener('scroll', e => { if (e.target.classList?.contains('track')) syncCar(e.target.parentElement); }, true);
 window.addEventListener('resize', () => { if (!$('view-tvp').hidden) document.querySelectorAll('#tvp-body .car').forEach(syncCar); });
-$('tvp-back').addEventListener('click', () => { show('cart'); renderAll(); if (tvpFirst) announceCart(); else $('svc-tv').scrollIntoView({block:'center'}); });
+$('tvp-back').addEventListener('click', () => { show('cart'); renderAll(); if (tvpFirst) announceCart(); else $('svc-' + (tvpMode === 'biz' ? 'biz' : 'tv'))?.scrollIntoView({block:'center'}); });
 
 /* ---------- client question + login ---------- */
 let isClient = false, cmOpener = null;
@@ -2785,7 +2825,7 @@ function renderServices(){
       ${s.id === 'tv' ? `<div class="logos" aria-label="W pakietach">${TV_LOGOS.map(([f, a]) => `<span><img src="assets/cart/${f}" alt="${a}"></span>`).join('')}</div>` : ''}
     </article>`;
   };
-  const ORDER = isB2B ? ['pak', 'tv', 'dek', 'multi', 'ct'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
+  const ORDER = isB2B ? ['pak', 'tv', 'dek', 'multi', 'biz'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
   const group = (title, sub, ids) => { ids = ids.filter(id => !has(id)); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id))).join('')}` : ''; };
   const devs = state.devs || [];
   const devCard = devs.length ? `<section class="card" id="svc-devs" style="--tint:var(--t-dek)" aria-label="Urządzenia">
@@ -2794,7 +2834,7 @@ function renderServices(){
         ${feesHtml('devs', devRows(devs), '24', devOnce(devs))}${addDevTile('Dodaj kolejne urządzenie', 'Telefon na raty, bez abonamentu komórkowego')}</div></section>` : '';
   const devOffer = devs.length || isB2B ? '' : `<div class="sec-head"><h3>Dodaj urządzenie</h3><p>Kup telefon na raty – z abonamentem lub bez</p></div>${addDevTile('Dodaj urządzenie', 'Raty 0%, dostawa razem z zamówieniem')}`;
   const offers = isB2B
-    ? group('Często kupowane razem', '', ['tv', 'dek']) + group('To może ci się przydać', '', ['multi', 'ct'])
+    ? group('Często kupowane razem', '', ['tv', 'dek']) + group('To może ci się przydać', '', ['multi', 'biz'])
     : group('Często kupowane razem', '', ['tv', 'dek'])
     + group('W zestawie taniej!', 'Dodaj usługi do światłowodu i zyskaj rabat!', ['mob'])
     + devOffer
@@ -2811,7 +2851,7 @@ function renderServices(){
   if (moved.length && !$('view-cart').hidden && !quietRender){
     const el = $('svc-' + moved[0]); el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.add('flash');
   }
-  $('services').querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => b.dataset.open === 'tv' ? openTvp() : openPanel(b.dataset.open, b)));
+  $('services').querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => b.dataset.open === 'tv' ? openTvp() : b.dataset.open === 'biz' ? openBiz() : openPanel(b.dataset.open, b)));
   $('services').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeSvc(b.dataset.remove)));
   $('services').querySelectorAll('[data-line-edit]').forEach(b => b.addEventListener('click', () => openMobPanel(b, b.dataset.lineEdit)));
   $('services').querySelectorAll('[data-vas-del]').forEach(b => b.addEventListener('click', () => {
