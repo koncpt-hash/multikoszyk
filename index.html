@@ -2786,7 +2786,7 @@ function renderSpeeds(){
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, state.speed))}/mies.</small></dd></div>
         <div><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small></dd></div>
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
-        ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Zabezpiecz firmę<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
+        ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakServices(pk)}${pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</small><small>${fmt(pakTotal(pk))}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">Zmień</button></div>` : ''}
       </dl>
       ${pBadges('net')}
@@ -3133,7 +3133,7 @@ function renderNets(){
         <div><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small></dd></div>
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${isB2B ? (pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakNetList(pk, n.pak)}</small><small>${fmt(pakNetRows(pk, n.pak).reduce((a, r) => a + r.steps[0][2], 0))}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">Zmień</button></div>`
-          : `<div class="pk-row"><dt>Paczka usług</dt><dd>Zabezpiecz firmę<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">+ Dodaj</button></div>`) : ''}
+          : `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">+ Dodaj</button></div>`) : ''}
       </dl>
       ${feesHtml(n.id, [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, n.speed))}, ...(pk ? pakNetRows(pk, n.pak) : [])], n.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...n.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {label:x.name, n:x.price}; })],
