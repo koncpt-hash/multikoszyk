@@ -141,6 +141,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pk-mini .tvo{align-self:stretch;margin:6px -12px -12px;padding-top:10px;border-top:2px solid #fff;display:flex;flex-direction:column;align-items:center;gap:2px}
 .pk-mini .tvo img{display:block;width:100%;height:auto}
 .pk-mini .lnk{align-self:flex-start;background:none;border:0;padding:0;font:inherit;font-size:12px;line-height:16px;font-weight:700;color:#232323;text-decoration:underline;cursor:pointer}
+.avd .pk-mini{width:100%;margin-top:16px}
+.avd .pk-mini ul{width:auto;padding:0;flex-direction:row;gap:4px}
+.avd .pk-mini li{width:28px;height:28px;padding:0;border:0;display:grid;place-items:center}
+.avd .pk-mini li + li{border:0;padding:0}
+.avd .pk-mini li > img{width:18px;height:18px;margin:0}
 .pkbox[hidden]{display:none}
 .pkbox{margin-top:32px;background:#f5f5f5;border-radius:16px;padding:32px 24px;text-align:center}
 .pkbox .k{margin:0;font-size:24px;line-height:32px;font-weight:700;color:#666}
@@ -2464,7 +2469,7 @@ function renderAvb(){
           <li>${bullet}<span><b>60 zł + VAT</b> jednorazowa aktywacja</span>${plusBtn()}</li>
           <li>${bullet}<span><b>4,99 zł/mies. + VAT</b> za Modem ${MODEM[o.id]}</span></li>
         </ul>
-        ${lpb.pak ? '' : pkNote()}
+        ${pkVar === 'a' ? pkMini() : lpb.pak ? '' : pkNote()}
       </div>
     </article>`;
   }).join('');
