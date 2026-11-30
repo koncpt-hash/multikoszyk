@@ -2340,7 +2340,7 @@ let pkVar = /[?&]paczki=a\b/.test(location.search) ? 'a' : 'b';
 /* version B: the same wide Paczka L box also under the offer cards after the address check */
 { const c = $('pkbox').cloneNode(true); c.id = 'pkbox2'; $('pkbox2-slot').replaceWith(c); }
 /* Paczka L shows only once the Paczka S switch is on; TV is always there */
-const pkMini = () => `<div class="pk-mini"><p class="k">Na następnym kroku dodasz:</p>${lpb.pak ? `<b>Paczka L – zestaw 5 usług</b>
+const pkMini = () => `<div class="pk-mini"><p class="k">Na następnym kroku dodasz:</p>${lpb.pak ? `<b>Dodatkowe usługi jak adresy IP, SLA, wsparcie w lokalizacji</b>
   <ul aria-label="Usługi do wyboru w Paczce L">${PKL_TILES.map(([ic, nm]) => `<li title="${nm}"><img src="assets/vas/${ic}.svg" alt="${nm}"></li>`).join('')}</ul>` : ''}
   <div class="tvo ${lpb.pak ? '' : 'solo'}"><b>Telewizja i Amazon Prime</b><img src="assets/b2b/tv-offer.svg" alt="Amazon Prime, Disney+, Netflix, CANAL+ Seriale, HBO Max, Polsat Sport Premium"></div></div>`;
 function setPkVar(v){
