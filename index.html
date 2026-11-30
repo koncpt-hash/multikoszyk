@@ -479,6 +479,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sb-btn:disabled{background:#ccc;border-color:#ccc;color:#666;cursor:not-allowed}
 .sb-btn.full{width:100%}
 .am .cm-b{grid-template-columns:1fr}
+.tvm-addrs{display:flex;flex-direction:column;gap:10px;margin:-6px 0 4px 36px}
+.tvm-addrs label{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:20px;cursor:pointer}
+.tvm-addrs input{width:18px;height:18px;margin:1px 0 0;accent-color:#ff7900;flex:none}
+.tvm-addrs label.dis{color:#8f8f8f;cursor:default}
+.nrows .tvd{margin-top:10px}
+.nrows .tvx.first{margin-top:0;padding-top:0;border-top:0}
 .am-lead{margin:-8px 20px 16px;font-weight:500;color:#555}
 .addr-tag{margin:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;line-height:18px;font-weight:500;color:#444}
 .addr-tag b{font-weight:700;color:#232323}
@@ -1890,6 +1896,16 @@ Paczka L (44 zł/mies. netto) to:
   </div>
 </div>
 
+<!-- ================= where should TV work? (business cart) ================= -->
+<div class="cm-scrim am" id="tvm" hidden>
+  <div class="cm" role="dialog" aria-modal="true" aria-labelledby="tvm-h">
+    <div class="cm-h"><h2 id="tvm-h">Gdzie ma działać telewizja?</h2>
+      <button class="icon-btn" type="button" id="tvm-x" aria-label="Zamknij"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="#232323" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <div class="cm-b" id="tvm-b"></div>
+    <div class="cm-f"><button class="sb-btn" type="button" id="tvm-cancel">Anuluj</button><button class="sb-btn pri" type="button" id="tvm-ok">Dalej</button></div>
+  </div>
+</div>
+
 <!-- ================= login (Figma UX Logowanie 608:102999) ================= -->
 <div id="view-login" class="login" hidden>
   <form class="lg-card" id="lg-form" onsubmit="return false" aria-labelledby="lg-h">
@@ -2757,7 +2773,11 @@ $('tvp-body').addEventListener('change', e => {
 });
 $('tvp-body').addEventListener('scroll', e => { if (e.target.classList?.contains('track')) syncCar(e.target.parentElement); }, true);
 window.addEventListener('resize', () => { if (!$('view-tvp').hidden) document.querySelectorAll('#tvp-body .car').forEach(syncCar); });
-$('tvp-back').addEventListener('click', () => { ctxOut(); show('cart'); renderAll(); if (tvpFirst) announceCart(); else (isB2B && tvpMode === 'tv' ? $('speeds') : $('svc-' + (tvpMode === 'biz' ? 'biz' : 'tv')))?.scrollIntoView({block:'center'}); });
+$('tvp-back').addEventListener('click', () => {
+  const wasSolo = addrCtx === 'solo'; ctxOut();
+  if (tvCopy){ const src = svcAt(tvCopy.from, 'tv'); if (src.length) tvCopy.to.forEach(t => setSvcAt(t, 'tv', src)); tvCopy = null; }
+  if (wasSolo){ show('cart'); renderAll(); $('svc-solo')?.scrollIntoView({block:'center'}); return; }
+  show('cart'); renderAll(); if (tvpFirst) announceCart(); else (isB2B && tvpMode === 'tv' ? $('speeds') : $('svc-' + (tvpMode === 'biz' ? 'biz' : 'tv')))?.scrollIntoView({block:'center'}); });
 
 /* ---------- client question + login ---------- */
 let isClient = false, cmOpener = null;
@@ -2850,8 +2870,9 @@ const zBtn = attrs => `<button class="${isB2B ? 'lnk-z' : 'btn-s'}" type="button
 const tvRow = (get, ctx) => {
   const items = isB2B ? ADDR_SVC.flatMap(id => get(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
   return `<div class="tv-row"><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small>
-    ${items.map(({id, o}, i) => `<span class="tvx"><span><b>${o.name}</b><small>${stepsText(optSteps(o))}</small></span>${id !== 'tv' || items.findIndex(x => x.id === 'tv') === i ? `<button class="lnk-z" type="button" data-inet-open="${id}" data-ctx="${ctx}">Zmień</button>` : ''}</span>`).join('')}</dd></div>`;
+    ${tvItems(items, ctx)}${items.some(x => x.id === 'tv') && !soloHas() ? `<button class="lnk-z tvd" type="button" data-tv-detach="${ctx}">Odepnij od internetu</button>` : ''}</dd></div>`;
 };
+const tvItems = (items, ctx) => `${items.map(({id, o}, i) => `<span class="tvx"><span><b>${o.name}</b><small>${stepsText(optSteps(o))}</small></span>${id !== 'tv' || items.findIndex(x => x.id === 'tv') === i ? `<button class="lnk-z" type="button" data-inet-open="${id}" data-ctx="${ctx}">Zmień</button>` : ''}</span>`).join('')}`;
 const tvFeeRows = get => isB2B ? ADDR_SVC.flatMap(id => get(id).map(oid => svcById(id).options.find(x => x.id === oid)).filter(o => o.per === 'm').map(o => ({label:o.name, steps:optSteps(o)}))) : [];
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-inet-open]'); if (!b) return;
@@ -2938,7 +2959,7 @@ function renderServices(){
     </article>`;
   };
   const ORDER = isB2B ? ['pak', 'biz', 'tv', 'dek', 'multi'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
-  const lacks = id => !has(id) || (ADDR_SVC.includes(id) && state.nets.some(n => !netSvc(n, id).length));
+  const lacks = id => !has(id) || (ADDR_SVC.includes(id) && state.nets.some(n => !netSvc(n, id).length)) || (isB2B && id === 'tv' && !soloSvc('tv').length);
   const group = (title, sub, ids) => { ids = ids.filter(lacks); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id), true)).join('')}` : ''; };
   const devs = state.devs || [];
   const devCard = devs.length ? `<section class="card" id="svc-devs" style="--tint:var(--t-dek)" aria-label="Urządzenia">
@@ -2963,9 +2984,16 @@ function renderServices(){
     cardAddr = null; if (keep) state.added[id] = keep; else delete state.added[id];
     return `<div class="addr-cards" data-addr="${n.id}">${h}</div>`;
   }).join('')).join('');
-  $('services').innerHTML = added.map(id => card(svcById(id))).join('') + netCards + devCard
+  /* business TV sold without internet: its own card */
+  const soloItems = isB2B ? ADDR_SVC.flatMap(id => soloSvc(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
+  const soloCard = soloItems.length ? `<section class="card" id="svc-solo" style="--tint:var(--t-tv)" aria-label="Telewizja bez internetu">
+      <div class="card-h"><h2>Telewizja <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-solo-del>Usuń</button></div>
+      <div class="card-b"><p class="addr-tag"><span><b>Usługa bez internetu</b></span><button type="button" data-solo-move>Przypisz do internetu</button></p>
+        <dl class="nrows"><div><dt>Telewizja</dt><dd>${tvItems(soloItems, 'solo').replace(/^\s*<span class="tvx">/, '<span class="tvx first">')}</dd></div></dl>
+        ${feesHtml('solo', tvFeeRows(soloSvc), '24', [], null)}</div></section>` : '';
+  $('services').innerHTML = added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard
     + (offers ? `<div class="offers">${offers}</div>` : '');
-  const n = 1 + state.nets.length + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
+  const n = 1 + state.nets.length + (isB2B && soloHas() ? 1 : 0) + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
   $('mine-n').textContent = `· ${n} ${n === 1 ? 'usługa' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'usługi' : 'usług'}`;
   /* a service that just moved into the cart gets scrolled to and flashed */
   const moved = added.filter(id => !mineBefore.includes(id));
@@ -2978,7 +3006,8 @@ function renderServices(){
     const id = b.dataset.open, na = b.closest('[data-addr]')?.dataset.addr;
     if (na){ ctxIn(na); return go(b); }
     /* '+ Dodaj' with 2+ internets: ask for the address first (only those without this service are offered) */
-    if (ADDR_SVC.includes(id) && state.nets.length && !b.closest('.card')) return askAddr(id, v => { ctxIn(v); go(b); }, b);
+    if (isB2B && id === 'tv' && !b.closest('.card')) return askTv(b);
+    if (ADDR_SVC.includes(id) && (state.nets.length || (isB2B && soloSvc('tv').length)) && !b.closest('.card')) return askAddr(id, v => { ctxIn(v); go(b); }, b);
     go(b);
   }));
   $('services').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
@@ -3070,6 +3099,11 @@ function renderSummary(){
     }
     const pk2 = isB2B ? pakOfNet(n) : null;
     if (pk2) rows.push(...pakNetRows(pk2, n.pak).map(r => ({...r, key:`${r.key}@${n.id}`, label:`${r.label} (${where})`})));
+  }
+  if (isB2B) for (const id of ADDR_SVC) for (const oid of soloSvc(id)){
+    const op = svcById(id).options.find(x => x.id === oid), label = `${op.name} (bez internetu)`;
+    if (op.per === 'm') rows.push({key:`${id}:${oid}@solo`, label, steps:optSteps(op)});
+    else o.push({key:`${id}:${oid}@solo`, label, value:fmt(op.price), n:op.price});
   }
   const mob = [];
   for (const s of SERVICES){
@@ -3200,15 +3234,23 @@ let cardAddr = null;   // set while a second internet's service cards are drawn
 const addrTag = id => ADDR_SVC.includes(id) && state.nets.length ? `<p class="addr-tag"><span>Dla internetu: <b>${cardAddr ? n2Addr(state.nets.find(x => x.id === cardAddr).addr) : mainAddr()}</b></span></p>` : '';
 /* while a panel or the TV screen works on a second internet, its services are swapped into state.added and swapped back on close */
 let addrCtx = null, ctxSaved = null, ctxDirty = false;
+const holder = id => id === 'solo' ? (state.solo = state.solo || {svc:{}}) : state.nets.find(x => x.id === id);
+const soloSvc = id => ((state.solo || {}).svc || {})[id] || [];
+const soloHas = () => ADDR_SVC.some(id => soloSvc(id).length);
+const svcAt = (where, id) => where === 'main' ? (state.added[id] || []) : ((holder(where) || {}).svc || {})[id] || [];
+function setSvcAt(where, id, list){
+  if (where === 'main'){ if (list.length) state.added[id] = [...list]; else delete state.added[id]; return; }
+  const h = holder(where); h.svc = h.svc || {}; h.svc[id] = [...list];
+}
 function ctxIn(netId){
   if (!netId || netId === 'main') return;
-  const n = state.nets.find(x => x.id === netId); if (!n) return;
+  const n = holder(netId); if (!n) return;
   addrCtx = netId; ctxDirty = true; ctxSaved = {};
   for (const id of ADDR_SVC){ ctxSaved[id] = state.added[id]; if (netSvc(n, id).length) state.added[id] = [...netSvc(n, id)]; else delete state.added[id]; }
 }
 function ctxOut(){
   if (!addrCtx) return;
-  const n = state.nets.find(x => x.id === addrCtx);
+  const n = holder(addrCtx);
   if (n){ n.svc = n.svc || {}; for (const id of ADDR_SVC) n.svc[id] = [...(state.added[id] || [])]; }
   for (const id of ADDR_SVC){ if (ctxSaved[id]) state.added[id] = ctxSaved[id]; else delete state.added[id]; }
   addrCtx = null; ctxSaved = null; setTimeout(() => { ctxDirty = false; }, 0);
@@ -3217,13 +3259,70 @@ let amSvc = null, amThen = null, amOpener = null;
 function askAddr(id, then, opener){
   amSvc = id; amThen = then; amOpener = opener;
   const all = [{v:'main', a:mainAddr(), has:(state.added[id] || []).length > 0}, ...state.nets.map(n => ({v:n.id, a:n2Addr(n.addr), has:netSvc(n, id).length > 0}))];
+  if (isB2B && soloSvc('tv').length) all.push({v:'solo', a:'Razem z telewizją sprzedawaną osobno', has:soloSvc(id).length > 0, solo:true});
   const free = all.map((x, i) => ({...x, i})).filter(x => !x.has);
-  $('am-lead').textContent = `${svcById(id).title} – masz w koszyku ${all.length} internety. Wybierz adres, pod który dodać usługę.`;
+  $('am-lead').textContent = `${svcById(id).title} – wybierz, gdzie dodać usługę.`;
   $('am-b').innerHTML = free.map(x =>
-    `<label class="rbx"><input type="radio" name="am" value="${x.v}" ${free.length === 1 ? 'checked' : ''}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Internet ${x.i + 1}</b><span>${x.a}</span></span></label>`).join('');
+    `<label class="rbx"><input type="radio" name="am" value="${x.v}" ${free.length === 1 ? 'checked' : ''}><span class="rb" aria-hidden="true"></span><span class="tx"><b>${x.solo ? 'Telewizja bez internetu' : `Internet ${x.i + 1}`}</b><span>${x.a}</span></span></label>`).join('');
   $('am-ok').disabled = free.length !== 1; $('am').hidden = false;
   setTimeout(() => $('am-b').querySelector('input')?.focus(), 30);
 }
+/* business TV: with an internet (one or more addresses) or on its own; 'move' re-assigns a stand-alone TV */
+let tvmMode = 'add', tvmOpener = null, tvCopy = null;
+function askTv(opener, mode = 'add'){
+  tvmMode = mode; tvmOpener = opener;
+  const nets = [{v:'main', a:mainAddr()}, ...state.nets.map(n => ({v:n.id, a:n2Addr(n.addr)}))].map((x, i) => ({...x, i, has:svcAt(x.v, 'tv').length > 0}));
+  const firstFree = nets.find(x => !x.has), soloOk = mode === 'add' && !soloSvc('tv').length;
+  $('tvm-h').textContent = mode === 'move' ? 'Do którego internetu przypisać telewizję?' : 'Gdzie ma działać telewizja?';
+  $('tvm-b').innerHTML = `
+    <label class="rbx"><input type="radio" name="tvm" value="net" ${firstFree ? 'checked' : 'disabled'}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Z internetem pod adresem</b><span>Telewizja działa na łączu światłowodu Orange</span></span></label>
+    <div class="tvm-addrs" role="group" aria-label="Adresy internetu">${nets.map(x => `<label class="${x.has ? 'dis' : ''}"><input type="checkbox" name="tvm-a" value="${x.v}" ${x.has ? 'disabled' : x === firstFree ? 'checked' : ''}><span><b>Internet ${x.i + 1}</b> – ${x.a}${x.has ? ' (ma już telewizję)' : ''}</span></label>`).join('')}</div>
+    ${mode === 'add' ? `<label class="rbx"><input type="radio" name="tvm" value="solo" ${soloOk ? (firstFree ? '' : 'checked') : 'disabled'}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Osobno, bez internetu Orange</b><span>${soloOk ? 'Telewizja jako osobna usługa, np. w aplikacji Orange TV' : 'Masz już w koszyku telewizję bez internetu'}</span></span></label>` : ''}`;
+  tvmSync(); $('tvm').hidden = false;
+  setTimeout(() => $('tvm-b').querySelector('input:checked')?.focus(), 30);
+}
+function tvmSync(){
+  const net = $('tvm-b').querySelector('input[name="tvm"][value="net"]')?.checked;
+  $('tvm-b').querySelectorAll('input[name="tvm-a"]:not([disabled])').forEach(c => c.closest('label').style.opacity = net ? 1 : .5);
+  $('tvm-ok').disabled = net ? !$('tvm-b').querySelector('input[name="tvm-a"]:checked') : !$('tvm-b').querySelector('input[name="tvm"]:checked');
+}
+$('tvm-b').addEventListener('change', e => {
+  if (e.target.name === 'tvm-a' && e.target.checked) $('tvm-b').querySelector('input[name="tvm"][value="net"]').checked = true;
+  tvmSync();
+});
+function closeTvm(){ $('tvm').hidden = true; tvmOpener?.focus({preventScroll:true}); }
+$('tvm-x').addEventListener('click', closeTvm); $('tvm-cancel').addEventListener('click', closeTvm);
+$('tvm').addEventListener('click', e => { if (e.target === $('tvm')) closeTvm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tvm').hidden) closeTvm(); });
+$('tvm-ok').addEventListener('click', () => {
+  const solo = $('tvm-b').querySelector('input[name="tvm"][value="solo"]')?.checked;
+  const targets = solo ? ['solo'] : [...$('tvm-b').querySelectorAll('input[name="tvm-a"]:checked')].map(c => c.value);
+  $('tvm').hidden = true;
+  if (tvmMode === 'move'){
+    undoState = JSON.parse(JSON.stringify(state));
+    for (const t of targets) for (const id of ADDR_SVC) if (soloSvc(id).length) setSvcAt(t, id, soloSvc(id));
+    state.solo = {svc:{}}; fresh = new Set(); renderAll();
+    toast(`Przypisano telewizję do: ${targets.map(t => t === 'main' ? 'Internet 1' : `Internet ${state.nets.findIndex(n => n.id === t) + 2}`).join(', ')}`);
+    return;
+  }
+  tvCopy = targets.length > 1 ? {from:targets[0], to:targets.slice(1)} : null;
+  ctxIn(targets[0]); openTvp();
+});
+/* move the TV (with its decoder and Multiroom) out of an internet and sell it on its own */
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-tv-detach]');
+  if (d){
+    const from = d.dataset.tvDetach || 'main';
+    undoState = JSON.parse(JSON.stringify(state));
+    state.solo = {svc:{}};
+    for (const id of ADDR_SVC){ setSvcAt('solo', id, svcAt(from, id)); setSvcAt(from, id, []); }
+    fresh = new Set(); renderAll(); toast('Telewizja jest teraz osobną usługą, bez internetu');
+    setTimeout(() => $('svc-solo')?.scrollIntoView({block:'center', behavior:'smooth'}), 50);
+    return;
+  }
+  if (e.target.closest('[data-solo-move]')) return askTv(e.target.closest('[data-solo-move]'), 'move');
+  if (e.target.closest('[data-solo-del]')){ undoState = JSON.parse(JSON.stringify(state)); state.solo = {svc:{}}; fresh = new Set(); renderAll(); toast('Usunięto telewizję bez internetu'); }
+});
 function closeAm(){ $('am').hidden = true; amOpener?.focus({preventScroll:true}); }
 $('am-b').addEventListener('change', () => $('am-ok').disabled = false);
 $('am-ok').addEventListener('click', () => {
