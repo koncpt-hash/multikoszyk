@@ -2332,7 +2332,7 @@ function renderB2B(){
       <div class="el"><span class="k">Światłowód</span><h3>${o.name}</h3></div>
       ${tv ? `<div class="tv"><span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="t"><span>Telewizja i Amazon Prime</span><b>230 kanałów</b><img src="assets/lp/av-amazon-prime.svg" alt="Amazon Prime"></div></div>` : ''}
       ${lpb.pak ? `<div class="tv"><span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="t"><span>Paczka S</span><b>Bezpieczny Internet ze wsparciem</b></div></div>` : ''}
-      ${bBundle() ? `<div class="tv"><span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="t"><span>2 abonamenty w cenie 1</span><b>Plan Firmowy S 50 GB</b></div></div>` : ''}
+      ${bBundle() ? `<div class="tv"><span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="t"><span>2 x Plan Firmowy S</span><b>50 GB w każdym planie</b></div></div>` : ''}
       <div class="prs">${st.map((s, i) => `<div class="pr"><div class="hrow">${o.od && !tv && i === 0 ? '<span class="od">od</span>' : ''}<span class="v">${bNum(s[2])}</span><span class="cur">zł/mies. + VAT</span></div><span class="fine">${bWhen(s)}</span>${o.ter && !tv ? '<span class="ter">Oferta ograniczona terytorialnie</span>' : ''}</div>`).join('')}</div>
       ${avg != null ? `<div class="avg"><div><b>${bNum(avg)} zł/mies. + VAT</b><span>Średnia cena przez 2 lata</span></div><i title="Średnia z 24 miesięcy umowy">i</i></div>` : ''}
       <div class="sp"></div>
@@ -2517,7 +2517,7 @@ function renderAvb(){
         <div class="nm"><span>Światłowód</span><h3>${o.name}</h3>
           ${tv ? `<span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="tv"><span>Telewizja i Amazon Prime</span><b>230 kanałów</b><img src="assets/lp/av-amazon-prime.svg" alt="Amazon Prime"></div>` : ''}
           ${lpb.pak ? `<span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="tv"><span>Paczka S</span><b>Bezpieczny Internet ze wsparciem</b></div>` : ''}
-          ${bBundle() ? `<span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="tv"><span>2 abonamenty w cenie 1</span><b>Plan Firmowy S 50 GB</b></div>` : ''}</div>
+          ${bBundle() ? `<span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="tv"><span>2 x Plan Firmowy S</span><b>50 GB w każdym planie</b></div>` : ''}</div>
         <div class="prs">
           ${st.map((x, k) => `${k ? '<div class="dv"></div>' : ''}<div class="pc">${o.od && !tv && !k ? '<span class="c" style="margin:0 4px 0 0">od</span>' : ''}<span class="v">${bNum(x[2])}</span><span class="c">zł/mies. + VAT</span><small>${bWhen(x)}</small></div>`).join('')}
           ${avg != null ? `<p class="avg2">Średnio <b>${bNum(avg)} zł/mies. + VAT</b> przez 2 lata</p>` : ''}
