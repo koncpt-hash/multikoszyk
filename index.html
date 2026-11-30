@@ -2181,6 +2181,13 @@ const SERVICES = [
     {id:'mr', name:'Multiroom', meta:'Drugi telewizor w domu', price:15, per:'m'}]}
 ];
 const svcById = id => SERVICES.find(s => s.id === id);
+/* the business cart sells its own mobile plans; the same 'mob' service hands them out when isB2B */
+const MOB_B2B = [
+  {id:'fs', name:'Plan Firmowy S', meta:'50 GB', price:55, steps:[[1, 24, 55]], per:'m'},
+  {id:'fm', name:'Plan Firmowy M', meta:'100 GB', price:62, steps:[[1, 24, 62]], per:'m'},
+  {id:'fl', name:'Plan Firmowy L', meta:'310 GB', price:82, steps:[[1, 24, 82]], per:'m'},
+  {id:'fxl', name:'Plan Firmowy XL', meta:'Bez limitu GB', price:106, steps:[[1, 24, 106]], per:'m'}];
+{ const b2c = svcById('mob').options; Object.defineProperty(svcById('mob'), 'options', {get: () => isB2B ? MOB_B2B : b2c}); }
 const SVC_ICON = {tv:'ic-tv.svg', mob:'ic-sim.svg', dek:'ic-dekoder.svg', multi:'ic-multiroom.svg'};
 const TV_LOGOS = [['lg-prime.svg', 'Amazon Prime'], ['lg-canal.png', 'CANAL+ Seriale'], ['lg-hbo.svg', 'HBO Max'], ['lg-disney.svg', 'Disney+'], ['lg-sky.svg', 'SkyShowtime'], ['lg-netflix.svg', 'Netflix']];
 /* installation add-ons live in the internet sidebar */
@@ -2305,10 +2312,24 @@ const lpPakPrice = () => (lpPakId() === 'pakL' ? svcById('pak').options[1].price
   + pakUpRows(lpPakId(), lpb.pakL || [], lpb.pakUp).reduce((a, r) => a + r.steps[0][2], 0);
 /* the production TV prices include Paczka S; TV is independent of packages, so it is taken out */
 /* 'Internet + 2 abonamenty w cenie 1' (version A): 2 × Plan Firmowy S 50 GB, the second free; price is an example */
-const BUN_PRICE = 40;
+const BUN_PRICE = 55;   // Plan Firmowy S, net
 const bBundle = () => !!lpb.bundle && pkVar === 'a';
-const bunRows = () => [{key:'bun1', label:'Plan Firmowy S 50 GB (numer 1)', steps:flat(BUN_PRICE)}, {key:'bun2', label:'Plan Firmowy S 50 GB (numer 2)', steps:flat(BUN_PRICE)},
-  {key:'bun:d', label:'Rabat: 2 abonamenty w cenie 1', minus:true, steps:flat(-BUN_PRICE)}];
+const bunPlan = l => MOB_B2B.find(o => o.id === l.plan);
+const bunRows = () => {
+  const ls = state.bunLines || [];
+  const rows = ls.map((l, i) => ({key:`bun${i + 1}`, label:`${bunPlan(l).name} ${bunPlan(l).meta} (numer ${i + 1})`, steps:bunPlan(l).steps}));
+  const free = ls.length ? Math.min(...ls.map(l => bunPlan(l).price)) : 0;
+  return [...rows, ...vasRows(ls, 'bvas'), {key:'bun:d', label:'Rabat: 2 abonamenty w cenie 1', minus:true, steps:flat(-free)}];
+};
+/* the B2C mobile panel edits these two lines: they are swapped into state.lines while it is open */
+let bunCtx = null;
+function bunIn(){ bunCtx = {lines:state.lines, mob:state.added.mob}; state.lines = state.bunLines; ctxDirty = true; }
+function bunOut(){
+  if (!bunCtx) return;
+  state.bunLines = state.lines; state.lines = bunCtx.lines;
+  if (bunCtx.mob) state.added.mob = bunCtx.mob; else delete state.added.mob;
+  bunCtx = null; setTimeout(() => { ctxDirty = false; }, 0);
+}
 const bPak = v => lpb.pak || bBundle() ? Math.round((v + (lpb.pak ? PAK_S : 0) + (bBundle() ? BUN_PRICE : 0)) * 100) / 100 : v;
 const bSteps = o => (bTV() ? o.tv.map(([f, t, v]) => [f, t, v ? Math.round((v - PAK_S) * 100) / 100 : v]) : o.steps).map(([f, t, v]) => [f, t, bPak(v)]);
 /* the package ad on every offer card: info only, the choice is in the cart */
@@ -2810,6 +2831,7 @@ function startCart(){
   const pid = isB2B ? lpPakId() : null, pak = pid ? [`pak:${pid}`] : [];
   if (pid){ state.added.pak = [pid]; state.pakUp = [...(lpb.pakUp || [])]; if (pid === 'pakL'){ state.pakL = [...(lpb.pakL || [])]; state.pakLQty = {...(lpb.pakLQty || {})}; } }
   state.bundle = isB2B && bBundle();
+  state.bunLines = state.bundle ? [1, 2].map(i => ({id:`b${i}`, proc:'new', number:newNumber(), plan:'fs', sim:'esim', vas:[]})) : [];
   const mob = state.bundle ? ['bun1', 'bun2'] : [];
   if (!isB2B && lp.mob){ const id = `l${Date.now()}`; state.lines.push({id, proc:'new', number:newNumber(), plan:LP_MOB, sim:'esim'}); syncMob(); mob.push(`mob:${id}`, 'disc'); }
   fresh = new Set(['net', ...tv.map(id => `tv:${id}`), ...pak, ...mob]);
@@ -2842,11 +2864,11 @@ function renderBunCard(){
   if (!on){ $('bun-card').innerHTML = ''; return; }
   $('bun-card').innerHTML = `<div class="card-h"><h2 id="bun-h">Abonament komórkowy<span class="glue">w pakiecie z internetem</span></h2><button class="btn-s" type="button" id="bun-del">Usuń</button></div>
     <div class="net-b"><div class="net-box"><dl class="nrows">
-      <div><dt>Abonamenty</dt><dd>1. Plan Firmowy S<small>50 GB · nowy numer</small><span class="bun2">2. Plan Firmowy S<small>50 GB · nowy numer · w cenie pakietu</small></span></dd><button class="lnk-z" type="button" id="bun-change">Zmień</button></div>
+      ${(state.bunLines || []).map((l, i) => `<div><dt>Numer ${i + 1}</dt><dd>${bunPlan(l).name}<small>${bunPlan(l).meta} · ${lineLabel(l)} · ${SIM_TYPE[l.sim]}${(l.vas || []).length ? ` · ${l.vas.map(id => vasDef(id).name).join(', ')}` : ''}</small></dd><button class="lnk-z" type="button" data-bun-line="${l.id}">Zmień</button></div>`).join('')}
     </dl>
     ${feesHtml('bun', bunRows(), state.period, [], null)}</div></div>`;
   $('bun-del').addEventListener('click', () => { undoState = JSON.parse(JSON.stringify(state)); state.bundle = false; fresh = new Set(); renderAll(); toast('Usunięto abonamenty komórkowe'); });
-  $('bun-change').addEventListener('click', () => toast('Zmiana abonamentów – w przygotowaniu', false));
+  $('bun-card').querySelectorAll('[data-bun-line]').forEach(b => b.addEventListener('click', () => { bunIn(); openMobPanel(b, b.dataset.bunLine); }));
 }
 /* what a package holds and costs, for the Internet card */
 const pakServices = o => o.id === 'pakL' && state.pakL ? [...PAK_L_FIXED.map(x => x.name), ...state.pakL.map(id => pklName(PAK_L_OPTS.find(x => x.id === id), state.pakLQty || {}))].join(' · ') : PAK_L_FIXED.map(x => x.name).join(' · ');
@@ -3389,7 +3411,8 @@ function openMobPanel(opener, lineId, step = 'conf'){
   $('p-title').textContent = cur ? `Numer ${state.lines.indexOf(cur) + 1}` : state.lines.length ? 'Kolejny numer' : 'Abonament komórkowy';
   $('p-lead').textContent = ''; $('p-lead').hidden = false;
   $('p-add').dataset.editing = cur ? '1' : '';
-  $('p-remove').hidden = !cur;
+  $('p-remove').hidden = !cur || !!bunCtx;
+  if (bunCtx) $('p-title').textContent = `Numer ${state.lines.indexOf(cur) + 1} · w pakiecie z internetem`;
   renderMobPanel();
   $('scrim').hidden = false; $('panel').hidden = false; document.body.classList.add('side-open');
   requestAnimationFrame(() => { $('scrim').classList.add('on'); $('panel').classList.add('on'); });
@@ -3413,7 +3436,7 @@ function renderMobPanel(focusSel){
       <button class="ai-chip ai-stroke" type="button" data-ai="Ile GB potrzebuję?"><img src="assets/ai/sparkles.svg" alt="">Ile GB potrzebujesz? Zapytaj Asystenta AI</button>
       <div class="spd">${svcById('mob').options.map(o => radio('mp-plan', o.id, mdraft.plan === o.id,
         `<span class="nm">${o.name} <span class="gb">${o.meta}</span></span>
-         <span class="stp">${o.steps.map(([f, t, v]) => `<span><span>${periodLabel(f, t)}</span><b>${fmt(v)}/mies.</b></span>`).join('')}</span>`)).join('')}</div>
+         <span class="stp">${o.steps.map(([f, t, v]) => `<span><span>${periodLabel(f, t)}</span><b>${fmt(v)}/mies.${vatTag()}</b></span>`).join('')}</span>`)).join('')}</div>
     </section>
     ${mdraft.proc === 'new' ? `<section class="ps">${mdraft.pick
       ? `<p class="mlab">Obecnie w koszyku: +48 ${mdraft.number}</p><h3>Wybierz nowy numer</h3>
@@ -3485,7 +3508,7 @@ $('p-body').addEventListener('click', e => {
 $('p-body').addEventListener('scroll', e => { if (e.target.classList?.contains('track') && e.target.closest('.pvas')) syncCar(e.target.parentElement); }, true);
 function updateMobFoot(){
   const plan = svcById('mob').options.find(o => o.id === mdraft.plan);
-  const extra = state.lines.some(l => l.id !== mdraft.id);
+  const extra = !bunCtx && state.lines.some(l => l.id !== mdraft.id);
   const base = extra ? mergeSteps(plan.steps.map(([f, t, v]) => [f, t, v - Math.min(NEXT_LINE_DISCOUNT, v)])) : plan.steps;
   const vas = mdraft.vas || [], st = vas.length ? addSteps(base, ...vas.map(id => vasDef(id).steps)) : base;
   $('p-sum-l').textContent = (extra ? 'Ten numer z rabatem za kolejny' : 'Ten numer') + (vas.length ? ` ${extra ? "i" : "z"} ${vas.length === 1 ? "usługą" : "usługami"}` : "");
@@ -3975,7 +3998,7 @@ function removeDev(){
   fresh = new Set(); closePanel(); renderAll(); toast('Usunięto urządzenie');
 }
 function closePanel(){
-  ctxOut();
+  ctxOut(); bunOut();
   $('scrim').classList.remove('on'); $('panel').classList.remove('on'); document.body.classList.remove('side-open');
   setTimeout(() => { $('scrim').hidden = true; $('panel').hidden = true; }, 300);
   const id = panelSvc && panelSvc.id; panelSvc = null; pakFromLP = false; pakNet = null;
