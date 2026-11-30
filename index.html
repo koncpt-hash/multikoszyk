@@ -1267,6 +1267,8 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .pkm-b li::marker{color:#ff7900}
 .pkm-f{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-top:1px solid #eee}
 .pkm-f p{margin:0;font-size:13px;color:#555}
+.bunm{height:fit-content}
+.bunm .pkm-b hr{border:0;border-top:1px solid #eee;margin:20px 0}
 .pkm-back{background:#ff7900;color:#000;border:0;border-radius:8px;padding:12px 32px;font-weight:700;font-size:16px}
 @media (max-width:640px){
   .pkm{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
@@ -1539,6 +1541,7 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
         </div>
         <div class="tgls">
           <label class="tgl" for="b-pak"><span class="t"><b>Paczka S</b><span>Bezpieczny biznes z ochroną i wsparciem <button class="lnk" type="button" data-pkm>Szczegóły</button></span></span><input type="checkbox" id="b-pak"><span class="sw" aria-hidden="true"><i></i></span></label>
+          <label class="tgl" for="b-bun" hidden><span class="t"><b>Internet + 2 abonamenty w cenie 1</b><span>Sprawdź cenę pakietu <button class="lnk" type="button" data-bunm>Szczegóły</button></span></span><input type="checkbox" id="b-bun"><span class="sw" aria-hidden="true"><i></i></span></label>
           <label class="tgl" hidden><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="b-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
         </div>
         <div class="czas">
@@ -1725,6 +1728,19 @@ Paczka L (44 zł/mies. netto) to:
   <div class="pkm-f"><p>Paczkę dodasz w koszyku, po wybraniu internetu.</p><button class="pkm-back" type="button" id="pkm-close">Wróć</button></div>
 </dialog>
 
+<dialog class="pkm bunm" id="bunm" aria-labelledby="bunm-h">
+  <div class="pkm-top"><div class="pkm-hd"><h2 id="bunm-h">Szczegóły</h2><button class="icon-btn" type="button" id="bunm-x" aria-label="Zamknij"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="#232323" stroke-width="2.2" stroke-linecap="round"/></svg></button></div></div>
+  <div class="pkm-b">
+    <p>Kup pakiet i płać mniej:</p>
+    <ul><li>Internet biurowy w dowolnym planie</li><li>2x abonament komórkowy w Planie Firmowym S (po 50GB każdy)</li></ul>
+    <p>a zyskasz comiesięczny rabat</p>
+    <hr>
+    <h4>Elastyczny wybór umowy</h4>
+    <p>Umowa na 24 lub 36 miesięcy - decyzja należy do Ciebie</p>
+  </div>
+  <div class="pkm-f"><span></span><button class="pkm-back" type="button" id="bunm-close">Wróć</button></div>
+</dialog>
+
 <!-- ================= B2B availability ================= -->
 <div id="view-avb" class="lp lpb" hidden>
   <div data-clone-b="lp-head"></div>
@@ -1740,6 +1756,7 @@ Paczka L (44 zł/mies. netto) to:
     <div class="top">
       <div class="tgls">
         <label class="tgl" for="avb-pak"><span class="t"><b>Paczka S</b><span>Bezpieczny biznes z ochroną i wsparciem <button class="lnk" type="button" data-pkm>Szczegóły</button></span></span><input type="checkbox" id="avb-pak"><span class="sw" aria-hidden="true"><i></i></span></label>
+        <label class="tgl" for="avb-bun" hidden><span class="t"><b>Internet + 2 abonamenty w cenie 1</b><span>Sprawdź cenę pakietu <button class="lnk" type="button" data-bunm>Szczegóły</button></span></span><input type="checkbox" id="avb-bun"><span class="sw" aria-hidden="true"><i></i></span></label>
         <label class="tgl" hidden><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="avb-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
       </div>
       <p class="lab">Czas trwania umowy</p>
@@ -2280,7 +2297,12 @@ const lpPakName = () => lpPakId() === 'pakL' ? 'Paczka L' : 'Paczka S';
 const lpPakPrice = () => (lpPakId() === 'pakL' ? svcById('pak').options[1].price + pakExtras(lpb.pakL || [], lpb.pakLQty || {}).reduce((a, r) => a + r.steps[0][2], 0) : PAK_S)
   + pakUpRows(lpPakId(), lpb.pakL || [], lpb.pakUp).reduce((a, r) => a + r.steps[0][2], 0);
 /* the production TV prices include Paczka S; TV is independent of packages, so it is taken out */
-const bPak = v => lpb.pak ? Math.round((v + PAK_S) * 100) / 100 : v;
+/* 'Internet + 2 abonamenty w cenie 1' (version A): 2 × Plan Firmowy S 50 GB, the second free; price is an example */
+const BUN_PRICE = 40;
+const bBundle = () => !!lpb.bundle && pkVar === 'a';
+const bunRows = () => [{key:'bun1', label:'Plan Firmowy S 50 GB (numer 1)', steps:flat(BUN_PRICE)}, {key:'bun2', label:'Plan Firmowy S 50 GB (numer 2)', steps:flat(BUN_PRICE)},
+  {key:'bun:d', label:'Rabat: 2 abonamenty w cenie 1', minus:true, steps:flat(-BUN_PRICE)}];
+const bPak = v => lpb.pak || bBundle() ? Math.round((v + (lpb.pak ? PAK_S : 0) + (bBundle() ? BUN_PRICE : 0)) * 100) / 100 : v;
 const bSteps = o => (bTV() ? o.tv.map(([f, t, v]) => [f, t, v ? Math.round((v - PAK_S) * 100) / 100 : v]) : o.steps).map(([f, t, v]) => [f, t, bPak(v)]);
 /* the package ad on every offer card: info only, the choice is in the cart */
 const pkNote = () => `<button class="pk-note" type="button" data-pkm><span class="tx"><b>Zabezpiecz firmę</b><span>CyberTarcza i wsparcie IT od ${zl(PAK_S)}/mies. + VAT – dodasz w koszyku. <u>Zobacz paczki usług</u></span></span><img src="assets/vas/safety.svg" alt=""></button>`;
@@ -2310,6 +2332,7 @@ function renderB2B(){
       <div class="el"><span class="k">Światłowód</span><h3>${o.name}</h3></div>
       ${tv ? `<div class="tv"><span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="t"><span>Telewizja i Amazon Prime</span><b>230 kanałów</b><img src="assets/lp/av-amazon-prime.svg" alt="Amazon Prime"></div></div>` : ''}
       ${lpb.pak ? `<div class="tv"><span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="t"><span>Paczka S</span><b>Bezpieczny Internet ze wsparciem</b></div></div>` : ''}
+      ${bBundle() ? `<div class="tv"><span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="t"><span>2 abonamenty w cenie 1</span><b>Plan Firmowy S 50 GB</b></div></div>` : ''}
       <div class="prs">${st.map((s, i) => `<div class="pr"><div class="hrow">${o.od && !tv && i === 0 ? '<span class="od">od</span>' : ''}<span class="v">${bNum(s[2])}</span><span class="cur">zł/mies. + VAT</span></div><span class="fine">${bWhen(s)}</span>${o.ter && !tv ? '<span class="ter">Oferta ograniczona terytorialnie</span>' : ''}</div>`).join('')}</div>
       ${avg != null ? `<div class="avg"><div><b>${bNum(avg)} zł/mies. + VAT</b><span>Średnia cena przez 2 lata</span></div><i title="Średnia z 24 miesięcy umowy">i</i></div>` : ''}
       <div class="sp"></div>
@@ -2320,6 +2343,7 @@ function renderB2B(){
   }).join('');
   $('b-tv').disabled = lpb.period === 'bez'; $('b-tv').closest('.tgl').classList.toggle('dis', lpb.period === 'bez');
   $('b-pak').checked = lpb.pak;
+  $('b-bun').checked = !!lpb.bundle; $('b-bun').closest('.tgl').hidden = pkVar !== 'a';
   $('pkbox').hidden = pkVar === 'a'; $('b-tv').closest('.tgl').hidden = $('b-tvnote').hidden = pkVar !== 'b'; document.querySelectorAll('[data-pvar]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pvar === pkVar));
   $('b-tiles').scrollLeft = 0; bNav();
 }
@@ -2338,6 +2362,9 @@ $('view-lpb').querySelectorAll('.bnav').forEach(b => b.addEventListener('click',
   const el = $('b-tiles'); el.scrollBy({left:(b.classList.contains('next') ? 1 : -1) * (el.clientWidth - 40)});
 }));
 $('b-tv').addEventListener('change', e => { lpb.tv = e.target.checked; renderB2B(); });
+['b-bun', 'avb-bun'].forEach(id => $(id).addEventListener('change', e => { lpb.bundle = e.target.checked; renderB2B(); renderAvb(); }));
+document.addEventListener('click', e => { if (e.target.closest('[data-bunm]')) $('bunm').showModal(); });
+$('bunm').addEventListener('click', e => { if (e.target === $('bunm') || e.target.closest('#bunm-x, #bunm-close')) $('bunm').close(); });
 $('b-pak').addEventListener('change', e => { lpb.pak = e.target.checked; lpb.pakUp = []; renderB2B(); renderAvb(); });
 document.querySelectorAll('[data-bperiod]').forEach(b => b.addEventListener('click', () => {
   lpb.period = b.dataset.bperiod;
@@ -2489,7 +2516,8 @@ function renderAvb(){
       <div class="cb">
         <div class="nm"><span>Światłowód</span><h3>${o.name}</h3>
           ${tv ? `<span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="tv"><span>Telewizja i Amazon Prime</span><b>230 kanałów</b><img src="assets/lp/av-amazon-prime.svg" alt="Amazon Prime"></div>` : ''}
-          ${lpb.pak ? `<span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="tv"><span>Paczka S</span><b>Bezpieczny Internet ze wsparciem</b></div>` : ''}</div>
+          ${lpb.pak ? `<span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="tv"><span>Paczka S</span><b>Bezpieczny Internet ze wsparciem</b></div>` : ''}
+          ${bBundle() ? `<span class="pls"><img src="assets/lp/av-plus-tiny.svg" alt="plus"></span><div class="tv"><span>2 abonamenty w cenie 1</span><b>Plan Firmowy S 50 GB</b></div>` : ''}</div>
         <div class="prs">
           ${st.map((x, k) => `${k ? '<div class="dv"></div>' : ''}<div class="pc">${o.od && !tv && !k ? '<span class="c" style="margin:0 4px 0 0">od</span>' : ''}<span class="v">${bNum(x[2])}</span><span class="c">zł/mies. + VAT</span><small>${bWhen(x)}</small></div>`).join('')}
           ${avg != null ? `<p class="avg2">Średnio <b>${bNum(avg)} zł/mies. + VAT</b> przez 2 lata</p>` : ''}
@@ -2502,6 +2530,7 @@ function renderAvb(){
           <li>${bullet}<span>Światłowód <b>${o.name}</b></span>${plusBtn()}</li>
           ${tv ? `<li>${bullet}<span>Telewizja <b>230 kanałów</b> i Amazon Prime</span>${plusBtn('av-info')}</li>` : ''}
           ${lpb.pak ? `<li>${bullet}<span>Paczka S <b>Bezpieczny Internet ze wsparciem</b>: CyberTarcza i Wsparcie zdalne</span></li>` : ''}
+          ${bBundle() ? `<li>${bullet}<span>2x abonament komórkowy <b>Plan Firmowy S</b> (po 50 GB), drugi w cenie</span></li>` : ''}
           <li>${bullet}<span>Modem <b>${MODEM[o.id]}</b></span>${plusBtn()}</li>
         </ul>
         <p class="lh">Dodatkowe opłaty:</p>
@@ -2514,6 +2543,7 @@ function renderAvb(){
     </article>`;
   }).join('');
   $('avb-pak').checked = lpb.pak;
+  $('avb-bun').checked = !!lpb.bundle; $('avb-bun').closest('.tgl').hidden = pkVar !== 'a';
   $('avb-tv').closest('.tgl').hidden = $('avb-tvnote').hidden = pkVar !== 'b';
   $('pkbox2').hidden = pkVar !== 'b';
   $('avb-tv').checked = lpb.tv && !bez; $('avb-tv').disabled = bez; $('avb-tv').closest('.tgl').classList.toggle('dis', bez);
@@ -2772,7 +2802,8 @@ function startCart(){
   if (tv.length) state.added.tv = tv;
   const pid = isB2B ? lpPakId() : null, pak = pid ? [`pak:${pid}`] : [];
   if (pid){ state.added.pak = [pid]; state.pakUp = [...(lpb.pakUp || [])]; if (pid === 'pakL'){ state.pakL = [...(lpb.pakL || [])]; state.pakLQty = {...(lpb.pakLQty || {})}; } }
-  const mob = [];
+  state.bundle = isB2B && bBundle();
+  const mob = state.bundle ? ['bun1', 'bun2'] : [];
   if (!isB2B && lp.mob){ const id = `l${Date.now()}`; state.lines.push({id, proc:'new', number:newNumber(), plan:LP_MOB, sim:'esim'}); syncMob(); mob.push(`mob:${id}`, 'disc'); }
   fresh = new Set(['net', ...tv.map(id => `tv:${id}`), ...pak, ...mob]);
   quietRender = true; renderSpeeds(); renderAll(); quietRender = false;
@@ -2819,16 +2850,18 @@ function renderSpeeds(){
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, state.speed))}/mies.</small></dd></div>
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${tvRow(id => state.added[id] || [], '')}
+        ${isB2B && state.bundle ? `<div><dt>Abonamenty</dt><dd>2 × Plan Firmowy S<small>50 GB każdy · drugi abonament w cenie</small><small>${fmt(BUN_PRICE)}/mies. za oba</small></dd><button class="lnk-z" type="button" id="bun-del">Usuń</button></div>` : ''}
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakServices(pk)}${pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</small><small>${fmt(pakTotal(pk))}/mies.</small>${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
       </dl>
       ${pBadges('net')}
-      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...tvFeeRows(id => state.added[id] || []), ...(pk ? [{label:pk.name, steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
+      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...tvFeeRows(id => state.added[id] || []), ...(isB2B && state.bundle ? bunRows() : []), ...(pk ? [{label:pk.name, steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...state.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {label:x.name, n:x.price}; })],
         state.period === '24' ? AFTER_24.net : null)}
     </div>`;
   $('net-change').addEventListener('click', e => openPanel('net', e.currentTarget));
   $('pak-change')?.addEventListener('click', e => openPanel('pak', e.currentTarget));
+  $('bun-del')?.addEventListener('click', () => { undoState = JSON.parse(JSON.stringify(state)); state.bundle = false; fresh = new Set(); renderAll(); toast('Usunięto 2 abonamenty z pakietu'); });
   renderNets();
 }
 
@@ -3016,6 +3049,7 @@ function renderSummary(){
     }
   }
   if (mob.length) rows.push(...mobDiscounts(mob));
+  if (isB2B && state.bundle) rows.push(...bunRows());
   rows.push(...devRows(state.devs || [])); o.push(...devOnce(state.devs || []));
   const m = rows.map(r => ({...r, value:money(stepAt(r.steps, 1), r.minus),
     note:r.steps.slice(1).map(([f, , v]) => `od ${f}. mies. ${money(v, r.minus).replace(',00 zł', ' zł')}`).join(' · ')}));
@@ -3102,7 +3136,7 @@ $('fees').addEventListener('click', e => {
   feesOpen.has(b.dataset.pg) ? feesOpen.delete(b.dataset.pg) : feesOpen.add(b.dataset.pg);
   renderSummary(); $('fees-pay').querySelector(`[data-pg="${b.dataset.pg}"]`)?.focus();
 });
-const DISC_TEXT = {disc:'za łączenie usług domowych i mobilnych', mob:'za kolejne abonamenty komórkowe', cli:'dla klienta Orange na abonament komórkowy przez 24 mies.'};
+const DISC_TEXT = {bun:'pakiet internet + 2 abonamenty w cenie 1', disc:'za łączenie usług domowych i mobilnych', mob:'za kolejne abonamenty komórkowe', cli:'dla klienta Orange na abonament komórkowy przez 24 mies.'};
 $('pay').addEventListener('click', e => {
   const b = e.target.closest('[data-pg]'); if (!b) return;
   payOpen.has(b.dataset.pg) ? payOpen.delete(b.dataset.pg) : payOpen.add(b.dataset.pg);
