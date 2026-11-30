@@ -525,6 +525,12 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .grid{display:grid;grid-template-columns:minmax(0,608px) minmax(0,400px);gap:16px;align-items:start;justify-content:space-between}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* 'Abonament komórkowy' glued under the Internet card: separate cards, read as one offer */
+#net-card.has-glued{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.card.glued{margin-top:-16px;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.card.glued .card-h{border-top:2px dashed color-mix(in srgb, var(--t-net) 60%, #fff)}
+.nrows .bun2{display:block;margin-top:10px}
+.card.glued .glue{font-weight:500;font-size:13px;color:#444;margin-left:6px}
 
 .card{border-radius:8px;overflow:hidden;border:1px solid var(--tint)}
 .card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--tint);min-height:56px}
@@ -1795,10 +1801,11 @@ Paczka L (44 zł/mies. netto) to:
       <div class="grid">
         <div class="col">
           <h2 class="zone-h" id="mine-h">Twój pakiet <span id="mine-n"></span></h2>
-          <section class="card" style="--tint:var(--t-net)" aria-labelledby="net-h">
+          <section class="card" id="net-card" style="--tint:var(--t-net)" aria-labelledby="net-h">
             <div class="card-h"><h2 id="net-h">Internet <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button">Usuń</button></div>
             <div class="net-b" id="speeds"></div>
           </section>
+          <section class="card glued" id="bun-card" style="--tint:var(--t-mob)" aria-labelledby="bun-h" hidden></section>
           <div class="col" id="nets-extra"></div>
           <button class="add-net" type="button" id="add-net">+ Dodaj kolejny internet</button>
 
@@ -2829,6 +2836,18 @@ document.addEventListener('click', e => {
   ctxIn(b.dataset.ctx); const id = b.dataset.inetOpen;
   id === 'tv' ? openTvp() : openPanel(id, b);
 });
+function renderBunCard(){
+  const on = isB2B && !!state.bundle;
+  $('bun-card').hidden = !on; $('net-card').classList.toggle('has-glued', on);
+  if (!on){ $('bun-card').innerHTML = ''; return; }
+  $('bun-card').innerHTML = `<div class="card-h"><h2 id="bun-h">Abonament komórkowy<span class="glue">w pakiecie z internetem</span></h2><button class="btn-s" type="button" id="bun-del">Usuń</button></div>
+    <div class="net-b"><div class="net-box"><dl class="nrows">
+      <div><dt>Abonamenty</dt><dd>1. Plan Firmowy S<small>50 GB · nowy numer</small><span class="bun2">2. Plan Firmowy S<small>50 GB · nowy numer · w cenie pakietu</small></span></dd><button class="lnk-z" type="button" id="bun-change">Zmień</button></div>
+    </dl>
+    ${feesHtml('bun', bunRows(), state.period, [], null)}</div></div>`;
+  $('bun-del').addEventListener('click', () => { undoState = JSON.parse(JSON.stringify(state)); state.bundle = false; fresh = new Set(); renderAll(); toast('Usunięto abonamenty komórkowe'); });
+  $('bun-change').addEventListener('click', () => toast('Zmiana abonamentów – w przygotowaniu', false));
+}
 /* what a package holds and costs, for the Internet card */
 const pakServices = o => o.id === 'pakL' && state.pakL ? [...PAK_L_FIXED.map(x => x.name), ...state.pakL.map(id => pklName(PAK_L_OPTS.find(x => x.id === id), state.pakLQty || {}))].join(' · ') : PAK_L_FIXED.map(x => x.name).join(' · ');
 const pakOfNet = n => n.pak ? svcById('pak').options.find(o => o.id === n.pak.id) : null;
@@ -2850,18 +2869,17 @@ function renderSpeeds(){
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, state.speed))}/mies.</small></dd></div>
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${tvRow(id => state.added[id] || [], '')}
-        ${isB2B && state.bundle ? `<div><dt>Abonamenty</dt><dd>2 × Plan Firmowy S<small>50 GB każdy · drugi abonament w cenie</small><small>${fmt(BUN_PRICE)}/mies. za oba</small></dd><button class="lnk-z" type="button" id="bun-del">Usuń</button></div>` : ''}
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}<small>${pakServices(pk)}${pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</small><small>${fmt(pakTotal(pk))}/mies.</small>${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
       </dl>
       ${pBadges('net')}
-      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...tvFeeRows(id => state.added[id] || []), ...(isB2B && state.bundle ? bunRows() : []), ...(pk ? [{label:pk.name, steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
+      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...tvFeeRows(id => state.added[id] || []), ...(pk ? [{label:pk.name, steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...state.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {label:x.name, n:x.price}; })],
         state.period === '24' ? AFTER_24.net : null)}
     </div>`;
   $('net-change').addEventListener('click', e => openPanel('net', e.currentTarget));
   $('pak-change')?.addEventListener('click', e => openPanel('pak', e.currentTarget));
-  $('bun-del')?.addEventListener('click', () => { undoState = JSON.parse(JSON.stringify(state)); state.bundle = false; fresh = new Set(); renderAll(); toast('Usunięto 2 abonamenty z pakietu'); });
+  renderBunCard();
   renderNets();
 }
 
