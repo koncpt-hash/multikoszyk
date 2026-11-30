@@ -479,10 +479,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sb-btn:disabled{background:#ccc;border-color:#ccc;color:#666;cursor:not-allowed}
 .sb-btn.full{width:100%}
 .am .cm-b{grid-template-columns:1fr}
-.tvm-addrs{display:flex;flex-direction:column;gap:10px;margin:-6px 0 4px 36px}
-.tvm-addrs label{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:20px;cursor:pointer}
-.tvm-addrs input{width:18px;height:18px;margin:1px 0 0;accent-color:#ff7900;flex:none}
-.tvm-addrs label.dis{color:#8f8f8f;cursor:default}
+.rbx.dis{opacity:.55;cursor:default}
 .nrows .tvd{margin-top:10px}
 .nrows .tvx.first{margin-top:0;padding-top:0;border-top:0}
 .am-lead{margin:-8px 20px 16px;font-weight:500;color:#555}
@@ -3275,28 +3272,19 @@ function askTv(opener, mode = 'add'){
   const firstFree = nets.find(x => !x.has), soloOk = mode === 'add' && !soloSvc('tv').length;
   $('tvm-h').textContent = mode === 'move' ? 'Do którego internetu przypisać telewizję?' : 'Gdzie ma działać telewizja?';
   $('tvm-b').innerHTML = `
-    <label class="rbx"><input type="radio" name="tvm" value="net" ${firstFree ? 'checked' : 'disabled'}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Z internetem pod adresem</b><span>Telewizja działa na łączu światłowodu Orange</span></span></label>
-    <div class="tvm-addrs" role="group" aria-label="Adresy internetu">${nets.map(x => `<label class="${x.has ? 'dis' : ''}"><input type="checkbox" name="tvm-a" value="${x.v}" ${x.has ? 'disabled' : x === firstFree ? 'checked' : ''}><span><b>Internet ${x.i + 1}</b> – ${x.a}${x.has ? ' (ma już telewizję)' : ''}</span></label>`).join('')}</div>
+    ${nets.map(x => `<label class="rbx ${x.has ? 'dis' : ''}"><input type="radio" name="tvm" value="${x.v}" ${x.has ? 'disabled' : x === firstFree ? 'checked' : ''}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Z internetem pod adresem</b><span>${x.a}</span>${x.has ? '<span>Ten internet ma już telewizję</span>' : ''}</span></label>`).join('')}
     ${mode === 'add' ? `<label class="rbx"><input type="radio" name="tvm" value="solo" ${soloOk ? (firstFree ? '' : 'checked') : 'disabled'}><span class="rb" aria-hidden="true"></span><span class="tx"><b>Osobno, bez internetu Orange</b><span>${soloOk ? 'Telewizja jako osobna usługa, np. w aplikacji Orange TV' : 'Masz już w koszyku telewizję bez internetu'}</span></span></label>` : ''}`;
   tvmSync(); $('tvm').hidden = false;
   setTimeout(() => $('tvm-b').querySelector('input:checked')?.focus(), 30);
 }
-function tvmSync(){
-  const net = $('tvm-b').querySelector('input[name="tvm"][value="net"]')?.checked;
-  $('tvm-b').querySelectorAll('input[name="tvm-a"]:not([disabled])').forEach(c => c.closest('label').style.opacity = net ? 1 : .5);
-  $('tvm-ok').disabled = net ? !$('tvm-b').querySelector('input[name="tvm-a"]:checked') : !$('tvm-b').querySelector('input[name="tvm"]:checked');
-}
-$('tvm-b').addEventListener('change', e => {
-  if (e.target.name === 'tvm-a' && e.target.checked) $('tvm-b').querySelector('input[name="tvm"][value="net"]').checked = true;
-  tvmSync();
-});
+function tvmSync(){ $('tvm-ok').disabled = !$('tvm-b').querySelector('input[name="tvm"]:checked'); }
+$('tvm-b').addEventListener('change', tvmSync);
 function closeTvm(){ $('tvm').hidden = true; tvmOpener?.focus({preventScroll:true}); }
 $('tvm-x').addEventListener('click', closeTvm); $('tvm-cancel').addEventListener('click', closeTvm);
 $('tvm').addEventListener('click', e => { if (e.target === $('tvm')) closeTvm(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tvm').hidden) closeTvm(); });
 $('tvm-ok').addEventListener('click', () => {
-  const solo = $('tvm-b').querySelector('input[name="tvm"][value="solo"]')?.checked;
-  const targets = solo ? ['solo'] : [...$('tvm-b').querySelectorAll('input[name="tvm-a"]:checked')].map(c => c.value);
+  const targets = [$('tvm-b').querySelector('input[name="tvm"]:checked').value];
   $('tvm').hidden = true;
   if (tvmMode === 'move'){
     undoState = JSON.parse(JSON.stringify(state));
