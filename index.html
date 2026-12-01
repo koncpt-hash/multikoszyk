@@ -2902,7 +2902,9 @@ const pakServices = o => o.id === 'pakL' && state.pakL ? [...PAK_L_FIXED.map(x =
 const pkUl = list => `<ul class="pk-ul">${list.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const pakOfNet = n => n.pak ? svcById('pak').options.find(o => o.id === n.pak.id) : null;
 const pakNetList = (o, p) => [...PAK_L_FIXED.map(x => x.name), ...(o.id === 'pakL' && p.pakL ? p.pakL.map(id => pklName(PAK_L_OPTS.find(x => x.id === id), p.pakLQty || {})) : []), ...pakUpRows(o.id, p.pakL || [], p.pakUp).map(r => r.label)].join(' · ');
-const pakNetRows = (o, p) => [{key:'pak', label:o.name, steps:optSteps(o)}, ...(o.id === 'pakL' ? pakExtras(p.pakL || [], p.pakLQty || {}) : []), ...pakUpRows(o.id, p.pakL || [], p.pakUp)];
+/* fee label with the short package name */
+const pakFeeLabel = o => `${o.name} (${o.id === 'pakL' ? 'Paczka L' : 'Paczka S'})`;
+const pakNetRows = (o, p) => [{key:'pak', label:pakFeeLabel(o), steps:optSteps(o)}, ...(o.id === 'pakL' ? pakExtras(p.pakL || [], p.pakLQty || {}) : []), ...pakUpRows(o.id, p.pakL || [], p.pakUp)];
 let pakNet = null;
 const pakTotal = o => o.price + (o.id === 'pakL' ? pakExtras().reduce((a, r) => a + r.steps[0][2], 0) : 0) + pakUpRows(o.id, state.pakL || [], state.pakUp).reduce((a, r) => a + r.steps[0][2], 0);
 /* AI hints under the package row in the business Internet card (open the assistant chat) */
@@ -2920,10 +2922,10 @@ function renderSpeeds(){
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${tvRow(id => state.added[id] || [], '')}
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
-        ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl([...pakServices(pk).split(' · '), ...pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => r.label)])}<small>${fmt(pakTotal(pk))}/mies.</small>${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
+        ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl([...pakServices(pk).split(' · '), ...pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => r.label)])}${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
       </dl>
       ${pBadges('net')}
-      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...tvFeeRows(id => state.added[id] || []), ...(pk ? [{label:pk.name, steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
+      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...tvFeeRows(id => state.added[id] || []), ...(pk ? [{label:pakFeeLabel(pk), steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...state.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {label:x.name, n:x.price}; })],
         state.period === '24' ? AFTER_24.net : null)}
     </div>`;
@@ -3122,7 +3124,7 @@ function renderSummary(){
         rows.push(r); mob.push(r); rows.push(...vasRows([l]), ...devRows([l])); o.push(...devOnce([l]));
         continue;
       }
-      const label = op.name + (s.id === 'tv' && tvPlan(op) === 'bez' ? ' (bezterminowo)' : '') + addrSuffix(s.id);
+      const label = (s.id === 'pak' ? pakFeeLabel(op) : op.name) + (s.id === 'tv' && tvPlan(op) === 'bez' ? ' (bezterminowo)' : '') + addrSuffix(s.id);
       if (op.per === 'm') rows.push({key:`${s.id}:${id}`, label, steps:optSteps(op)});
       else o.push({key:`${s.id}:${id}`, label, value:fmt(op.price), n:op.price});
       if (id === 'pakL') rows.push(...pakExtras());
@@ -3406,7 +3408,7 @@ function renderNets(){
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, n.speed))}/mies.</small></dd></div>
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${tvRow(id => netSvc(n, id), n.id)}
-        ${isB2B ? (pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl(pakNetList(pk, n.pak).split(' · '))}<small>${fmt(pakNetRows(pk, n.pak).reduce((a, r) => a + r.steps[0][2], 0))}/mies.</small></dd>${zBtn(`data-net2-pak="${n.id}"`)}</div>`
+        ${isB2B ? (pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl(pakNetList(pk, n.pak).split(' · '))}</dd>${zBtn(`data-net2-pak="${n.id}"`)}</div>`
           : `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small></dd><button class="btn-s" type="button" data-net2-pak="${n.id}">+ Dodaj</button></div>`) : ''}
       </dl>
       ${feesHtml(n.id, [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, n.speed))}, ...tvFeeRows(id => netSvc(n, id)), ...(pk ? pakNetRows(pk, n.pak) : [])], n.period,
