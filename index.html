@@ -2968,7 +2968,7 @@ function renderServices(){
       ${s.id === 'tv' ? `<div class="logos" aria-label="W pakietach">${TV_LOGOS.map(([f, a]) => `<span><img src="assets/cart/${f}" alt="${a}"></span>`).join('')}</div>` : ''}
     </article>`;
   };
-  const ORDER = isB2B ? ['pak', 'biz', 'tv', 'dek', 'multi'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
+  const ORDER = isB2B ? ['pak', 'mob', 'biz', 'tv', 'dek', 'multi'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
   const lacks = id => !has(id) || (ADDR_SVC.includes(id) && state.nets.some(n => !netSvc(n, id).length)) || (isB2B && id === 'tv' && !soloSvc('tv').length);
   const group = (title, sub, ids) => { ids = ids.filter(lacks); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id), true)).join('')}` : ''; };
   const devs = state.devs || [];
@@ -2976,11 +2976,11 @@ function renderServices(){
       <div class="card-h"><h2>Urządzenia <span class="incart">✓ W koszyku</span></h2></div>
       <div class="card-b"><div class="sdevs">${devs.map(sdevRow).join('')}</div>
         ${feesHtml('devs', devRows(devs), '24', devOnce(devs))}${addDevTile('Dodaj kolejne urządzenie', 'Telefon na raty, bez abonamentu komórkowego')}</div></section>` : '';
-  const devOffer = devs.length || isB2B ? '' : `<div class="sec-head"><h3>Dodaj urządzenie</h3><p>Kup telefon na raty – z abonamentem lub bez</p></div>${addDevTile('Dodaj urządzenie', 'Raty 0%, dostawa razem z zamówieniem')}`;
+  const devOffer = devs.length ? '' : `<div class="sec-head"><h3>Dodaj urządzenie</h3><p>Kup telefon na raty – z abonamentem lub bez</p></div>${addDevTile('Dodaj urządzenie', 'Raty 0%, dostawa razem z zamówieniem')}`;
   const offers = isB2B
     ? (state.nets.length   /* with a second internet, TV / decoder / Multiroom come first, right under it */
-      ? group('To może ci się przydać', '', ['tv', 'dek', 'multi']) + group('Często kupowane razem', '', ['biz'])
-      : group('Często kupowane razem', '', ['biz']) + group('To może ci się przydać', '', ['tv', 'dek', 'multi']))
+      ? group('To może ci się przydać', '', ['tv', 'dek', 'multi']) + group('Często kupowane razem', '', ['biz']) + devOffer + group('W zestawie taniej!', 'Dodaj abonament komórkowy do internetu i zyskaj rabat!', ['mob'])
+      : group('Często kupowane razem', '', ['biz']) + devOffer + group('W zestawie taniej!', 'Dodaj abonament komórkowy do internetu i zyskaj rabat!', ['mob']) + group('To może ci się przydać', '', ['tv', 'dek', 'multi']))
     : group('Często kupowane razem', '', ['tv', 'dek'])
     + group('W zestawie taniej!', 'Dodaj usługi do światłowodu i zyskaj rabat!', ['mob'])
     + devOffer
@@ -3517,7 +3517,7 @@ function openMobPanel(opener, lineId, step = 'conf'){
   $('panel').querySelector('.p-foot').classList.remove('off');
   panelSvc = {id:'mob', mob:true}; lastFocus = opener || document.activeElement;
   const cur = state.lines.find(l => l.id === lineId), last = state.lines[state.lines.length - 1];
-  mdraft = cur ? {...cur, vas:[...(cur.vas || [])]} : {id:`l${Date.now()}`, proc:'new', number:newNumber(), plan:last?.plan || 'm', sim:last?.sim || 'esim', vas:[]};
+  mdraft = cur ? {...cur, vas:[...(cur.vas || [])]} : {id:`l${Date.now()}`, proc:'new', number:newNumber(), plan:last?.plan || (isB2B ? 'fs' : 'm'), sim:last?.sim || 'esim', vas:[]};
   mdraft.step = step;
   $('panel').style.setProperty('--tint', 'var(--t-mob)');
   $('p-title').textContent = cur ? `Numer ${state.lines.indexOf(cur) + 1}` : state.lines.length ? 'Kolejny numer' : 'Abonament komórkowy';
