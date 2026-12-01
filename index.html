@@ -2963,7 +2963,7 @@ function renderServices(){
     }
     return `<article class="svc" id="${(state.added[s.id] || []).length ? 'offer' : 'svc'}-${s.id}">
       <div class="ico">${SVC_ICON[s.id] ? `<img src="assets/cart/${SVC_ICON[s.id]}" alt="">` : ICONS[s.icon]}</div>
-      <div>${s.id === 'mob' && !isClient ? `<span class="bbadge">Rabat za łączenie do ${zl(BUNDLE_DISCOUNT)}/mies.</span>` : ''}<h3>${s.title}</h3>${PERSONAL[s.id] ? pBadges(s.id) : ''}<div class="d">${s.desc}</div>${['tv', 'mob'].includes(s.id) ? `<div class="from num">od +${fmt(minP)}/mies.</div>` : ''}</div>
+      <div>${s.id === 'mob' && !isClient && !(isB2B && state.bundle) ? `<span class="bbadge">Rabat za łączenie do ${zl(BUNDLE_DISCOUNT)}/mies.</span>` : ''}<h3>${s.title}</h3>${PERSONAL[s.id] ? pBadges(s.id) : ''}<div class="d">${s.desc}</div>${['tv', 'mob'].includes(s.id) ? `<div class="from num">od +${fmt(minP)}/mies.</div>` : ''}</div>
       <button class="btn-s" type="button" data-open="${s.id}">+ Dodaj</button>
       ${s.id === 'tv' ? `<div class="logos" aria-label="W pakietach">${TV_LOGOS.map(([f, a]) => `<span><img src="assets/cart/${f}" alt="${a}"></span>`).join('')}</div>` : ''}
     </article>`;
@@ -2976,11 +2976,13 @@ function renderServices(){
       <div class="card-h"><h2>Urządzenia <span class="incart">✓ W koszyku</span></h2></div>
       <div class="card-b"><div class="sdevs">${devs.map(sdevRow).join('')}</div>
         ${feesHtml('devs', devRows(devs), '24', devOnce(devs))}${addDevTile('Dodaj kolejne urządzenie', 'Telefon na raty, bez abonamentu komórkowego')}</div></section>` : '';
-  const devOffer = devs.length ? '' : `<div class="sec-head"><h3>Dodaj urządzenie</h3><p>Kup telefon na raty – z abonamentem lub bez</p></div>${addDevTile('Dodaj urządzenie', 'Raty 0%, dostawa razem z zamówieniem')}`;
+  const devOffer = devs.length ? '' : `${isB2B ? '' : '<div class="sec-head"><h3>Dodaj urządzenie</h3><p>Kup telefon na raty – z abonamentem lub bez</p></div>'}${addDevTile('Dodaj urządzenie', 'Raty 0%, dostawa razem z zamówieniem')}`;
+  /* business: with the LP bundle already in the cart, the extra plan comes without the 'W zestawie taniej!' pitch */
+  const mobOffer = has('mob') ? '' : state.bundle ? card(svcById('mob'), true) : group('W zestawie taniej!', 'Dodaj abonament komórkowy do internetu i zyskaj rabat!', ['mob']);
   const offers = isB2B
     ? (state.nets.length   /* with a second internet, TV / decoder / Multiroom come first, right under it */
-      ? group('To może ci się przydać', '', ['tv', 'dek', 'multi']) + group('Często kupowane razem', '', ['biz']) + devOffer + group('W zestawie taniej!', 'Dodaj abonament komórkowy do internetu i zyskaj rabat!', ['mob'])
-      : group('Często kupowane razem', '', ['biz']) + devOffer + group('W zestawie taniej!', 'Dodaj abonament komórkowy do internetu i zyskaj rabat!', ['mob']) + group('To może ci się przydać', '', ['tv', 'dek', 'multi']))
+      ? group('To może ci się przydać', '', ['tv', 'dek', 'multi']) + group('Często kupowane razem', '', ['biz']) + devOffer + mobOffer
+      : group('Często kupowane razem', '', ['biz']) + devOffer + mobOffer + group('To może ci się przydać', '', ['tv', 'dek', 'multi']))
     : group('Często kupowane razem', '', ['tv', 'dek'])
     + group('W zestawie taniej!', 'Dodaj usługi do światłowodu i zyskaj rabat!', ['mob'])
     + devOffer
