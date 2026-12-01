@@ -2674,13 +2674,13 @@ const carousel = (ids, hl = {}) => `<div class="car"><button class="nav l" type=
   <button class="nav r" type="button" aria-label="Następne" hidden><img src="assets/tv/arrow-right.svg" alt=""></button><div class="ind" hidden></div></div>`;
 /* business: Paczka S and L on top of the add-ons screen; 'Skonfiguruj' opens the Paczki usług sidebar with that package ticked */
 const PAK_CARD = {
-  pakS: {img:'why1.jpg', ds:'CyberTarcza stacjonarna rozszerzona i Wsparcie zdalne – ochrona firmowych urządzeń i pomoc informatyka na odległość.'},
-  pakL: {img:'hero.jpg', ds:'2 usługi na stałe i 3 z 5 do wyboru: stały adres IP, SLA 8H, Backup 250 GB, Orange Office lub Wsparcie Zaawansowane.', od:true}};
+  pakS: {img:'why1.jpg', title:'Bezpieczny internet ze wsparciem', ds:'Cyberochrona i zdalna pomoc informatyka w paczce S'},
+  pakL: {img:'hero.jpg', title:'Bezpieczny internet z rozszerzonym wsparciem', ds:'Dobierz m.in. pomoc informatyka na miejscu, SLA 8h i stałe IP w paczce L', od:true}};
 function pakCard(o){
   const added = (state.added.pak || []).includes(o.id);
   return `<article class="vas ${added ? 'on' : ''}" aria-label="${o.name}">
     <div class="card2"><div class="im"><img src="assets/b2b/${PAK_CARD[o.id].img}" alt=""><span class="lg"><img src="assets/vas/safety.svg" alt=""></span></div>
-      <div class="ct"><div class="h"><h3>${o.name}</h3></div><p class="ds">${PAK_CARD[o.id].ds}</p>
+      <div class="ct"><div class="h"><h3>${PAK_CARD[o.id].title}</h3></div><p class="ds">${PAK_CARD[o.id].ds}</p>
         ${added ? `<p class="pk-in"><b>W paczce:</b> ${pakServices(o)}${pakUpRows(o.id, state.pakL || [], state.pakUp).map(r => ' · ' + r.label).join('')}</p>` : ''}<hr>
         <div class="plans"><div class="one"><b>${state.period === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</b><div class="ln"><span>Od 1. mies.</span><b>${added ? '' : PAK_CARD[o.id].od ? 'od ' : ''}${fmt(added ? pakTotal(o) : o.price)}/mies.${vatTag()}</b></div></div></div>
         <button class="add" type="button" data-pkcfg="${o.id}" aria-pressed="${added}">${added ? 'Dodano – zmień' : 'Skonfiguruj'}<img src="assets/tv/plus.svg" alt=""></button></div></div></article>`;
