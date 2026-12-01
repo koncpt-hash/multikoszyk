@@ -2143,8 +2143,8 @@ const pakExtras = (pick = state.pakL || [], qty = state.pakLQty || {}) => PAK_L_
 const SERVICES = [
   {id:'pak', icon:'ct', tint:'--t-usl', title:'Paczki usług', desc:'Wsparcie IT i bezpieczeństwo dla Twojej firmy', mode:'single', b2b:true,
    lead:'', options:[
-    {id:'pakS', name:'Paczka S', meta:'CyberTarcza Stacjonarna Rozszerzona + Wsparcie Zdalne', price:10, per:'m', contract:true},
-    {id:'pakL', name:'Paczka L', meta:'W cenie zawsze: CyberTarcza Rozszerzona i Wsparcie zdalne<br>Do wyboru 3 z 5: Stały adres IP, SLA 8H, Backup 250 GB, Orange Office, Wsparcie Zaawansowane', price:44, per:'m', contract:true}]},
+    {id:'pakS', name:'Bezpieczny internet ze wsparciem', meta:'Cyberochrona i zdalna pomoc informatyka w paczce S', price:10, per:'m', contract:true},
+    {id:'pakL', name:'Bezpieczny internet z rozszerzonym wsparciem', meta:'Dobierz m.in. pomoc informatyka na miejscu, SLA 8h i stałe IP w paczce L', price:44, per:'m', contract:true}]},
   {id:'tv', icon:'tv', tint:'--t-tv', title:'Pakiety TV i streamingi', desc:'120+ kanałów, dekoder 4K i Amazon Prime w pakiecie', mode:'multi',
    lead:'Wybierz jeden lub kilka pakietów', options:[
     /* price = umowa na 24 mies., priceBez = umowa bezterminowa; group = można mieć tylko 1 pakiet z grupy */
@@ -3781,7 +3781,7 @@ function updatePanelFoot(){
   if (panelSvc.id === 'pak' && sel.some(o => o.id === 'pakL')){
     const left = PAK_L_N - pkPick.length;
     if (left > 0){ $('p-add').disabled = true; $('p-add').textContent = `Wybierz jeszcze ${left} ${left === 1 ? 'usługę' : 'usługi'}`; }
-    else if (!editing) $('p-add').textContent = 'Dodaj Paczkę L';
+    else if (!editing) $('p-add').textContent = 'Dodaj do pakietu';
   }
   if (panelSvc.id === 'pak' && pkStep === 'conf' && !$('p-add').disabled && sel[0] && pakUpFor(sel[0].id, pkPick).length) $('p-add').textContent = 'Dalej';
 }
@@ -4287,12 +4287,12 @@ function pkSum(){
   const total = o.price + (L ? pakExtras(pick, qty).reduce((a, r) => a + r.steps[0][2], 0) : 0) + ups.reduce((a, r) => a + r.steps[0][2], 0);
   const list = [...PAK_L_FIXED.map(x => x.name), ...pick.map(id => pklName(pkOpt(id), qty)), ...ups.map(r => `${r.label} (usługa dodatkowa)`)];
   const had = (state.added.pak || []).length;
-  pkBot(`Gotowe! Oto Twoja ${o.name}:\n${list.map(x => `• ${x}`).join('\n')}\nRazem ${fmt(total)}/mies.${vatTag()}.`,
-    {act:{title:had ? `Zamień paczkę w koszyku na ${o.name.replace('Paczka', 'Paczkę')}` : `Dodaj do koszyka: ${o.name}`, sub:`${fmt(total)}/mies.${vatTag()} · trafi do sekcji Internet i do podsumowania opłat`, apply:() => {
+  pkBot(`Gotowe! Oto Twoja paczka – ${o.name}:\n${list.map(x => `• ${x}`).join('\n')}\nRazem ${fmt(total)}/mies.${vatTag()}.`,
+    {act:{title:had ? `Zamień paczkę w koszyku na: ${o.name}` : `Dodaj do koszyka: ${o.name}`, sub:`${fmt(total)}/mies.${vatTag()} · trafi do sekcji Internet i do podsumowania opłat`, apply:() => {
       state.added.pak = [pid]; state.pakL = L ? pick : null; state.pakLQty = L ? qty : null; state.pakUp = up;
       fresh = new Set([`pak:${pid}`]);
       setTimeout(() => $('pak-change')?.scrollIntoView({block:'center', behavior:'smooth'}), 50);
-      return had ? `Zamieniono paczkę na ${o.name.replace('Paczka', 'Paczkę')}` : `Dodano ${o.name}`; }}});
+      return had ? `Zamieniono paczkę na: ${o.name}` : `Dodano ${o.name}`; }}});
 }
 /* quick replies: single choice (one tap) or several (tick, then 'Dalej'); only the latest message is live */
 const aiOptsHtml = (m, i) => !m.opts || m.answered || i !== ai.msgs.length - 1 ? '' : m.multi
