@@ -1549,7 +1549,7 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
           <p class="sub">Przedłużasz umowę? <a href="#b-offers">Zaloguj się</a>, by poznać oferty</p>
         </div>
         <div class="tgls">
-          <label class="tgl" for="b-pak"><span class="t"><b>Paczka S</b><span>Bezpieczny biznes z ochroną i wsparciem <button class="lnk" type="button" data-pkm>Szczegóły</button></span></span><input type="checkbox" id="b-pak"><span class="sw" aria-hidden="true"><i></i></span></label>
+          <label class="tgl" for="b-pak"><span class="t"><b class="pkt-t">Paczka S</b><span><span class="pkt-d">Bezpieczny biznes z ochroną i wsparciem</span> <button class="lnk" type="button" data-pkm>Szczegóły</button></span></span><input type="checkbox" id="b-pak"><span class="sw" aria-hidden="true"><i></i></span></label>
           <label class="tgl" for="b-bun" hidden><span class="t"><b>Internet + 2 abonamenty w cenie 1</b><span>Sprawdź cenę pakietu <button class="lnk" type="button" data-bunm>Szczegóły</button></span></span><input type="checkbox" id="b-bun"><span class="sw" aria-hidden="true"><i></i></span></label>
           <label class="tgl" hidden><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="b-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
         </div>
@@ -1764,7 +1764,7 @@ Paczka L (44 zł/mies. netto) to:
   <section class="av-offers gutter" id="avb-offers" aria-label="Oferty pod adresem firmy">
     <div class="top">
       <div class="tgls">
-        <label class="tgl" for="avb-pak"><span class="t"><b>Paczka S</b><span>Bezpieczny biznes z ochroną i wsparciem <button class="lnk" type="button" data-pkm>Szczegóły</button></span></span><input type="checkbox" id="avb-pak"><span class="sw" aria-hidden="true"><i></i></span></label>
+        <label class="tgl" for="avb-pak"><span class="t"><b class="pkt-t">Paczka S</b><span><span class="pkt-d">Bezpieczny biznes z ochroną i wsparciem</span> <button class="lnk" type="button" data-pkm>Szczegóły</button></span></span><input type="checkbox" id="avb-pak"><span class="sw" aria-hidden="true"><i></i></span></label>
         <label class="tgl" for="avb-bun" hidden><span class="t"><b>Internet + 2 abonamenty w cenie 1</b><span>Sprawdź cenę pakietu <button class="lnk" type="button" data-bunm>Szczegóły</button></span></span><input type="checkbox" id="avb-bun"><span class="sw" aria-hidden="true"><i></i></span></label>
         <label class="tgl" hidden><span class="t"><b>Telewizja i Amazon Prime</b><span>230 kanałów z Extra TV <u>Szczegóły</u></span></span><input type="checkbox" id="avb-tv"><span class="sw" aria-hidden="true"><i></i></span></label>
       </div>
@@ -2362,6 +2362,12 @@ function setPkVar(v){
   renderB2B(); if (!$('view-avb').hidden) renderAvb();
 }
 document.querySelectorAll('[data-pvar]').forEach(b => b.addEventListener('click', () => { setPkVar(b.dataset.pvar); if ($('view-lpb').hidden){ show('lpb'); bNav(); } $('b-tiles').scrollIntoView({block:'center', behavior:'smooth'}); }));
+/* version A leads with the benefit: title and description of the Paczka S switch are swapped */
+function pkToggleCopy(){
+  const a = pkVar === 'a';
+  document.querySelectorAll('.pkt-t').forEach(e => e.textContent = a ? 'Bezpieczny biznes z ochroną i wsparciem' : 'Paczka S');
+  document.querySelectorAll('.pkt-d').forEach(e => e.textContent = a ? 'Paczka S' : 'Bezpieczny biznes z ochroną i wsparciem');
+}
 const bWhen = ([f, t]) => lpb.period === 'bez' && f === 1 && t === 1 ? 'w pierwszym miesiącu' : `z rabatami, od ${f}.${t ? ` do ${t}.` : ''} mies.`;
 const bNum = v => fmt0(v).replace(' zł', '').replace(/,00$/, '');
 function renderB2B(){
@@ -2383,7 +2389,7 @@ function renderB2B(){
     </div></article>`;
   }).join('');
   $('b-tv').disabled = lpb.period === 'bez'; $('b-tv').closest('.tgl').classList.toggle('dis', lpb.period === 'bez');
-  $('b-pak').checked = lpb.pak;
+  $('b-pak').checked = lpb.pak; pkToggleCopy();
   $('b-bun').checked = !!lpb.bundle; $('b-bun').closest('.tgl').hidden = pkVar !== 'a';
   $('pkbox').hidden = pkVar === 'a'; $('b-tv').closest('.tgl').hidden = $('b-tvnote').hidden = pkVar !== 'b'; document.querySelectorAll('[data-pvar]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pvar === pkVar));
   $('b-tiles').scrollLeft = 0; bNav();
@@ -2583,7 +2589,7 @@ function renderAvb(){
       </div>
     </article>`;
   }).join('');
-  $('avb-pak').checked = lpb.pak;
+  $('avb-pak').checked = lpb.pak; pkToggleCopy();
   $('avb-bun').checked = !!lpb.bundle; $('avb-bun').closest('.tgl').hidden = pkVar !== 'a';
   $('avb-tv').closest('.tgl').hidden = $('avb-tvnote').hidden = pkVar !== 'b';
   $('pkbox2').hidden = pkVar !== 'b';
