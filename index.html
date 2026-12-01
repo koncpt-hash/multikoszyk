@@ -2885,7 +2885,7 @@ document.addEventListener('click', e => {
   id === 'tv' ? openTvp() : openPanel(id, b);
 });
 function renderBunCard(){
-  const on = isB2B && !!state.bundle;
+  const on = false;   /* the plans now have their own B2C-style card in #services */
   $('bun-card').hidden = !on; $('net-card').classList.toggle('has-glued', on);
   if (!on){ $('bun-card').innerHTML = ''; return; }
   $('bun-card').innerHTML = `<div class="card-h"><h2 id="bun-h">Abonament komórkowy<span class="glue">w pakiecie z internetem</span></h2><button class="btn-s" type="button" id="bun-del">Usuń</button></div>
@@ -2993,6 +2993,12 @@ function renderServices(){
     cardAddr = null; if (keep) state.added[id] = keep; else delete state.added[id];
     return `<div class="addr-cards" data-addr="${n.id}">${h}</div>`;
   }).join('')).join('');
+  /* 'Internet + 2 abonamenty': the numbers in a card like the B2C mobile one */
+  const bunCard = isB2B && state.bundle ? `<section class="card" id="svc-bun" style="--tint:var(--t-mob)" aria-label="Abonament komórkowy">
+      <div class="card-h"><h2>Abonament komórkowy <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-bun-del>Usuń</button></div>
+      <div class="card-b"><p class="addr-tag"><span><b>2 abonamenty w cenie 1</b> · w pakiecie z internetem</span></p>
+        <ul class="picked">${(state.bunLines || []).map((l, i) => { const o = bunPlan(l); return `<li class="mline"><img class="mic" src="assets/cart/ic-sim.svg" alt=""><span>Numer ${i + 1} · ${o.name} ${o.meta}<small>${lineLabel(l)} · ${SIM_TYPE[l.sim]}${(l.vas || []).length ? ` · ${l.vas.map(id => vasDef(id).name).join(', ')}` : ''}</small><small>${stepsText(o.steps)}</small></span><span class="hbtns"><button class="lnk3" type="button" data-bun-line="${l.id}">Zmień</button></span></li>`; }).join('')}</ul>
+        ${feesHtml('bun', bunRows(), state.period, [], null)}</div></section>` : '';
   /* business TV sold without internet: its own card */
   const soloItems = isB2B ? ADDR_SVC.flatMap(id => soloSvc(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
   const soloCard = soloItems.length ? `<section class="card" id="svc-solo" style="--tint:var(--t-tv)" aria-label="Telewizja bez internetu">
@@ -3000,9 +3006,9 @@ function renderServices(){
       <div class="card-b"><p class="addr-tag"><span><b>Usługa bez internetu</b></span><button type="button" data-solo-move>Przypisz do internetu</button></p>
         <dl class="nrows"><div><dt>Telewizja</dt><dd>${tvItems(soloItems, 'solo').replace(/^\s*<span class="tvx">/, '<span class="tvx first">')}</dd></div></dl>
         ${feesHtml('solo', tvFeeRows(soloSvc), '24', [], null)}</div></section>` : '';
-  $('services').innerHTML = added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard
+  $('services').innerHTML = bunCard + added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard
     + (offers ? `<div class="offers">${offers}</div>` : '');
-  const n = 1 + state.nets.length + (isB2B && soloHas() ? 1 : 0) + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
+  const n = 1 + state.nets.length + (isB2B && soloHas() ? 1 : 0) + (isB2B && state.bundle ? 1 : 0) + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
   $('mine-n').textContent = `· ${n} ${n === 1 ? 'usługa' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'usługi' : 'usług'}`;
   /* a service that just moved into the cart gets scrolled to and flashed */
   const moved = added.filter(id => !mineBefore.includes(id));
@@ -3309,6 +3315,10 @@ $('tvm-ok').addEventListener('click', () => {
   ctxIn(targets[0]); openTvp();
 });
 /* move the TV (with its decoder and Multiroom) out of an internet and sell it on its own */
+document.addEventListener('click', e => {
+  const bl = e.target.closest('#svc-bun [data-bun-line]'); if (bl){ bunIn(); return openMobPanel(bl, bl.dataset.bunLine); }
+  if (e.target.closest('[data-bun-del]')){ undoState = JSON.parse(JSON.stringify(state)); state.bundle = false; fresh = new Set(); renderAll(); return toast('Usunięto abonamenty komórkowe'); }
+});
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-tv-detach]');
   if (d){
