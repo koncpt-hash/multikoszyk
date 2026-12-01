@@ -2365,7 +2365,7 @@ document.querySelectorAll('[data-pvar]').forEach(b => b.addEventListener('click'
 /* version A leads with the benefit: title and description of the Paczka S switch are swapped */
 function pkToggleCopy(){
   const a = pkVar === 'a';
-  document.querySelectorAll('.pkt-t').forEach(e => e.textContent = a ? 'Bezpieczny biznes z ochroną i wsparciem' : 'Paczka S');
+  document.querySelectorAll('.pkt-t').forEach(e => e.textContent = a ? 'Bezpieczny Internet ze wsparciem' : 'Paczka S');
   document.querySelectorAll('.pkt-d').forEach(e => e.textContent = a ? 'Paczka S' : 'Bezpieczny biznes z ochroną i wsparciem');
 }
 const bWhen = ([f, t]) => lpb.period === 'bez' && f === 1 && t === 1 ? 'w pierwszym miesiącu' : `z rabatami, od ${f}.${t ? ` do ${t}.` : ''} mies.`;
