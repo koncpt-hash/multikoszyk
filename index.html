@@ -938,6 +938,11 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .net-box .fees .bl b{font-weight:700;white-space:nowrap}
 .net-box.note{flex-direction:row;align-items:center;gap:16px;padding:16px;font-weight:500;font-size:14px;line-height:20px;color:#232323}
 .net-box.note img{width:48px;height:48px;flex:none}
+#speeds > .net-box + .net-box{margin-top:6px}
+.nb-more h4{margin:0 0 12px;font-size:18px;line-height:24px;font-weight:700;color:#232323}
+.nb-more .tvc-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:640px){.nb-more .tvc-tiles{grid-template-columns:repeat(2,1fr)}}
+.nb-more .tvc-t{width:auto;min-width:0;text-align:center}
 .card-b .foot-b{display:flex;justify-content:flex-start}
 
 .side{display:flex;flex-direction:column;gap:16px;position:sticky;top:16px}
@@ -2215,6 +2220,8 @@ const SERVICES = [
     {id:'it', name:'Wsparcie IT', meta:'Pomagamy Twojej firmie działać bez przerw', tag:'Informatyka', icon:'assets/vas/repair.svg', price:19, per:'m'},
     {id:'m365', name:'Microsoft 365', meta:'Narzędzia, które przyspieszą Twoją pracę', tag:'Biuro', icon:'assets/vas/office.svg', price:25, per:'m'},
     {id:'pbx', name:'Wirtualna Centralka', meta:'Profesjonalna centrala telefoniczna od Orange', tag:'Połączenia', icon:'assets/vas/smartphone-happy.svg', price:30, per:'m'}]},
+  {id:'modem', icon:'dek', tint:'--t-net', title:'Modem', lead:'Modem podłączysz samodzielnie – łatwo, krok po kroku', mode:'single', pseudo:true, options:[]},
+  {id:'inst', icon:'dek', tint:'--t-net', title:'Usługi i instalacja', lead:'Technik zainstaluje przyłącza w lokalu lub w budynku – w cenie', mode:'multi', pseudo:true, options:[]},
   {id:'multi', icon:'multi', tint:'--t-multi', title:'Multiroom', desc:'Telewizja na kolejnym telewizorze', mode:'single',
    lead:'Oglądaj telewizję w drugim pokoju', about:'Masz więcej niż 1 telewizor w domu? Dodaj usługę Multiroom na każdy dodatkowy telewizor i oglądaj telewizję równocześnie na wielu ekranach', options:[
     {id:'mr', name:'Multiroom', meta:'Drugi telewizor w domu', price:15, per:'m'}]}
@@ -2228,6 +2235,9 @@ const MOB_B2B = [
   {id:'fxl', name:'Plan Firmowy XL', meta:'Bez limitu GB', price:106, steps:[[1, 24, 106]], per:'m'}];
 { const b2c = svcById('dek').options, tvgo = {id:'tvgo', name:'Aplikacja Orange TV GO', meta:'Telewizja w aplikacji – bez dekodera', price:0, per:'m'};
   Object.defineProperty(svcById('dek'), 'options', {get: () => [tvgo, ...b2c]}); }
+Object.defineProperty(svcById('modem'), 'options', {get: () => [{id:'none', name:'Bez modemu', meta:'Masz własny modem lub router', price:0, per:'m'},
+  ...MODEMS.map(m => ({id:m.id, name:m.name, meta:m.meta, price:modemPrice(m, state.speed), per:'m'}))]});
+Object.defineProperty(svcById('inst'), 'options', {get: () => INSTALL.filter(x => !x.b2b || isB2B).map(x => ({id:x.id, name:x.name, meta:x.meta, price:x.price, per:'o'}))});
 { const b2c = svcById('mob').options; Object.defineProperty(svcById('mob'), 'options', {get: () => isB2B ? MOB_B2B : b2c}); }
 const SVC_ICON = {tv:'ic-tv.svg', mob:'ic-sim.svg', dek:'ic-dekoder.svg', multi:'ic-multiroom.svg'};
 const TV_LOGOS = [['lg-prime.svg', 'Amazon Prime'], ['lg-canal.png', 'CANAL+ Seriale'], ['lg-hbo.svg', 'HBO Max'], ['lg-disney.svg', 'Disney+'], ['lg-sky.svg', 'SkyShowtime'], ['lg-netflix.svg', 'Netflix']];
@@ -2497,7 +2507,8 @@ const MODEMS = [
 const defaultModem = speed => ({'300':'fb6', '600':'fb6', '1g':'fb7', '2g':'fb10', '8g':'fb10'})[speed];
 const MODEM_FEE = 4.99;
 const modemPrice = (m, speed) => MODEM_FEE + Math.max(0, m.tier - MODEMS.find(x => x.id === defaultModem(speed)).tier) * 5;
-const curModem = () => MODEMS.find(m => m.id === (state.modem || defaultModem(state.speed)));
+/* the modem is optional now: 'none' until the customer picks one */
+const curModem = () => state.modem === 'none' ? null : MODEMS.find(m => m.id === (state.modem || defaultModem(state.speed)));
 document.querySelectorAll('[data-clone]').forEach(h => h.replaceWith(document.querySelector('#view-lp .' + h.dataset.clone).cloneNode(true)));
 function avAddress(){
   const v = id => $(id).value.trim();
@@ -2866,7 +2877,7 @@ document.addEventListener('click', e => { const d = e.target.closest('[data-soon
 document.querySelectorAll('#view-login [data-soon]').forEach(b => b.addEventListener('click', () => toast('Ta ścieżka nie jest częścią prototypu', false)));
 
 /* ---------- cart ---------- */
-const emptyState = () => ({...(isB2B ? {speed:lpb.speed || '1g', period:lpb.period, origPeriod:lpb.period} : {speed:nearestSpeed(lp.speed, lp.period), period:lp.period, origPeriod:lp.period}), modem:null, inst:[], nets:[], lines:[], devs:[], added:{}, qty:{}, tvPlan:{}});
+const emptyState = () => ({...(isB2B ? {speed:lpb.speed || '1g', period:lpb.period, origPeriod:lpb.period} : {speed:nearestSpeed(lp.speed, lp.period), period:lp.period, origPeriod:lp.period}), modem:'none', inst:[], nets:[], lines:[], devs:[], added:{}, qty:{}, tvPlan:{}});
 let state = emptyState();
 let fresh = new Set();
 let undoState = null;
@@ -2907,6 +2918,7 @@ const tvItems = (items, ctx) => `${items.map(({id, o}, i) => `<span class="tvx">
 /* business: decoder shown under Modem; the Orange TV GO app is the free default */
 const dekRow = (sel, ctx) => { if (!isB2B) return ''; const o = svcById('dek').options.find(x => x.id === (sel[0] || 'tvgo'));
   return `<div><dt>Dekoder</dt><dd>${o.name}<small>${o.price ? `${fmt(o.price)}/mies.` : 'w cenie'}</small></dd><button class="lnk-z" type="button" data-dek-open data-ctx="${ctx}">Zmień</button></div>`; };
+document.addEventListener('click', e => { const t = e.target.closest('[data-net-tile]'); if (t) openPanel(t.dataset.netTile, t); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-dek-open]'); if (!b) return;
   ctxIn(b.dataset.ctx); openPanel('dek', b);
@@ -2947,22 +2959,32 @@ function renderSpeeds(){
   const sp = speedDef(state.speed, state.period), md = curModem();
   const inst = state.inst.map(id => INSTALL.find(x => x.id === id).name);
   const pk = isB2B && (state.added.pak || []).length ? svcById('pak').options.find(o => o.id === state.added.pak[0]) : null;
+  /* decoder / Multiroom live with the TV (B2B: state.solo); without a TV their fees show here */
+  const tvG = isB2B ? soloSvc : id => state.added[id] || [], hasTv = tvG('tv').length > 0;
+  const dekO = svcById('dek').options.find(x => x.id === tvG('dek')[0] && x.id !== 'tvgo');
+  const addOnFees = hasTv ? [] : ['dek', 'multi'].flatMap(id => tvG(id).map(oid => svcById(id).options.find(x => x.id === oid))).filter(o => o && o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}));
   $('speeds').innerHTML = `
     <div class="net-box">
       <dl class="nrows">
         <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${isB2B ? bAddress() : avAddress()}</small></dd>${zBtn('id="net-change"')}</div>
         <div><dt>Umowa</dt><dd>${state.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
-        <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, state.speed))}/mies.</small></dd></div>
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${tvRow(id => state.added[id] || [], '')}
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl([...pakServices(pk).split(' · '), ...pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => r.label)])}${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
       </dl>
       ${pBadges('net')}
-      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, {label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}, ...tvFeeRows(id => state.added[id] || []), ...(pk ? [{label:pakFeeLabel(pk), steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
+      ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, ...(md ? [{label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}] : []), ...addOnFees, ...(pk ? [{label:pakFeeLabel(pk), steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : [])], state.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...state.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {label:x.name, n:x.price}; })],
         state.period === '24' ? AFTER_24.net : null)}
-    </div>`;
+    </div>
+    <div class="net-box note"><span>Technik zainstaluje przyłącza w lokalu lub w budynku. Modem i dekoder podłączysz samodzielnie – łatwo, krok po kroku.</span><img src="assets/cart/ic-socket.svg" alt=""></div>
+    <div class="net-box nb-more"><h4>To może Ci się przydać:</h4><div class="tvc-tiles">
+      <button class="tvc-t ${md ? 'on' : ''}" type="button" data-net-tile="modem"><img src="assets/cart/ic-modem.svg" alt=""><span>Modem</span>${md ? `<small>✓ ${md.name} · Zmień</small>` : ''}</button>
+      <button class="tvc-t ${inst.length ? 'on' : ''}" type="button" data-net-tile="inst"><img src="assets/cart/ic-install.svg" alt=""><span>Usługi i instalacja</span>${inst.length ? `<small>✓ ${inst[0]}${inst.length > 1 ? ` +${inst.length - 1}` : ''} · Zmień</small>` : ''}</button>
+      <button class="tvc-t ${dekO ? 'on' : ''}" type="button" data-dek-open data-ctx="${isB2B ? 'solo' : ''}"><img src="assets/cart/ic-dekoder.svg" alt=""><span>Dekodery</span>${dekO ? `<small>✓ ${dekO.name} · Zmień</small>` : ''}</button>
+      <button class="tvc-t ${tvG('multi').length ? 'on' : ''}" type="button" data-inet-open="multi" data-ctx="${isB2B ? 'solo' : ''}"><img src="assets/cart/ic-multiroom.svg" alt=""><span>Multiroom</span>${tvG('multi').length ? '<small>✓ Dodano · Zmień</small>' : ''}</button>
+    </div></div>`;
   $('net-change').addEventListener('click', e => openPanel('net', e.currentTarget));
   $('pak-change')?.addEventListener('click', e => openPanel('pak', e.currentTarget));
   renderBunCard();
@@ -3152,7 +3174,7 @@ document.addEventListener('click', e => {
 function renderSummary(){
   const sp = speedDef(state.speed, state.period), md = curModem();
   const rows = [{key:'net', label:`Abonament za Orange Światłowód ${sp.name}`, steps:sp.steps},
-                {key:'router', label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}];
+                ...(md ? [{key:'router', label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}] : [])];
   const o = [{key:'akt', label:'Opłata aktywacyjna za Światłowód', value:fmt(actFee()), n:actFee()},
              ...state.inst.map(id => { const x = INSTALL.find(i => i.id === id); return {key:`inst:${id}`, label:x.name, value:fmt(x.price), n:x.price}; })];
   for (const n of state.nets){
@@ -3285,7 +3307,7 @@ $('pay').addEventListener('click', e => {
   payOpen.has(b.dataset.pg) ? payOpen.delete(b.dataset.pg) : payOpen.add(b.dataset.pg);
   renderSummary(); $('pay').querySelector(`[data-pg="${b.dataset.pg}"]`)?.focus();
 });
-function renderAll(){ if (isB2B) renderSpeeds(); $('cli-note').hidden = !isClient || isB2B; $('b2b-note').hidden = true; $('vat-sw').hidden = !isB2B; /* business VAT notice removed on request; the net/gross switch stays */
+function renderAll(){ renderSpeeds(); $('cli-note').hidden = !isClient || isB2B; $('b2b-note').hidden = true; $('vat-sw').hidden = !isB2B; /* business VAT notice removed on request; the net/gross switch stays */
   $('b2b-vat').textContent = gross ? 'Wszystkie ceny w koszyku są cenami brutto – zawierają 23% VAT.' : 'Wszystkie ceny w koszyku są cenami netto – do kwot doliczymy 23% VAT.';
   $('vat-sw').querySelectorAll('[data-vat]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.vat === 'gross') === gross)); renderServices(); renderSummary(); if (!$('view-tvp').hidden) renderTvp(); }
 
@@ -3538,13 +3560,14 @@ function renderNetPanel(focusSel){
       ${INSTALL.filter(x => !x.b2b || isB2B).map(x => `<label class="tile cb"><input type="checkbox" name="np-inst" value="${x.id}" ${draft.inst.includes(x.id) ? 'checked' : ''}><span class="ind" aria-hidden="true"></span>
         <span><span class="t">${x.name}</span><span class="d" style="display:block">${x.meta}</span></span><span class="p num">${fmt(x.price)}<small>jednorazowo${vatTag()}</small></span></label>`).join('')}
     </section>`;
+  if (!draft.extra) $('p-body').querySelectorAll('.ps').forEach(sec => { if (['Modem', 'Instalacja'].includes(sec.querySelector('h3')?.textContent)) sec.remove(); });
   $('p-body').scrollTop = top;
   if (focusSel) $('p-body').querySelector(focusSel)?.focus({preventScroll:true});
   updateNetFoot();
 }
 function updateNetFoot(){
   const md = MODEMS.find(m => m.id === (draft.modem || defaultModem(draft.speed)));
-  const st = addSteps(offerOf(draft.period)[draft.speed], flat(modemPrice(md, draft.speed)));
+  const st = md ? addSteps(offerOf(draft.period)[draft.speed], flat(modemPrice(md, draft.speed))) : offerOf(draft.period)[draft.speed];
   const once = draft.inst.reduce((a, id) => a + INSTALL.find(x => x.id === id).price, 0);
   $('p-sum-l').textContent = 'Internet teraz';
   $('p-sum-v').innerHTML = `${fmt(st[0][2])}/mies.${vatTag()}${st.length > 1 ? `<small>od ${st[1][0]}. mies. ${fmt(st[1][2])}${vatTag()}</small>` : ''}${once ? `<small>+${fmt(once)} jednorazowo${vatTag()}</small>` : ''}`;
@@ -3557,9 +3580,9 @@ $('p-body').addEventListener('change', e => {
     draft.period = t.value;
     const ns = nearestSpeed(draft.speed, draft.period);
     draft.note = ns !== draft.speed ? `${SPEED_DEFS[draft.speed].name.replace('do ', '')} jest dostępne tylko ${draft.period === '24' ? 'bez zobowiązania' : 'na 24 mies.'} – wybraliśmy ${SPEED_DEFS[ns].name.replace('do ', '')}.` : '';
-    if (ns !== draft.speed){ draft.speed = ns; draft.modem = null; }
+    if (ns !== draft.speed){ draft.speed = ns; if (draft.modem !== 'none') draft.modem = null; }
     renderNetPanel(sel);
-  } else if (t.name === 'np-speed'){ draft.speed = t.value; draft.modem = null; draft.note = ''; renderNetPanel(sel); }
+  } else if (t.name === 'np-speed'){ draft.speed = t.value; if (draft.modem !== 'none') draft.modem = null; draft.note = ''; renderNetPanel(sel); }
   else if (t.name === 'np-modem'){ draft.modem = t.value; updateNetFoot(); }
   else if (t.name === 'np-inst'){ draft.inst = [...$('p-body').querySelectorAll('[name="np-inst"]:checked')].map(i => i.value); updateNetFoot(); }
 });
@@ -3716,7 +3739,7 @@ function openPanel(id, opener, fromLP = false){
   panelSvc = svcById(id); lastFocus = opener || document.activeElement;
   if (id !== 'pak') pakNet = null;
   const netP = id === 'pak' && pakNet ? state.nets.find(x => x.id === pakNet)?.pak : null;
-  const current = pakFromLP ? (lpPakId() ? [lpPakId()] : []) : id === 'pak' && pakNet ? (netP ? [netP.id] : []) : state.added[id] || [];
+  const current = id === 'modem' ? [state.modem === 'none' ? 'none' : (state.modem || defaultModem(state.speed))] : id === 'inst' ? [...state.inst] : pakFromLP ? (lpPakId() ? [lpPakId()] : []) : id === 'pak' && pakNet ? (netP ? [netP.id] : []) : state.added[id] || [];
   const editing = current.length > 0;
   $('panel').style.setProperty('--tint', `var(${panelSvc.tint})`);
   $('p-title').textContent = panelSvc.title;
@@ -3751,7 +3774,7 @@ function openPanel(id, opener, fromLP = false){
   }));
   $('p-body').querySelectorAll('input').forEach(i => i.addEventListener('change', updatePanelFoot));
   $('p-add').dataset.editing = editing ? '1' : '';
-  $('p-remove').hidden = !editing || (pakFromLP && bTV()); $('p-remove').textContent = pakFromLP ? 'Bez paczki usług' : 'Usuń z pakietu';
+  $('p-remove').hidden = !editing || (pakFromLP && bTV()) || !!panelSvc.pseudo; $('p-remove').textContent = pakFromLP ? 'Bez paczki usług' : 'Usuń z pakietu';
   updatePanelFoot();
   $('scrim').hidden = false; $('panel').hidden = false; document.body.classList.add('side-open');
   requestAnimationFrame(() => { $('scrim').classList.add('on'); $('panel').classList.add('on'); });
@@ -4206,6 +4229,14 @@ function commit(){
     else if (changed) toast('Zapisano zmiany w internecie');
     return;
   }
+  if (s.pseudo){
+    undoState = JSON.parse(JSON.stringify(state));
+    if (s.id === 'modem') state.modem = sel[0] || 'none'; else state.inst = [...sel];
+    fresh = new Set(s.id === 'modem' ? ['router'] : state.inst.map(i => `inst:${i}`));
+    closePanel(); renderSpeeds(); renderAll();
+    toast(s.id === 'modem' ? (state.modem === 'none' ? 'Bez modemu' : `Dodano modem: ${curModem().name}`) : 'Zapisano usługi i instalację');
+    return;
+  }
   if (s.id === 'pak' && pkStep === 'conf' && sel[0] && pakUpFor(sel[0], pkPick).length) return pkGo('vas');
   const upKeep = s.id === 'pak' && sel[0] ? pakUpFor(sel[0], pkPick).map(u => u.id).filter(id => pkUp.includes(id)) : [];
   if (pakFromLP){
@@ -4400,7 +4431,7 @@ function aiAnswer(t){
     const to = speedDef(next === state.speed ? state.speed : next, state.period);
     if (to.id === state.speed) return {text:`Masz już najszybszy światłowód w tej umowie (${sp.name}). Wystarczy nawet dla domu pełnego urządzeń.`};
     return {text:`Masz teraz Światłowód ${sp.name}. Jeśli w domu kilka osób ogląda w 4K, gra online i pracuje zdalnie naraz, wygodniej będzie ze światłowodem ${to.name}.`,
-      act:{title:`Zmień na Światłowód ${to.name}`, sub:stepsText(to.steps), apply:() => { state.speed = to.id; state.modem = null; fresh = new Set(['net', 'router']); renderSpeeds(); return `Zmieniono prędkość na ${to.name.replace('do ', '')}`; }}};
+      act:{title:`Zmień na Światłowód ${to.name}`, sub:stepsText(to.steps), apply:() => { state.speed = to.id; if (state.modem !== 'none') state.modem = null; fresh = new Set(['net', 'router']); renderSpeeds(); return `Zmieniono prędkość na ${to.name.replace('do ', '')}`; }}};
   }
   if (/gb|plan|numer|abonament|komórk|sim/.test(q)){
     const plan = svcById('mob').options.find(o => o.id === 'm'), extra = state.lines.length > 0;
