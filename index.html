@@ -490,7 +490,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tvc-b{list-style:none;margin:0;padding:14px 0 6px;display:flex;flex-direction:column;gap:10px}
 .tvc-b li{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;line-height:20px}
 .tvc-b li::before{content:"";width:9px;height:9px;border-radius:50%;background:#e3e3e3;flex:none}
-.tvc-chg{align-self:flex-start;margin:4px 0 12px}
+.tvc-r{display:flex;align-items:center;gap:16px;flex:none}
+.tvc-z{background:none;border:0;padding:0;font:inherit;font-weight:700;font-size:14px;color:#232323;text-decoration:underline;cursor:pointer}
+.tvc-b{padding-bottom:14px}
 .tvc-box .fees{border-top:2px solid #eee;padding-top:14px}
 .tvc-note{flex-direction:row;justify-content:space-between;align-items:center;gap:16px;font-size:13px;line-height:18px;color:#444;font-weight:500}
 .tvc-note img{width:44px;height:44px;flex:none}
@@ -3042,9 +3044,8 @@ function renderServices(){
       <div class="card-h"><h2>Telewizja</h2><button class="btn-s" type="button" data-solo-del>Usuń</button></div>
       <div class="card-b tvc">
         <div class="tvc-box">
-          <div class="tvc-h"><h3>${tvBase.name}</h3>${tvBase.logo ? `<img src="assets/tv/${tvBase.logo}" alt="">` : ''}</div>
+          <div class="tvc-h"><h3>${tvBase.name}</h3><span class="tvc-r">${tvBase.logo ? `<img src="assets/tv/${tvBase.logo}" alt="">` : ''}<button class="tvc-z" type="button" data-inet-open="tv" data-ctx="solo">Zmień</button></span></div>
           <ul class="tvc-b"><li>${tvPlan(tvBase) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</li><li>${tvBase.meta}</li>${tvList.filter(o => o !== tvBase).map(o => `<li>${o.name}</li>`).join('')}</ul>
-          <button class="lnk3 tvc-chg" type="button" data-inet-open="tv" data-ctx="solo">Zmień pakiety TV</button>
           ${feesHtml('solo', soloFees, '24', [], AFTER_24.tv)}
         </div>
         <div class="tvc-box tvc-note"><span>${dekOn ? `Telewizję oglądasz na: ${dekO.name} oraz w aplikacji Orange TV.` : 'Telewizję w tej ofercie możesz oglądać w aplikacji Orange TV.'}</span><img src="assets/cart/ic-multiroom.svg" alt=""></div>
