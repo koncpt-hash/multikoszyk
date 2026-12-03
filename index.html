@@ -2855,7 +2855,7 @@ function startCart(){
   const tv = [];
   if (isB2B ? bTV() : lpTV()) tv.push('tvap');
   if (!isB2B && lp.nfx && lp.period === '24') tv.push('nfx');
-  if (tv.length) state.added.tv = tv;
+  if (tv.length){ if (isB2B) state.solo = {svc:{tv}}; else state.added.tv = tv; }
   const pid = isB2B ? lpPakId() : null, pak = pid ? [`pak:${pid}`] : [];
   if (pid){ state.added.pak = [pid]; state.pakUp = [...(lpb.pakUp || [])]; if (pid === 'pakL'){ state.pakL = [...(lpb.pakL || [])]; state.pakLQty = {...(lpb.pakLQty || {})}; } }
   state.bundle = isB2B && bBundle();
@@ -2876,7 +2876,7 @@ function announceCart(){
 /* business: chosen TV / decoder / Multiroom live in the Internet card's 'Telewizja' row, each with a 'Zmień' link */
 const zBtn = attrs => `<button class="${isB2B ? 'lnk-z' : 'btn-s'}" type="button" ${attrs}>Zmień</button>`;
 const tvRow = (get, ctx) => {
-  const items = isB2B ? ADDR_SVC.filter(id => id !== 'dek').flatMap(id => get(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
+  const items = isB2B ? [].flatMap(id => get(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
   return `<div class="tv-row"><dt>Telewizja</dt><dd>Start TV<small>47 kanałów</small>
     ${tvItems(items, ctx)}${items.some(x => x.id === 'tv') && !soloHas() ? `<button class="lnk-z tvd" type="button" data-tv-detach="${ctx}">Odepnij od internetu</button>` : ''}</dd></div>`;
 };
@@ -2889,7 +2889,7 @@ document.addEventListener('click', e => {
   ctxIn(b.dataset.ctx); openPanel('dek', b);
   const r = $('opt-tvgo'); if (r && !$('p-body').querySelector('input[name="opt"]:checked')){ r.checked = true; r.dispatchEvent(new Event('change', {bubbles:true})); }
 });
-const tvFeeRows = get => isB2B ? ADDR_SVC.flatMap(id => get(id).map(oid => svcById(id).options.find(x => x.id === oid)).filter(o => o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}))) : [];
+const tvFeeRows = get => isB2B ? ['dek'].flatMap(id => get(id).map(oid => svcById(id).options.find(x => x.id === oid)).filter(o => o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}))) : [];
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-inet-open]'); if (!b) return;
   ctxIn(b.dataset.ctx); const id = b.dataset.inetOpen;
@@ -2999,7 +2999,7 @@ function renderServices(){
     + devOffer
     + group('To może ci się przydać', '', ['multi']);
   /* services keep the order they were added in, so the newest sits right above 'Dodaj do pakietu' */
-  const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && (id === 'pak' || ADDR_SVC.includes(id))));
+  const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && ['pak', 'tv', 'dek'].includes(id)));
   /* cards of the services added under a second internet (same look, its own address) */
   const netCards = isB2B ? '' : state.nets.map(n => ADDR_SVC.filter(id => netSvc(n, id).length).map(id => {
     const keep = state.added[id]; state.added[id] = netSvc(n, id); cardAddr = n.id;
@@ -3018,7 +3018,7 @@ function renderServices(){
   const soloItems = isB2B ? ADDR_SVC.flatMap(id => soloSvc(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
   const soloCard = soloItems.length ? `<section class="card" id="svc-solo" style="--tint:var(--t-tv)" aria-label="Telewizja bez internetu">
       <div class="card-h"><h2>Telewizja <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-solo-del>Usuń</button></div>
-      <div class="card-b"><p class="addr-tag"><span><b>Usługa bez internetu</b></span><button type="button" data-solo-move>Przypisz do internetu</button></p>
+      <div class="card-b">
         <dl class="nrows"><div><dt>Telewizja</dt><dd>${tvItems(soloItems, 'solo').replace(/^\s*<span class="tvx">/, '<span class="tvx first">')}</dd></div></dl>
         ${feesHtml('solo', tvFeeRows(soloSvc), '24', [], null)}</div></section>` : '';
   $('services').innerHTML = bunCard + added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard
@@ -3038,7 +3038,7 @@ function renderServices(){
     /* '+ Dodaj' with 2+ internets: ask for the address first (only those without this service are offered) */
     /* business: '+ Dodaj' at TV adds it straight away as its own section (no 'where' question) */
     if (isB2B && id === 'tv' && !b.closest('.card')){ ctxIn('solo'); return openTvp(); }
-    if (ADDR_SVC.includes(id) && (state.nets.length || (isB2B && soloSvc('tv').length)) && !b.closest('.card')) return askAddr(id, v => { ctxIn(v); go(b); }, b);
+    if (!isB2B && ADDR_SVC.includes(id) && state.nets.length && !b.closest('.card')) return askAddr(id, v => { ctxIn(v); go(b); }, b);
     go(b);
   }));
   $('services').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
@@ -3133,7 +3133,7 @@ function renderSummary(){
     if (pk2) rows.push(...pakNetRows(pk2, n.pak).map(r => ({...r, key:`${r.key}@${n.id}`, label:`${r.label} (${where})`})));
   }
   if (isB2B) for (const id of ADDR_SVC) for (const oid of soloSvc(id).filter(x => x !== 'tvgo')){
-    const op = svcById(id).options.find(x => x.id === oid), label = `${op.name} (bez internetu)`;
+    const op = svcById(id).options.find(x => x.id === oid), label = op.name;
     if (op.per === 'm') rows.push({key:`${id}:${oid}@solo`, label, steps:optSteps(op)});
     else o.push({key:`${id}:${oid}@solo`, label, value:fmt(op.price), n:op.price});
   }
@@ -4233,7 +4233,7 @@ $('go-cart').addEventListener('click', () => { avReady(); if (!cartStarted || is
 $('go-lp').addEventListener('click', () => { isClient = false; demoRun++; $('cursor').classList.remove('on'); avReady(); show('lp'); });
 $('go-lp-b2b').addEventListener('click', () => { show('lpb'); bNav(); });
 /* business cart: same cart, business offer; the TV packages screen is skipped */
-function goCartB2B(client = false, upsell = false){ isB2B = true; gross = false; isClient = client; avbReady(); startCart(); if (upsell) return openTvp(true); show('cart'); announceCart(); }
+function goCartB2B(client = false, upsell = false){ isB2B = true; gross = false; isClient = client; avbReady(); startCart(); if (upsell){ ctxIn('solo'); return openTvp(true); } show('cart'); announceCart(); }
 $('go-cart-b2b').addEventListener('click', () => { if (!cartStarted || !isB2B){ lpb.speed = lpb.speed || '1g'; goCartB2B(); } else show('cart'); });
 
 /* ---------- AI assistant: answers in the cart's context and can change it after 'Zastosuj' ---------- */
@@ -4378,7 +4378,9 @@ function aiAnswer(t){
     const tv = tvOpt('tvap');
     return {text:'Tak, jeśli oglądasz seriale i sport. Extra TV z Prime Video to 230 kanałów i Amazon Prime w jednej cenie.',
       act:{title:`Dodaj ${tv.name}`, sub:stepsText(tv.steps), apply:() => {
-        state.added.tv = [...(state.added.tv || []).filter(id => tvOpt(id).group !== 'base'), 'tvap']; fresh = new Set(['tv:tvap']); return 'Dodano telewizję z Amazon Prime'; }}};
+        if (isB2B){ state.solo = state.solo || {svc:{}}; state.solo.svc.tv = [...soloSvc('tv').filter(id => tvOpt(id).group !== 'base'), 'tvap']; }
+        else state.added.tv = [...(state.added.tv || []).filter(id => tvOpt(id).group !== 'base'), 'tvap'];
+        fresh = new Set(['tv:tvap']); return 'Dodano telewizję z Amazon Prime'; }}};
   }
   if (/opłat|płac|zapłac|najwięcej|ile|cen|koszt/.test(q)){
     const rows = [...document.querySelectorAll('#pay .pg .hd')].map(h => [h.querySelector('.lb').textContent, h.querySelector('b').textContent]);
