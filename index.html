@@ -2226,7 +2226,7 @@ const MOB_B2B = [
   {id:'fl', name:'Plan Firmowy L', meta:'310 GB', price:82, steps:[[1, 24, 82]], per:'m'},
   {id:'fxl', name:'Plan Firmowy XL', meta:'Bez limitu GB', price:106, steps:[[1, 24, 106]], per:'m'}];
 { const b2c = svcById('dek').options, tvgo = {id:'tvgo', name:'Aplikacja Orange TV GO', meta:'Telewizja w aplikacji – bez dekodera', price:0, per:'m'};
-  Object.defineProperty(svcById('dek'), 'options', {get: () => isB2B ? [tvgo, ...b2c] : b2c}); }
+  Object.defineProperty(svcById('dek'), 'options', {get: () => [tvgo, ...b2c]}); }
 { const b2c = svcById('mob').options; Object.defineProperty(svcById('mob'), 'options', {get: () => isB2B ? MOB_B2B : b2c}); }
 const SVC_ICON = {tv:'ic-tv.svg', mob:'ic-sim.svg', dek:'ic-dekoder.svg', multi:'ic-multiroom.svg'};
 const TV_LOGOS = [['lg-prime.svg', 'Amazon Prime'], ['lg-canal.png', 'CANAL+ Seriale'], ['lg-hbo.svg', 'HBO Max'], ['lg-disney.svg', 'Disney+'], ['lg-sky.svg', 'SkyShowtime'], ['lg-netflix.svg', 'Netflix']];
@@ -3001,7 +3001,7 @@ function renderServices(){
     </article>`;
   };
   const ORDER = isB2B ? ['pak', 'mob', 'biz', 'tv', 'dek', 'multi'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
-  const lacks = id => isB2B && id === 'tv' ? !soloSvc('tv').length : !has(id) || (ADDR_SVC.includes(id) && state.nets.some(n => !netSvc(n, id).length));
+  const lacks = id => isB2B && id === 'tv' ? !soloSvc('tv').length : !has(id);
   const group = (title, sub, ids) => { ids = ids.filter(lacks); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id), true)).join('')}` : ''; };
   const devs = state.devs || [];
   const devCard = devs.length ? `<section class="card" id="svc-devs" style="--tint:var(--t-dek)" aria-label="Urządzenia">
@@ -3015,14 +3015,14 @@ function renderServices(){
     ? (state.nets.length   /* with a second internet, TV / decoder / Multiroom come first, right under it */
       ? group('To może ci się przydać', '', ['tv']) + group('Często kupowane razem', '', ['biz']) + devOffer + mobOffer
       : group('Często kupowane razem', '', ['biz']) + devOffer + mobOffer + group('To może ci się przydać', '', ['tv']))
-    : group('Często kupowane razem', '', ['tv', 'dek'])
+    : group('Często kupowane razem', '', ['tv'])
     + group('W zestawie taniej!', 'Dodaj usługi do światłowodu i zyskaj rabat!', ['mob'])
     + devOffer
-    + group('To może ci się przydać', '', ['multi']);
+;
   /* services keep the order they were added in, so the newest sits right above 'Dodaj do pakietu' */
-  const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && ['pak', 'tv', 'dek', 'multi'].includes(id)));
+  const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B ? ['pak', 'tv', 'dek', 'multi'] : ['tv', 'dek', 'multi']).includes(id));
   /* cards of the services added under a second internet (same look, its own address) */
-  const netCards = isB2B ? '' : state.nets.map(n => ADDR_SVC.filter(id => netSvc(n, id).length).map(id => {
+  const netCards = true ? '' : state.nets.map(n => ADDR_SVC.filter(id => netSvc(n, id).length).map(id => {
     const keep = state.added[id]; state.added[id] = netSvc(n, id); cardAddr = n.id;
     const h = card(svcById(id)).replace(`id="svc-${id}"`, `id="svc-${id}-${n.id}"`);
     cardAddr = null; if (keep) state.added[id] = keep; else delete state.added[id];
@@ -3037,23 +3037,24 @@ function renderServices(){
         ${feesHtml('bun', bunRows(), state.period, devOnce(state.bunLines || []), null)}</div></section>` : '';
   /* business TV sold without internet: its own card */
   const soloItems = isB2B ? ADDR_SVC.flatMap(id => soloSvc(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
-  /* TV card (business): the package with its terms and fees, how to watch, then Multiroom and Dekoder as add-on tiles */
-  const tvList = soloSvc('tv').map(tvOpt), tvBase = tvList.find(o => o.group === 'base') || tvList[0];
-  const dekO = svcById('dek').options.find(x => x.id === soloSvc('dek')[0]), dekOn = dekO && dekO.id !== 'tvgo', mrOn = soloSvc('multi').length > 0;
-  const soloFees = ADDR_SVC.flatMap(id => soloSvc(id).map(oid => svcById(id).options.find(x => x.id === oid))).filter(o => o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}));
-  const soloCard = isB2B && tvBase ? `<section class="card tvcard" id="svc-solo" style="--tint:var(--t-dek)" aria-label="Telewizja">
-      <div class="card-h"><h2>Telewizja</h2><button class="btn-s" type="button" data-solo-del>Usuń</button></div>
-      <div class="card-b tvc">
+  /* TV card (both carts): the package with its terms and fees, how to watch, then Multiroom and Dekoder as add-on tiles */
+  const tvGet = isB2B ? soloSvc : id => state.added[id] || [], tvCtx = isB2B ? 'solo' : '';
+  const tvList = tvGet('tv').map(tvOpt), tvBase = tvList.find(o => o.group === 'base') || tvList[0];
+  const dekO = svcById('dek').options.find(x => x.id === tvGet('dek')[0]), dekOn = dekO && dekO.id !== 'tvgo', mrOn = tvGet('multi').length > 0;
+  const soloFees = ADDR_SVC.flatMap(id => tvGet(id).map(oid => svcById(id).options.find(x => x.id === oid))).filter(o => o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}));
+  const soloCard = tvBase ? `<section class="card tvcard" id="${isB2B ? 'svc-solo' : 'svc-tv'}" style="--tint:var(--t-dek)" aria-label="Telewizja">
+      <div class="card-h"><h2>Telewizja</h2><button class="btn-s" type="button" ${isB2B ? 'data-solo-del' : 'data-tv-del'}>Usuń</button></div>
+      <div class="card-b tvc">${isClient && !isB2B ? pBadges('tv') : ''}
         <div class="tvc-box">
           <div class="tvc-h"><h3>${tvBase.name}</h3><span class="tvc-r">${tvBase.logo ? `<img src="assets/tv/${tvBase.logo}" alt="">` : ''}</span></div>
-          <ul class="tvc-b"><li><span>${tvBase.meta}</span><button class="tvc-z" type="button" data-inet-open="tv" data-ctx="solo">Zmień</button></li><li>${tvPlan(tvBase) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</li>${tvList.filter(o => o !== tvBase).map(o => `<li>${o.name}</li>`).join('')}</ul>
+          <ul class="tvc-b"><li><span>${tvBase.meta}</span><button class="tvc-z" type="button" data-inet-open="tv" data-ctx="${tvCtx}">Zmień</button></li><li>${tvPlan(tvBase) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</li>${tvList.filter(o => o !== tvBase).map(o => `<li>${o.name}</li>`).join('')}</ul>
           ${feesHtml('solo', soloFees, '24', [], AFTER_24.tv)}
         </div>
         <div class="tvc-box tvc-note"><span>${dekOn ? `Telewizję oglądasz na: ${dekO.name} oraz w aplikacji Orange TV.` : 'Telewizję w tej ofercie możesz oglądać w aplikacji Orange TV.'}</span><img src="assets/cart/ic-multiroom.svg" alt=""></div>
         <div class="tvc-box"><h4>To może Ci się przydać:</h4>
           <div class="tvc-tiles">
-            <button class="tvc-t ${mrOn ? 'on' : ''}" type="button" data-inet-open="multi" data-ctx="solo"><img src="assets/cart/ic-multiroom.svg" alt=""><span>Multiroom</span>${mrOn ? '<small>✓ Dodano · Zmień</small>' : ''}</button>
-            <button class="tvc-t ${dekOn ? 'on' : ''}" type="button" data-dek-open data-ctx="solo"><img src="assets/cart/ic-dekoder.svg" alt=""><span>Dekoder</span>${dekOn ? `<small>✓ ${dekO.name} · Zmień</small>` : ''}</button>
+            <button class="tvc-t ${mrOn ? 'on' : ''}" type="button" data-inet-open="multi" data-ctx="${tvCtx}"><img src="assets/cart/ic-multiroom.svg" alt=""><span>Multiroom</span>${mrOn ? '<small>✓ Dodano · Zmień</small>' : ''}</button>
+            <button class="tvc-t ${dekOn ? 'on' : ''}" type="button" data-dek-open data-ctx="${tvCtx}"><img src="assets/cart/ic-dekoder.svg" alt=""><span>Dekoder</span>${dekOn ? `<small>✓ ${dekO.name} · Zmień</small>` : ''}</button>
           </div></div>
       </div></section>` : '';
   $('services').innerHTML = bunCard + added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard
@@ -3073,7 +3074,6 @@ function renderServices(){
     /* '+ Dodaj' with 2+ internets: ask for the address first (only those without this service are offered) */
     /* business: '+ Dodaj' at TV adds it straight away as its own section (no 'where' question) */
     if (isB2B && id === 'tv' && !b.closest('.card')){ ctxIn('solo'); return openTvp(); }
-    if (!isB2B && ADDR_SVC.includes(id) && state.nets.length && !b.closest('.card')) return askAddr(id, v => { ctxIn(v); go(b); }, b);
     go(b);
   }));
   $('services').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
@@ -3382,6 +3382,7 @@ document.addEventListener('click', e => {
     setTimeout(() => $('svc-solo')?.scrollIntoView({block:'center', behavior:'smooth'}), 50);
     return;
   }
+  if (e.target.closest('[data-tv-del]')){ undoState = JSON.parse(JSON.stringify(state)); ['tv', 'dek', 'multi'].forEach(id => delete state.added[id]); fresh = new Set(); renderAll(); return toast('Usunięto telewizję'); }
   if (e.target.closest('[data-solo-move]')) return askTv(e.target.closest('[data-solo-move]'), 'move');
   if (e.target.closest('[data-solo-del]')){ undoState = JSON.parse(JSON.stringify(state)); state.solo = {svc:{}}; fresh = new Set(); renderAll(); toast('Usunięto telewizję bez internetu'); }
 });
