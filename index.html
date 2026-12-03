@@ -482,6 +482,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rbx.dis{opacity:.55;cursor:default}
 .nrows .tvd{margin-top:10px}
 .bun-badge{align-self:flex-start;display:inline-block;background:#b5e8f7;border-radius:4px;padding:4px 8px;font-weight:700;font-size:12px;line-height:18px;color:#232323}
+.card-b.tvc{background:#f5f5f5;padding:8px;gap:8px}
+.tvc-box{background:#fff;border-radius:8px;padding:16px;display:flex;flex-direction:column}
+.tvc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:2px solid #eee}
+.tvc-h h3{margin:0;font-size:20px;line-height:26px;font-weight:700}
+.tvc-h img{height:28px;width:auto}
+.tvc-b{list-style:none;margin:0;padding:14px 0 6px;display:flex;flex-direction:column;gap:10px}
+.tvc-b li{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;line-height:20px}
+.tvc-b li::before{content:"";width:9px;height:9px;border-radius:50%;background:#e3e3e3;flex:none}
+.tvc-chg{align-self:flex-start;margin:4px 0 12px}
+.tvc-box .fees{border-top:2px solid #eee;padding-top:14px}
+.tvc-note{flex-direction:row;justify-content:space-between;align-items:center;gap:16px;font-size:13px;line-height:18px;color:#444;font-weight:500}
+.tvc-note img{width:44px;height:44px;flex:none}
+.tvc-box h4{margin:0 0 12px;font-size:18px;line-height:24px;font-weight:700}
+.tvc-tiles{display:flex;gap:12px;flex-wrap:wrap}
+.tvc-t{width:150px;min-height:80px;border:2px solid #ddd;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;font:inherit;font-weight:500;font-size:14px;color:#232323;cursor:pointer}
+.tvc-t:hover{border-color:#232323}
+.tvc-t img{width:30px;height:30px}
+.tvc-t.on{border-color:#32c832}
+.tvc-t small{font-size:11px;line-height:14px;color:#444;text-align:center}
 .nrows .tvx.first{margin-top:0;padding-top:0;border-top:0}
 .am-lead{margin:-8px 20px 16px;font-weight:500;color:#555}
 .addr-tag{margin:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;line-height:18px;font-weight:500;color:#444}
@@ -2930,7 +2949,6 @@ function renderSpeeds(){
         <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${isB2B ? bAddress() : avAddress()}</small></dd>${zBtn('id="net-change"')}</div>
         <div><dt>Umowa</dt><dd>${state.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, state.speed))}/mies.</small></dd></div>
-        ${dekRow(state.added.dek || [], '')}
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${tvRow(id => state.added[id] || [], '')}
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
@@ -2992,14 +3010,14 @@ function renderServices(){
   const mobOffer = has('mob') ? '' : state.bundle ? card(svcById('mob'), true) : group('W zestawie taniej!', 'Dodaj abonament komórkowy do internetu i zyskaj rabat!', ['mob']);
   const offers = isB2B
     ? (state.nets.length   /* with a second internet, TV / decoder / Multiroom come first, right under it */
-      ? group('To może ci się przydać', '', ['tv', 'multi']) + group('Często kupowane razem', '', ['biz']) + devOffer + mobOffer
-      : group('Często kupowane razem', '', ['biz']) + devOffer + mobOffer + group('To może ci się przydać', '', ['tv', 'multi']))
+      ? group('To może ci się przydać', '', ['tv']) + group('Często kupowane razem', '', ['biz']) + devOffer + mobOffer
+      : group('Często kupowane razem', '', ['biz']) + devOffer + mobOffer + group('To może ci się przydać', '', ['tv']))
     : group('Często kupowane razem', '', ['tv', 'dek'])
     + group('W zestawie taniej!', 'Dodaj usługi do światłowodu i zyskaj rabat!', ['mob'])
     + devOffer
     + group('To może ci się przydać', '', ['multi']);
   /* services keep the order they were added in, so the newest sits right above 'Dodaj do pakietu' */
-  const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && ['pak', 'tv', 'dek'].includes(id)));
+  const added = [...mineBefore.filter(has), ...ORDER.filter(id => has(id) && !mineBefore.includes(id))].filter(id => !(isB2B && ['pak', 'tv', 'dek', 'multi'].includes(id)));
   /* cards of the services added under a second internet (same look, its own address) */
   const netCards = isB2B ? '' : state.nets.map(n => ADDR_SVC.filter(id => netSvc(n, id).length).map(id => {
     const keep = state.added[id]; state.added[id] = netSvc(n, id); cardAddr = n.id;
@@ -3016,11 +3034,26 @@ function renderServices(){
         ${feesHtml('bun', bunRows(), state.period, devOnce(state.bunLines || []), null)}</div></section>` : '';
   /* business TV sold without internet: its own card */
   const soloItems = isB2B ? ADDR_SVC.flatMap(id => soloSvc(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
-  const soloCard = soloItems.length ? `<section class="card" id="svc-solo" style="--tint:var(--t-tv)" aria-label="Telewizja bez internetu">
-      <div class="card-h"><h2>Telewizja <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-solo-del>Usuń</button></div>
-      <div class="card-b">
-        <dl class="nrows"><div><dt>Telewizja</dt><dd>${tvItems(soloItems, 'solo').replace(/^\s*<span class="tvx">/, '<span class="tvx first">')}</dd></div></dl>
-        ${feesHtml('solo', tvFeeRows(soloSvc), '24', [], null)}</div></section>` : '';
+  /* TV card (business): the package with its terms and fees, how to watch, then Multiroom and Dekoder as add-on tiles */
+  const tvList = soloSvc('tv').map(tvOpt), tvBase = tvList.find(o => o.group === 'base') || tvList[0];
+  const dekO = svcById('dek').options.find(x => x.id === soloSvc('dek')[0]), dekOn = dekO && dekO.id !== 'tvgo', mrOn = soloSvc('multi').length > 0;
+  const soloFees = ADDR_SVC.flatMap(id => soloSvc(id).map(oid => svcById(id).options.find(x => x.id === oid))).filter(o => o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}));
+  const soloCard = isB2B && tvBase ? `<section class="card tvcard" id="svc-solo" style="--tint:var(--t-dek)" aria-label="Telewizja">
+      <div class="card-h"><h2>Telewizja</h2><button class="btn-s" type="button" data-solo-del>Usuń</button></div>
+      <div class="card-b tvc">
+        <div class="tvc-box">
+          <div class="tvc-h"><h3>${tvBase.name}</h3>${tvBase.logo ? `<img src="assets/tv/${tvBase.logo}" alt="">` : ''}</div>
+          <ul class="tvc-b"><li>${tvPlan(tvBase) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</li><li>${tvBase.meta}</li>${tvList.filter(o => o !== tvBase).map(o => `<li>${o.name}</li>`).join('')}</ul>
+          <button class="lnk3 tvc-chg" type="button" data-inet-open="tv" data-ctx="solo">Zmień pakiety TV</button>
+          ${feesHtml('solo', soloFees, '24', [], AFTER_24.tv)}
+        </div>
+        <div class="tvc-box tvc-note"><span>${dekOn ? `Telewizję oglądasz na: ${dekO.name} oraz w aplikacji Orange TV.` : 'Telewizję w tej ofercie możesz oglądać w aplikacji Orange TV.'}</span><img src="assets/cart/ic-multiroom.svg" alt=""></div>
+        <div class="tvc-box"><h4>To może Ci się przydać:</h4>
+          <div class="tvc-tiles">
+            <button class="tvc-t ${mrOn ? 'on' : ''}" type="button" data-inet-open="multi" data-ctx="solo"><img src="assets/cart/ic-multiroom.svg" alt=""><span>Multiroom</span>${mrOn ? '<small>✓ Dodano · Zmień</small>' : ''}</button>
+            <button class="tvc-t ${dekOn ? 'on' : ''}" type="button" data-dek-open data-ctx="solo"><img src="assets/cart/ic-dekoder.svg" alt=""><span>Dekoder</span>${dekOn ? `<small>✓ ${dekO.name} · Zmień</small>` : ''}</button>
+          </div></div>
+      </div></section>` : '';
   $('services').innerHTML = bunCard + added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard
     + (offers ? `<div class="offers">${offers}</div>` : '');
   const n = 1 + state.nets.length + (isB2B && soloHas() ? 1 : 0) + (isB2B && state.bundle ? 1 : 0) + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
@@ -3433,7 +3466,6 @@ function renderNets(){
         <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${n2Addr(n.addr)}</small></dd>${zBtn(`data-net2="${n.id}"`)}</div>
         <div><dt>Umowa</dt><dd>${n.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
         <div><dt>Modem</dt><dd>${md.name}<small>${fmt(modemPrice(md, n.speed))}/mies.</small></dd></div>
-        ${dekRow(netSvc(n, 'dek'), n.id)}
         <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
         ${tvRow(id => netSvc(n, id), n.id)}
         ${isB2B ? (pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl(pakNetList(pk, n.pak).split(' · '))}</dd>${zBtn(`data-net2-pak="${n.id}"`)}</div>`
