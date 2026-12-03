@@ -491,6 +491,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tvc-b li{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;line-height:20px}
 .tvc-b li::before{content:"";width:9px;height:9px;border-radius:50%;background:#e3e3e3;flex:none}
 .tvc-r{display:flex;align-items:center;gap:16px;flex:none}
+.tvc-term{border-top:2px solid #eee}
 .tvc-b li > span{flex:1;min-width:0}
 .tvc-z{background:none;border:0;padding:0;font:inherit;font-weight:700;font-size:14px;color:#232323;text-decoration:underline;cursor:pointer}
 .tvc-b{padding-bottom:14px}
@@ -3047,7 +3048,8 @@ function renderServices(){
       <div class="card-b tvc">${isClient && !isB2B ? pBadges('tv') : ''}
         <div class="tvc-box">
           <div class="tvc-h"><h3>${tvBase.name}</h3><span class="tvc-r">${tvBase.logo ? `<img src="assets/tv/${tvBase.logo}" alt="">` : ''}</span></div>
-          <ul class="tvc-b"><li><span>${tvBase.meta}</span><button class="tvc-z" type="button" data-inet-open="tv" data-ctx="${tvCtx}">Zmień</button></li><li>${tvPlan(tvBase) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</li>${tvList.filter(o => o !== tvBase).map(o => `<li>${o.name}</li>`).join('')}</ul>
+          <ul class="tvc-b"><li><span>${tvBase.meta}</span><button class="tvc-z" type="button" data-inet-open="tv" data-ctx="${tvCtx}">Zmień</button></li>${tvList.filter(o => o !== tvBase).map(o => `<li>${o.name}</li>`).join('')}</ul>
+          <ul class="tvc-b tvc-term"><li>${tvPlan(tvBase) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</li></ul>
           ${feesHtml('solo', soloFees, '24', [], AFTER_24.tv)}
         </div>
         <div class="tvc-box tvc-note"><span>${dekOn ? `Telewizję oglądasz na: ${dekO.name} oraz w aplikacji Orange TV.` : 'Telewizję w tej ofercie możesz oglądać w aplikacji Orange TV.'}</span><img src="assets/cart/ic-multiroom.svg" alt=""></div>
