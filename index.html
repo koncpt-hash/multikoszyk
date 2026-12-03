@@ -849,7 +849,13 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .mline + .mline{border-top:2px solid #eee;padding-top:12px}
 /* mobile plan cards: 2px frame and a clear 2px line between numbers */
 #svc-bun, #svc-mob{border-width:2px}
-#svc-bun .mline + .mline, #svc-mob .mline + .mline{border-top:2px solid var(--tint);padding-top:16px;margin-top:8px}
+/* each number in its own white box on the card colour, like the Internet blocks */
+#svc-bun > .card-b, #svc-mob > .card-b{background:var(--tint);padding:0 4px 4px;gap:4px}
+#svc-bun > .card-b > *, #svc-mob > .card-b > *{background:#fff;border-radius:8px;padding:16px;margin:0}
+#svc-bun > .card-b > .picked, #svc-mob > .card-b > .picked{background:none;padding:0;gap:4px}
+#svc-bun .mline, #svc-mob .mline{background:#fff;border-radius:8px;padding:16px}
+#svc-bun .mline + .mline, #svc-mob .mline + .mline{border-top:0;padding-top:16px;margin-top:0}
+#svc-bun .fees3, #svc-mob .fees3{border-top:0;margin-top:0}
 .add-dev{display:flex;align-items:center;gap:16px;width:100%;margin-top:4px;padding:20px 16px;background:#fff;border:2px solid #ccc;border-radius:8px;font-weight:700;font-size:16px;line-height:22px;color:#232323;text-align:left}
 .add-dev:hover{border-color:#232323}
 .add-dev span{flex:1}
@@ -3092,7 +3098,7 @@ function renderServices(){
   /* 'Internet + 2 abonamenty': the numbers in a card like the B2C mobile one */
   const bunCard = isB2B && state.bundle ? `<section class="card" id="svc-bun" style="--tint:var(--t-mob)" aria-label="Abonament komórkowy">
       <div class="card-h"><h2>Abonament komórkowy <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-bun-del>Usuń</button></div>
-      <div class="card-b"><span class="bbadge bun-badge">Rabat za łączenie usług 40 zł</span>
+      <div class="card-b"><div class="bun-top"><span class="bbadge bun-badge">Rabat za łączenie usług 40 zł</span></div>
         <ul class="picked">${(state.bunLines || []).map((l, i) => { const o = bunPlan(l); return `<li class="mline"><img class="mic" src="assets/cart/ic-sim.svg" alt=""><span>Numer ${i + 1} · ${o.name} ${o.meta}<small>${lineLabel(l)} · ${SIM_TYPE[l.sim]}</small></span><span class="hbtns"><button class="lnk3" type="button" data-bun-line="${l.id}">Zmień</button></span>${lineExtras(l)}${bunTiles(l)}</li>`; }).join('')}</ul>
         ${feesHtml('bun', bunRows(), state.period, devOnce(state.bunLines || []), null)}</div></section>` : '';
   /* business TV sold without internet: its own card */
