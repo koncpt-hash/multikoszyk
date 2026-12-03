@@ -481,6 +481,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .am .cm-b{grid-template-columns:1fr}
 .rbx.dis{opacity:.55;cursor:default}
 .nrows .tvd{margin-top:10px}
+.nb-more.mob-more .tvc-tiles{grid-template-columns:repeat(3,1fr)}
 .bun-tiles{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:2px solid #eee;width:100%}
 .bun-tiles .tvc-t{width:150px}
 .bun-badge{align-self:flex-start;display:inline-block;background:#b5e8f7;border-radius:4px;padding:4px 8px;font-weight:700;font-size:12px;line-height:18px;color:#232323}
@@ -850,7 +851,7 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 /* mobile plan cards: 2px frame and a clear 2px line between numbers */
 #svc-bun, #svc-mob{border-width:2px}
 /* each number in its own white box on the card colour, like the Internet blocks */
-#svc-bun > .card-b, #svc-mob > .card-b{background:var(--tint);padding:0 4px 4px;gap:4px}
+#svc-bun > .card-b, #svc-mob > .card-b{background:var(--tint);padding:0 2px 4px;gap:4px}
 #svc-bun > .card-b > *, #svc-mob > .card-b > *{background:#fff;border-radius:8px;padding:16px;margin:0}
 #svc-bun > .card-b > .picked, #svc-mob > .card-b > .picked{background:none;padding:0;gap:4px}
 #svc-bun .mline, #svc-mob .mline{background:#fff;border-radius:8px;padding:16px}
@@ -2092,10 +2093,14 @@ const MAX_LINES = 10;
 /* entry point only for now: devices on instalments come later */
 /* one entry point per mobile number, so the device is tied to that number */
 /* under each number of the business bundle: a divider, then 'Dodaj urządzenie' / 'Dodaj akcesoria' tiles */
-const bunTiles = l => `<div class="bun-tiles">
-    ${l.dev ? '' : `<button class="tvc-t" type="button" data-line-dev="${l.id}"><img src="assets/cart/ic-phone.svg" alt=""><span>Dodaj urządzenie</span></button>`}
-    <button class="tvc-t" type="button" ${l.dev ? `data-dev-acc="${l.id}"` : `data-line-dev="${l.id}"`}><img src="assets/cart/ic-acc.svg" alt=""><span>Dodaj akcesoria</span></button>
-  </div>${l.dev && !(l.vas?.length || l.dev.prot) ? `<div class="mdev"><button class="btn-s" type="button" data-line-vas="${l.id}">+ Usługi dodatkowe</button></div>` : ''}`;
+const mobMore = lines => { const free = lines.find(l => !l.dev), withDev = lines.find(l => l.dev);
+  return `<div class="nb-more mob-more"><h4>To może Ci się przydać:</h4><div class="tvc-tiles">
+    <button class="tvc-t" type="button" ${free ? `data-line-dev="${free.id}"` : 'data-new-dev'}><img src="assets/cart/ic-phone.svg" alt=""><span>Dodaj urządzenie</span></button>
+    <button class="tvc-t" type="button" ${withDev ? `data-dev-acc="${withDev.id}"` : free ? `data-line-dev="${free.id}"` : 'data-new-dev'}><img src="assets/cart/ic-acc.svg" alt=""><span>Dodaj akcesoria</span></button>
+    <button class="tvc-t" type="button" data-mob-new><img src="assets/cart/ic-sim.svg" alt=""><span>Dodaj kolejny numer</span></button>
+  </div></div>`; };
+document.addEventListener('click', e => { const b = e.target.closest('[data-mob-new]'); if (b) openMobPanel(b); });
+const bunTiles = l => `${l.dev && !(l.vas?.length || l.dev.prot) ? `<div class="mdev"><button class="btn-s" type="button" data-line-vas="${l.id}">+ Usługi dodatkowe</button></div>` : ''}`;
 const addDevice = (n, l) => `<div class="mdev">${l.dev ? '' : `<button class="btn-s" type="button" data-line-dev="${l.id}" aria-label="Dodaj urządzenie do numeru ${n}">+ Dodaj urządzenie</button>`}${l.vas?.length || l.dev?.prot || !l.dev ? '' : `<button class="btn-s" type="button" data-line-vas="${l.id}" aria-label="Usługi dodatkowe do numeru ${n}">+ Usługi dodatkowe</button>`}</div>`;
 /* security add-ons tied to one mobile number (Figma 6722:15598, VAS card – preSoller); prices are example values */
 const MOB_VAS = [
@@ -3054,7 +3059,7 @@ function renderServices(){
           <ul class="picked">${list}</ul>
           ${s.id === 'mob' ? '' : `<div class="foot-b"><button class="btn-s" type="button" data-open="${s.id}">Zmień</button></div>`}
           ${s.id === 'mob'
-            ? (() => { const ls = state.lines.map(l => { const o = s.options.find(x => x.id === l.plan); return {label:`Abonament ${o.name} (${lineName(l)})`, steps:o.steps}; }); return feesHtml('mob', [...ls, ...vasRows(state.lines), ...devRows(state.lines), ...mobDiscounts(ls)], '24', devOnce(state.lines), AFTER_24.mob) + (state.lines.length < MAX_LINES ? addLineTile() : ''); })()
+            ? (() => { const ls = state.lines.map(l => { const o = s.options.find(x => x.id === l.plan); return {label:`Abonament ${o.name} (${lineName(l)})`, steps:o.steps}; }); return feesHtml('mob', [...ls, ...vasRows(state.lines), ...devRows(state.lines), ...mobDiscounts(ls)], '24', devOnce(state.lines), AFTER_24.mob) + (isB2B ? mobMore(state.lines) : state.lines.length < MAX_LINES ? addLineTile() : ''); })()
             : feesHtml(s.id, [...items.filter(o => o.per === 'm').map(o => ({label:o.name, steps:optSteps(o)})), ...(s.id === 'pak' && sel.includes('pakL') ? pakExtras() : [])], s.id === 'tv' ? '24' : s.id === 'pak' ? state.period : 'bez',
                 items.filter(o => o.per === 'o').map(o => ({label:o.name, n:o.price})), s.id === 'tv' ? AFTER_24.tv : null)}
         </div>
@@ -3100,7 +3105,8 @@ function renderServices(){
       <div class="card-h"><h2>Abonament komórkowy <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-bun-del>Usuń</button></div>
       <div class="card-b"><div class="bun-top"><span class="bbadge bun-badge">Rabat za łączenie usług 40 zł</span></div>
         <ul class="picked">${(state.bunLines || []).map((l, i) => { const o = bunPlan(l); return `<li class="mline"><img class="mic" src="assets/cart/ic-sim.svg" alt=""><span>Numer ${i + 1} · ${o.name} ${o.meta}<small>${lineLabel(l)} · ${SIM_TYPE[l.sim]}</small></span><span class="hbtns"><button class="lnk3" type="button" data-bun-line="${l.id}">Zmień</button></span>${lineExtras(l)}${bunTiles(l)}</li>`; }).join('')}</ul>
-        ${feesHtml('bun', bunRows(), state.period, devOnce(state.bunLines || []), null)}</div></section>` : '';
+        ${feesHtml('bun', bunRows(), state.period, devOnce(state.bunLines || []), null)}
+        ${mobMore(state.bunLines || [])}</div></section>` : '';
   /* business TV sold without internet: its own card */
   const soloItems = isB2B ? ADDR_SVC.flatMap(id => soloSvc(id).map(oid => ({id, o:svcById(id).options.find(x => x.id === oid)}))) : [];
   /* TV card (both carts): the package with its terms and fees, how to watch, then Multiroom and Dekoder as add-on tiles */
