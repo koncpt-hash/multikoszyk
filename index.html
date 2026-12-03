@@ -2988,8 +2988,8 @@ function renderSpeeds(){
   const pk = isB2B && (state.added.pak || []).length ? svcById('pak').options.find(o => o.id === state.added.pak[0]) : null;
   /* decoder / Multiroom live with the TV (B2B: state.solo); without a TV their fees show here */
   const tvG = isB2B ? soloSvc : id => state.added[id] || [], hasTv = tvG('tv').length > 0;
-  const dekO = svcById('dek').options.find(x => x.id === tvG('dek')[0] && x.id !== 'tvgo');
-  const mrO = svcById('multi').options.find(x => x.id === tvG('multi')[0]);
+  const dekO = svcById('dek').options.find(x => x.id === netxSvc('dek')[0] && x.id !== 'tvgo');
+  const mrO = svcById('multi').options.find(x => x.id === netxSvc('multi')[0]);
   const addOnFees = hasTv ? [] : ['dek', 'multi'].flatMap(id => tvG(id).map(oid => svcById(id).options.find(x => x.id === oid))).filter(o => o && o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}));
   $('speeds').innerHTML = `
     <div class="net-box">
@@ -3008,17 +3008,17 @@ function renderSpeeds(){
     </div>
     ${md ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${md.name}</h4><small>Modem wypożyczony</small><img src="assets/lp/cart-funbox.png" alt=""></div><button class="tvc-z" type="button" data-net-tile="modem">Zmień</button></div>
       ${nbdFees(flat(modemPrice(md, state.speed)))}</div>` : ''}
-    ${dekO ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="assets/cart/dekoder.svg" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="${isB2B ? 'solo' : ''}">Zmień</button></div>
+    ${dekO ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="assets/cart/dekoder.svg" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="net">Zmień</button></div>
       ${nbdFees(optSteps(dekO))}</div>` : ''}
     ${mrO || inst.length ? `<div class="net-box nb-dev"><h5 class="nbd-t">Usługi dodatkowe</h5>
-      ${mrO ? `<div class="nbd-item"><div class="nbd-h"><div class="nbd-tx"><h4>Multiroom 1 + Aplikacja Orange TV</h4><small>Usługa + aplikacja</small><small>Umowa na 24 miesiące</small><small class="nbd-p">Od 1. miesiąca <b>${fmt(mrO.price)}/mies.</b></small><img class="nbd-ic" src="assets/cart/ic-otv.svg" alt=""></div><button class="tvc-z" type="button" data-inet-open="multi" data-ctx="${isB2B ? 'solo' : ''}">Zmień</button></div></div>` : ''}
+      ${mrO ? `<div class="nbd-item"><div class="nbd-h"><div class="nbd-tx"><h4>Multiroom 1 + Aplikacja Orange TV</h4><small>Usługa + aplikacja</small><small>Umowa na 24 miesiące</small><small class="nbd-p">Od 1. miesiąca <b>${fmt(mrO.price)}/mies.</b></small><img class="nbd-ic" src="assets/cart/ic-otv.svg" alt=""></div><button class="tvc-z" type="button" data-inet-open="multi" data-ctx="net">Zmień</button></div></div>` : ''}
       ${inst.length ? `<div class="nbd-item">${state.inst.map((id, i) => { const x = INSTALL.find(y => y.id === id); return `<div class="nbd-h nbd-sub"><div class="nbd-tx"><h4>${x.name}</h4><small>${x.meta}</small><small class="nbd-p">Jednorazowo <b>${fmt(x.price)}</b></small><img class="nbd-ic" src="assets/cart/ic-install.svg" alt=""></div>${i ? '' : '<button class="tvc-z" type="button" data-net-tile="inst">Zmień</button>'}</div>`; }).join('')}</div>` : ''}</div>` : ''}
     <div class="net-box note"><span>Technik zainstaluje przyłącza w lokalu lub w budynku. Modem i dekoder podłączysz samodzielnie – łatwo, krok po kroku.</span><img src="assets/cart/ic-socket.svg" alt=""></div>
     ${md && inst.length && dekO && mrO ? '' : `<div class="net-box nb-more"><h4>To może Ci się przydać:</h4><div class="tvc-tiles">
       ${md ? '' : '<button class="tvc-t" type="button" data-net-tile="modem"><img src="assets/cart/ic-modem.svg" alt=""><span>Modem</span></button>'}
       ${inst.length ? '' : '<button class="tvc-t" type="button" data-net-tile="inst"><img src="assets/cart/ic-install.svg" alt=""><span>Usługi i instalacja</span></button>'}
-      ${dekO ? '' : `<button class="tvc-t" type="button" data-dek-open data-ctx="${isB2B ? 'solo' : ''}"><img src="assets/cart/ic-dekoder.svg" alt=""><span>Dekodery</span></button>`}
-      ${mrO ? '' : `<button class="tvc-t" type="button" data-inet-open="multi" data-ctx="${isB2B ? 'solo' : ''}"><img src="assets/cart/ic-multiroom.svg" alt=""><span>Multiroom</span></button>`}
+      ${dekO ? '' : `<button class="tvc-t" type="button" data-dek-open data-ctx="net"><img src="assets/cart/ic-dekoder.svg" alt=""><span>Dekodery</span></button>`}
+      ${mrO ? '' : `<button class="tvc-t" type="button" data-inet-open="multi" data-ctx="net"><img src="assets/cart/ic-multiroom.svg" alt=""><span>Multiroom</span></button>`}
     </div></div>`}`;
   $('net-change').addEventListener('click', e => openPanel('net', e.currentTarget));
   $('pak-change')?.addEventListener('click', e => openPanel('pak', e.currentTarget));
@@ -3098,7 +3098,7 @@ function renderServices(){
   const tvGet = isB2B ? soloSvc : id => state.added[id] || [], tvCtx = isB2B ? 'solo' : '';
   const tvList = tvGet('tv').map(tvOpt), tvBase = tvList.find(o => o.group === 'base') || tvList[0];
   const dekO = svcById('dek').options.find(x => x.id === tvGet('dek')[0]), dekOn = dekO && dekO.id !== 'tvgo', mrOn = tvGet('multi').length > 0;
-  const soloFees = ['tv'].flatMap(id => tvGet(id).map(oid => svcById(id).options.find(x => x.id === oid))).filter(o => o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}));
+  const soloFees = ADDR_SVC.flatMap(id => tvGet(id).map(oid => svcById(id).options.find(x => x.id === oid))).filter(o => o.per === 'm' && o.price > 0).map(o => ({label:o.name, steps:optSteps(o)}));
   const soloCard = tvBase ? `<section class="card tvcard" id="${isB2B ? 'svc-solo' : 'svc-tv'}" style="--tint:var(--t-dek)" aria-label="Telewizja">
       <div class="card-h"><h2>Telewizja</h2><button class="btn-s" type="button" ${isB2B ? 'data-solo-del' : 'data-tv-del'}>Usuń</button></div>
       <div class="card-b tvc">${isClient && !isB2B ? pBadges('tv') : ''}
@@ -3108,6 +3108,8 @@ function renderServices(){
           <ul class="tvc-b tvc-term"><li>${tvPlan(tvBase) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</li></ul>
           ${feesHtml('solo', soloFees, '24', [], AFTER_24.tv)}
         </div>
+        ${dekOn ? `<div class="tvc-box"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="assets/cart/dekoder.svg" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="${tvCtx}">Zmień</button></div></div>` : ''}
+        ${mrOn ? `<div class="tvc-box"><div class="nbd-h"><div class="nbd-tx"><h4>Multiroom 1 + Aplikacja Orange TV</h4><small>Usługa + aplikacja</small><small>Umowa na 24 miesiące</small><img class="nbd-ic" src="assets/cart/ic-otv.svg" alt=""></div><button class="tvc-z" type="button" data-inet-open="multi" data-ctx="${tvCtx}">Zmień</button></div></div>` : ''}
         <div class="tvc-box tvc-note"><span>${dekOn ? `Telewizję oglądasz na: ${dekO.name} oraz w aplikacji Orange TV.` : 'Telewizję w tej ofercie możesz oglądać w aplikacji Orange TV.'}</span><img src="assets/cart/ic-multiroom.svg" alt=""></div>
         ${mrOn && dekOn ? '' : `<div class="tvc-box"><h4>To może Ci się przydać:</h4>
           <div class="tvc-tiles">
@@ -3224,6 +3226,10 @@ function renderSummary(){
     }
     const pk2 = isB2B ? pakOfNet(n) : null;
     if (pk2) rows.push(...pakNetRows(pk2, n.pak).map(r => ({...r, key:`${r.key}@${n.id}`, label:`${r.label} (${where})`})));
+  }
+  for (const id of ['dek', 'multi']) for (const oid of netxSvc(id).filter(x => x !== 'tvgo')){
+    const op = svcById(id).options.find(x => x.id === oid);
+    rows.push({key:`${id}:${oid}@net`, label:`${op.name} (internet)`, steps:optSteps(op)});
   }
   if (isB2B) for (const id of ADDR_SVC) for (const oid of soloSvc(id).filter(x => x !== 'tvgo')){
     const op = svcById(id).options.find(x => x.id === oid), label = op.name;
@@ -3359,7 +3365,8 @@ let cardAddr = null;   // set while a second internet's service cards are drawn
 const addrTag = id => ADDR_SVC.includes(id) && state.nets.length ? `<p class="addr-tag"><span>Dla internetu: <b>${cardAddr ? n2Addr(state.nets.find(x => x.id === cardAddr).addr) : mainAddr()}</b></span></p>` : '';
 /* while a panel or the TV screen works on a second internet, its services are swapped into state.added and swapped back on close */
 let addrCtx = null, ctxSaved = null, ctxDirty = false;
-const holder = id => id === 'solo' ? (state.solo = state.solo || {svc:{}}) : state.nets.find(x => x.id === id);
+const holder = id => id === 'solo' ? (state.solo = state.solo || {svc:{}}) : id === 'net' ? (state.netx = state.netx || {svc:{}}) : state.nets.find(x => x.id === id);
+const netxSvc = id => ((state.netx || {}).svc || {})[id] || [];
 const soloSvc = id => ((state.solo || {}).svc || {})[id] || [];
 const soloHas = () => ADDR_SVC.some(id => soloSvc(id).length);
 const svcAt = (where, id) => where === 'main' ? (state.added[id] || []) : ((holder(where) || {}).svc || {})[id] || [];
