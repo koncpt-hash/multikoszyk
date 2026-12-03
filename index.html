@@ -3083,7 +3083,6 @@ function renderServices(){
   const bunCard = isB2B && state.bundle ? `<section class="card" id="svc-bun" style="--tint:var(--t-mob)" aria-label="Abonament komórkowy">
       <div class="card-h"><h2>Abonament komórkowy <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-bun-del>Usuń</button></div>
       <div class="card-b"><span class="bbadge bun-badge">Rabat za łączenie usług 40 zł</span>
-        <p class="addr-tag"><span><b>2 abonamenty w cenie 1</b> · w pakiecie z internetem</span></p>
         <ul class="picked">${(state.bunLines || []).map((l, i) => { const o = bunPlan(l); return `<li class="mline"><img class="mic" src="assets/cart/ic-sim.svg" alt=""><span>Numer ${i + 1} · ${o.name} ${o.meta}<small>${lineLabel(l)} · ${SIM_TYPE[l.sim]}</small><small>${stepsText(o.steps)}</small></span><span class="hbtns"><button class="lnk3" type="button" data-bun-line="${l.id}">Zmień</button></span>${lineExtras(l)}${addDevice(i + 1, l)}</li>`; }).join('')}</ul>
         ${feesHtml('bun', bunRows(), state.period, devOnce(state.bunLines || []), null)}</div></section>` : '';
   /* business TV sold without internet: its own card */
