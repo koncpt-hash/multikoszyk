@@ -944,8 +944,8 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .nbd-h small{display:block;margin-top:4px;font-size:14px;line-height:20px;font-weight:500;color:#444}
 .nbd-h small.nbd-p{color:#555}
 .nbd-h small.nbd-p b{color:#232323}
-.nbd-h img{width:80px;height:auto;flex:none}
-.nbd-h img.nbd-ic{width:40px;margin:0 20px}
+.nbd-tx img{display:block;width:96px;height:auto;margin-top:12px}
+.nbd-tx img.nbd-ic{width:36px}
 .nbd-tx{flex:1;min-width:0}
 .nbd-h .tvc-z{flex:none;margin-top:4px}
 .nbd-sub + .nbd-sub{margin-top:12px}
@@ -3000,13 +3000,13 @@ function renderSpeeds(){
         [{label:'Opłata aktywacyjna', n:actFee()}],
         state.period === '24' ? AFTER_24.net : null)}
     </div>
-    ${md ? `<div class="net-box nb-dev"><div class="nbd-h"><img src="assets/lp/cart-funbox.png" alt=""><div class="nbd-tx"><h4>${md.name}</h4><small>Modem wypożyczony</small></div><button class="tvc-z" type="button" data-net-tile="modem">Zmień</button></div>
+    ${md ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${md.name}</h4><small>Modem wypożyczony</small><img src="assets/lp/cart-funbox.png" alt=""></div><button class="tvc-z" type="button" data-net-tile="modem">Zmień</button></div>
       ${nbdFees(flat(modemPrice(md, state.speed)))}</div>` : ''}
-    ${dekO ? `<div class="net-box nb-dev"><div class="nbd-h"><img src="assets/cart/dekoder.svg" alt=""><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small></div><button class="tvc-z" type="button" data-dek-open data-ctx="${isB2B ? 'solo' : ''}">Zmień</button></div>
+    ${dekO ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="assets/cart/dekoder.svg" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="${isB2B ? 'solo' : ''}">Zmień</button></div>
       ${nbdFees(optSteps(dekO))}</div>` : ''}
     ${mrO || inst.length ? `<div class="net-box nb-dev"><h5 class="nbd-t">Usługi dodatkowe</h5>
-      ${mrO ? `<div class="nbd-item"><div class="nbd-h"><img class="nbd-ic" src="assets/cart/ic-otv.svg" alt=""><div class="nbd-tx"><h4>Multiroom 1 + Aplikacja Orange TV</h4><small>Usługa + aplikacja</small><small>Umowa na 24 miesiące</small><small class="nbd-p">Od 1. miesiąca <b>${fmt(mrO.price)}/mies.</b></small></div><button class="tvc-z" type="button" data-inet-open="multi" data-ctx="${isB2B ? 'solo' : ''}">Zmień</button></div></div>` : ''}
-      ${inst.length ? `<div class="nbd-item">${state.inst.map((id, i) => { const x = INSTALL.find(y => y.id === id); return `<div class="nbd-h nbd-sub"><img class="nbd-ic" src="assets/cart/ic-install.svg" alt=""><div class="nbd-tx"><h4>${x.name}</h4><small>${x.meta}</small><small class="nbd-p">Jednorazowo <b>${fmt(x.price)}</b></small></div>${i ? '' : '<button class="tvc-z" type="button" data-net-tile="inst">Zmień</button>'}</div>`; }).join('')}</div>` : ''}</div>` : ''}
+      ${mrO ? `<div class="nbd-item"><div class="nbd-h"><div class="nbd-tx"><h4>Multiroom 1 + Aplikacja Orange TV</h4><small>Usługa + aplikacja</small><small>Umowa na 24 miesiące</small><small class="nbd-p">Od 1. miesiąca <b>${fmt(mrO.price)}/mies.</b></small><img class="nbd-ic" src="assets/cart/ic-otv.svg" alt=""></div><button class="tvc-z" type="button" data-inet-open="multi" data-ctx="${isB2B ? 'solo' : ''}">Zmień</button></div></div>` : ''}
+      ${inst.length ? `<div class="nbd-item">${state.inst.map((id, i) => { const x = INSTALL.find(y => y.id === id); return `<div class="nbd-h nbd-sub"><div class="nbd-tx"><h4>${x.name}</h4><small>${x.meta}</small><small class="nbd-p">Jednorazowo <b>${fmt(x.price)}</b></small><img class="nbd-ic" src="assets/cart/ic-install.svg" alt=""></div>${i ? '' : '<button class="tvc-z" type="button" data-net-tile="inst">Zmień</button>'}</div>`; }).join('')}</div>` : ''}</div>` : ''}
     <div class="net-box note"><span>Technik zainstaluje przyłącza w lokalu lub w budynku. Modem i dekoder podłączysz samodzielnie – łatwo, krok po kroku.</span><img src="assets/cart/ic-socket.svg" alt=""></div>
     ${md && inst.length && dekO && mrO ? '' : `<div class="net-box nb-more"><h4>To może Ci się przydać:</h4><div class="tvc-tiles">
       ${md ? '' : '<button class="tvc-t" type="button" data-net-tile="modem"><img src="assets/cart/ic-modem.svg" alt=""><span>Modem</span></button>'}
