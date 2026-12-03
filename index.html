@@ -2980,7 +2980,7 @@ function renderServices(){
     </article>`;
   };
   const ORDER = isB2B ? ['pak', 'mob', 'biz', 'tv', 'dek', 'multi'] : ['tv', 'dek', 'mob', 'multi'], has = id => (state.added[id] || []).length > 0;
-  const lacks = id => !has(id) || (ADDR_SVC.includes(id) && state.nets.some(n => !netSvc(n, id).length)) || (isB2B && id === 'tv' && !soloSvc('tv').length);
+  const lacks = id => isB2B && id === 'tv' ? !soloSvc('tv').length : !has(id) || (ADDR_SVC.includes(id) && state.nets.some(n => !netSvc(n, id).length));
   const group = (title, sub, ids) => { ids = ids.filter(lacks); return ids.length ? `<div class="sec-head"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${ids.map(id => card(svcById(id), true)).join('')}` : ''; };
   const devs = state.devs || [];
   const devCard = devs.length ? `<section class="card" id="svc-devs" style="--tint:var(--t-dek)" aria-label="Urządzenia">
@@ -3036,7 +3036,8 @@ function renderServices(){
     const id = b.dataset.open, na = b.closest('[data-addr]')?.dataset.addr;
     if (na){ ctxIn(na); return go(b); }
     /* '+ Dodaj' with 2+ internets: ask for the address first (only those without this service are offered) */
-    if (isB2B && id === 'tv' && !b.closest('.card')) return askTv(b);
+    /* business: '+ Dodaj' at TV adds it straight away as its own section (no 'where' question) */
+    if (isB2B && id === 'tv' && !b.closest('.card')){ ctxIn('solo'); return openTvp(); }
     if (ADDR_SVC.includes(id) && (state.nets.length || (isB2B && soloSvc('tv').length)) && !b.closest('.card')) return askAddr(id, v => { ctxIn(v); go(b); }, b);
     go(b);
   }));
