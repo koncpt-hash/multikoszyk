@@ -847,6 +847,9 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .mline > span:not(.hbtns){flex:1;min-width:0;font-weight:700}
 .mline .mic{width:32px;height:32px;flex:none}
 .mline + .mline{border-top:2px solid #eee;padding-top:12px}
+/* mobile plan cards: 2px frame and a clear 2px line between numbers */
+#svc-bun, #svc-mob{border-width:2px}
+#svc-bun .mline + .mline, #svc-mob .mline + .mline{border-top:2px solid var(--tint);padding-top:16px;margin-top:8px}
 .add-dev{display:flex;align-items:center;gap:16px;width:100%;margin-top:4px;padding:20px 16px;background:#fff;border:2px solid #ccc;border-radius:8px;font-weight:700;font-size:16px;line-height:22px;color:#232323;text-align:left}
 .add-dev:hover{border-color:#232323}
 .add-dev span{flex:1}
