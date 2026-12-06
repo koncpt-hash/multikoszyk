@@ -890,6 +890,7 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .tile.has-img > .ind{align-self:start;margin-top:16px}
 .tile.has-img > .p{align-self:start;margin-top:12px}
 .tl-img{width:56px;height:56px;object-fit:contain;align-self:start}
+.tl-img[src*="app-otv"]{padding:12px}
 .tl-det{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit}
 .tl-det::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
 .tl-det[aria-expanded="true"]::after{transform:translateY(1px) rotate(-135deg)}
@@ -2257,8 +2258,8 @@ const SERVICES = [
     {id:'l', name:'Plan L', meta:'Bez limitu GB', price:100, steps:[[1,3,0],[4,24,100]], per:'m'}]},
   {id:'dek', icon:'dek', tint:'--t-dek', title:'Dekoder', desc:'Oglądaj w 4K i nagrywaj w chmurze', mode:'single',
    lead:'Wybierz dekoder', options:[
-    {id:'4k', name:'Dekoder 4K', meta:'Jeden telewizor', price:10, per:'m'},
-    {id:'duo', name:'Dekoder 4K Duo', meta:'Dwa telewizory w domu', price:18, per:'m'}]},
+    {id:'4k', name:'Dekoder 4K', meta:'Oglądaj w 4K i nagrywaj w chmurze', img:'assets/cart/dek4k.webp', det:'<b>Oglądaj w 4K i nagrywaj w chmurze</b><ul><li>Oglądaj TV w jakości 4K</li><li>Korzystaj z VOD 4K – setki filmów i nowości filmowych tuż po premierze</li><li>Nagrywaj wybrane programy w Multinagrywarce</li><li>Oglądaj program od początku, nawet jeśli na niego się spóźnisz</li><li>Powracaj do emitowanych już programów, dzięki Multinagrywarce</li></ul>', price:10, per:'m'},
+    {id:'duo', name:'Dekoder 4K Duo', meta:'Oglądaj w 4K, korzystaj z aplikacji dostępnych w sklepie Google Play i nagrywaj w chmurze', img:'assets/cart/dekduo.webp', det:'<b>Oglądaj w 4K, korzystaj z aplikacji dostępnych w sklepie Google Play i nagrywaj w chmurze</b><ul><li>Oglądaj TV w jakości 4K</li><li>Wybieraj spośród setek filmów w VOD 4K – także nowości tuż po premierze</li><li>Nagrywaj programy dzięki usłudze Multinagrywarka</li><li>Cofaj i oglądaj od początku – nawet jeśli się spóźnisz</li><li>Dostęp do programów, które już się skończyły</li></ul>', price:18, per:'m'}]},
   {id:'ct', icon:'ct', tint:'--t-usl', title:'CyberTarcza', desc:'Ochrona urządzeń w sieci domowej', mode:'single',
    lead:'Wybierz poziom ochrony', options:[
     {id:'ct-b', name:'CyberTarcza stacjonarna podstawowa', meta:'Ochrona urządzeń w sieci domowej', price:5, per:'m'},
@@ -2284,7 +2285,7 @@ const MOB_B2B = [
   {id:'fm', name:'Plan Firmowy M', meta:'100 GB', price:62, steps:[[1, 24, 62]], per:'m'},
   {id:'fl', name:'Plan Firmowy L', meta:'310 GB', price:82, steps:[[1, 24, 82]], per:'m'},
   {id:'fxl', name:'Plan Firmowy XL', meta:'Bez limitu GB', price:106, steps:[[1, 24, 106]], per:'m'}];
-{ const b2c = svcById('dek').options, tvgo = {id:'tvgo', name:'Aplikacja Orange TV GO', meta:'Telewizja w aplikacji – bez dekodera', price:0, per:'m'};
+{ const b2c = svcById('dek').options, tvgo = {id:'tvgo', name:'Aplikacja Orange TV', meta:'Oglądaj telewizję bez dekodera. Wystarczy aplikacja na Smart TV', img:'assets/cart/app-otv.webp', det:'<b>Oglądaj telewizję bez dekodera. Wystarczy aplikacja na Smart TV</b><ul><li>Oglądaj kanały TV w jakości 4K</li><li>Wybieraj spośród setek filmów w VOD 4K, także nowości tuż po premierze</li><li>Działa na telewizorach z Android TV 10 lub nowszym oraz Samsung z systemem Tizen 6.5 lub nowszym</li><li>Nagrywaj programy dzięki usłudze Multinagrywarka</li><li>Cofaj i oglądaj programy od początku</li><li>Wracaj do programów, które już się skończyły</li></ul>', price:0, per:'m'};
   Object.defineProperty(svcById('dek'), 'options', {get: () => [tvgo, ...b2c]}); }
 Object.defineProperty(svcById('modem'), 'options', {get: () => [{id:'none', name:'Bez modemu', meta:'Masz własny modem lub router', price:0, per:'m'},
   ...MODEMS.map(m => ({id:m.id, name:m.name, meta:m.meta, det:m.det, img:m.img, price:modemPrice(m, state.speed), per:'m'}))]});
@@ -3037,7 +3038,7 @@ function renderSpeeds(){
       ${nbdFees(flat(modemPrice(md, state.speed)))}</div>` : ''}
     ${state.smartbox ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${SMARTBOX.name}</h4><small>Wzmacniacz Wi‑Fi wypożyczony</small><img src="${SMARTBOX.img}" alt=""></div><button class="tvc-z" type="button" data-net-tile="modem">Zmień</button></div>
       ${nbdFees(flat(SMARTBOX.price))}</div>` : ''}
-    ${dekO ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="assets/cart/dekoder.svg" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="net">Zmień</button></div>
+    ${dekO ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="${dekO.img || 'assets/cart/dekoder.svg'}" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="net">Zmień</button></div>
       ${nbdFees(optSteps(dekO))}</div>` : ''}
     ${mrO ? `<div class="net-box nb-dev"><div class="nbd-item"><div class="nbd-h"><div class="nbd-tx"><h4>Multiroom 1 + Aplikacja Orange TV</h4><small>Usługa + aplikacja</small><small>Umowa na 24 miesiące</small><small class="nbd-p">Od 1. miesiąca <b>${fmt(mrO.price)}/mies.</b></small><img class="nbd-ic" src="assets/cart/ic-otv.svg" alt=""></div><button class="tvc-z" type="button" data-inet-open="multi" data-ctx="net">Zmień</button></div></div></div>` : ''}
     ${inst.length ? `<div class="net-box nb-dev"><div class="nbd-item">${state.inst.map((id, i) => { const x = INSTALL.find(y => y.id === id); return `<div class="nbd-h nbd-sub"><div class="nbd-tx"><h4>${x.name}</h4><small>${x.meta}</small><small class="nbd-p">Jednorazowo <b>${fmt(x.price)}</b></small><img class="nbd-ic" src="assets/cart/ic-install.svg" alt=""></div>${i ? '' : '<button class="tvc-z" type="button" data-net-tile="inst">Zmień</button>'}</div>`; }).join('')}</div></div>` : ''}
@@ -3137,7 +3138,7 @@ function renderServices(){
           <ul class="tvc-b tvc-term"><li>${tvPlan(tvBase) === 'bez' ? 'Umowa bezterminowa' : 'Umowa na 24 miesiące'}</li></ul>
           ${feesHtml('solo', soloFees, '24', [], AFTER_24.tv)}
         </div>
-        ${dekOn ? `<div class="tvc-box"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="assets/cart/dekoder.svg" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="${tvCtx}">Zmień</button></div></div>` : ''}
+        ${dekOn ? `<div class="tvc-box"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="${dekO.img || 'assets/cart/dekoder.svg'}" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="${tvCtx}">Zmień</button></div></div>` : ''}
         ${mrOn ? `<div class="tvc-box"><div class="nbd-h"><div class="nbd-tx"><h4>Multiroom 1 + Aplikacja Orange TV</h4><small>Usługa + aplikacja</small><small>Umowa na 24 miesiące</small><img class="nbd-ic" src="assets/cart/ic-otv.svg" alt=""></div><button class="tvc-z" type="button" data-inet-open="multi" data-ctx="${tvCtx}">Zmień</button></div></div>` : ''}
         <div class="tvc-box tvc-note"><span>${dekOn ? `Telewizję oglądasz na: ${dekO.name} oraz w aplikacji Orange TV.` : 'Telewizję w tej ofercie możesz oglądać w aplikacji Orange TV.'}</span><img src="assets/cart/ic-multiroom.svg" alt=""></div>
         ${mrOn && dekOn ? '' : `<div class="tvc-box"><h4>To może Ci się przydać:</h4>
