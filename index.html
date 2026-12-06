@@ -3889,7 +3889,7 @@ function openPanel(id, opener, fromLP = false){
   if (panelSvc.about) $('p-lead').insertAdjacentHTML('beforeend', `<p class="p-about">${panelSvc.about}</p><button class="p-more" type="button" data-svc-more>Więcej o usłudze</button>`);
   const tileOpts = id === 'multi' ? panelSvc.options.slice(0, 1) : panelSvc.options;
   const type = panelSvc.mode === 'multi' || tileOpts.length === 1 ? 'checkbox' : 'radio';
-  const pre = id === 'multi' ? ['mr'] : editing ? current : (tileOpts.length === 1 ? [tileOpts[0].id] : []);
+  const pre = id === 'multi' ? (editing ? ['mr'] : []) : editing ? current : (tileOpts.length === 1 ? [tileOpts[0].id] : []);
   $('p-body').innerHTML = tileOpts.map(o => `
     <label class="tile ${type==='checkbox'?'cb':''} ${o.img ? 'has-img' : ''}"><input type="${type}" name="opt" id="opt-${o.id}" value="${o.id}" ${pre.includes(o.id)?'checked':''}>
       <span class="ind" aria-hidden="true"></span>${o.img ? `<img class="tl-img" src="${o.img}" alt="">` : ''}
@@ -3921,7 +3921,7 @@ function openPanel(id, opener, fromLP = false){
   }
   if (id === 'multi'){
     mrRooms = current.length ? current.slice(0, MR_MAX).map(mrDev) : ['tvgo']; mrShut = mrRooms.map(() => false);
-    $('p-body').insertAdjacentHTML('beforeend', '<div id="mr-box"></div>'); renderMr();
+    $('p-body').insertAdjacentHTML('beforeend', `<div id="mr-box" ${editing ? '' : 'hidden'}></div>`); renderMr();
   }
   if (PANEL_AI[id]) $('p-body').insertAdjacentHTML('beforeend', `<div class="pk-ai"><p>${PANEL_AI[id].lead}</p><div class="ai-chips">${PANEL_AI[id].qs.map(q => `<button class="ai-chip ai-stroke" type="button" data-ai="${q}"><img src="assets/ai/sparkles.svg" alt="">${q}</button>`).join('')}</div></div>`);
   $('p-body').querySelectorAll('[data-det]').forEach(b => b.addEventListener('click', e => {
