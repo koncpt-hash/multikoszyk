@@ -3028,9 +3028,9 @@ function renderSpeeds(){
         ${tvRow(id => state.added[id] || [], '')}
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl([...pakServices(pk).split(' · '), ...pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => r.label)])}${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
-        ${isB2B && md ? `<div class="dev-row"><dt>Modem</dt><dd>${md.name}<small>Wypożyczenie · ${fmt(modemPrice(md, state.speed))}/mies.</small></dd><button class="lnk-z" type="button" data-net-tile="modem">Zamień</button></div>` : ''}
-        ${isB2B && state.smartbox ? `<div class="dev-row"><dt>Wzmacniacz</dt><dd>${SMARTBOX.name}<small>Wypożyczenie · ${fmt(SMARTBOX.price)}/mies.</small></dd><button class="lnk-z" type="button" data-net-tile="modem">Zamień</button></div>` : ''}
-        ${isB2B && dekO ? `<div class="dev-row"><dt>Dekoder</dt><dd>${dekO.name}<small>Wypożyczenie · ${fmt(dekO.price)}/mies.</small></dd><button class="lnk-z" type="button" data-dek-open data-ctx="net">Zamień</button></div>` : ''}
+        ${isB2B && md ? `<div class="dev-row"><dt>Modem</dt><dd>${md.name}<small>Wypożyczenie · ${fmt(modemPrice(md, state.speed))}/mies.</small></dd>${zBtn('data-net-tile="modem"')}</div>` : ''}
+        ${isB2B && state.smartbox ? `<div class="dev-row"><dt>Wzmacniacz</dt><dd>${SMARTBOX.name}<small>Wypożyczenie · ${fmt(SMARTBOX.price)}/mies.</small></dd>${zBtn('data-net-tile="modem"')}</div>` : ''}
+        ${isB2B && dekO ? `<div class="dev-row"><dt>Dekoder</dt><dd>${dekO.name}<small>Wypożyczenie · ${fmt(dekO.price)}/mies.</small></dd>${zBtn('data-dek-open data-ctx="net"')}</div>` : ''}
       </dl>
       ${pBadges('net')}
       ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, ...(pk ? [{label:pakFeeLabel(pk), steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : []),
