@@ -3849,6 +3849,7 @@ function openPanel(id, opener, fromLP = false){
       <span><span class="t">${x.name}<span class="mtag">${x.tag}</span></span><span class="d" style="display:block">${x.meta}</span>${x.det ? `<button class="tl-det" type="button" data-det aria-expanded="false">Szczegóły</button><span class="tl-dbox" hidden>${x.det}</span>` : ''}</span>
       <span class="p num">${fmt(x.price)}<small>/mies.${isB2B ? (gross ? ' brutto' : ' + VAT') : ''}</small></span></label>`);
   }
+  if (PANEL_AI[id]) $('p-body').insertAdjacentHTML('beforeend', `<div class="pk-ai"><p>${PANEL_AI[id].lead}</p><div class="ai-chips">${PANEL_AI[id].qs.map(q => `<button class="ai-chip ai-stroke" type="button" data-ai="${q}"><img src="assets/ai/sparkles.svg" alt="">${q}</button>`).join('')}</div></div>`);
   $('p-body').querySelectorAll('[data-det]').forEach(b => b.addEventListener('click', e => {
     e.preventDefault(); const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on;
   }));
@@ -4494,6 +4495,31 @@ function aiPick(m, label, val){
   setTimeout(() => { ai.msgs.pop(); m.on(val); renderAi(); }, 700);
 }
 const PAK_AI = [PK_CONF, 'Czym różni się Paczka S od Paczki L?'];
+/* two hints at the bottom of the modem / decoder sidebars */
+const PANEL_AI = {modem:{lead:'Nie wiesz, który modem wybrać? Zapytaj Asystenta AI', qs:['Który modem wybrać?', 'Czy potrzebuję Smartboxa Wi‑Fi 7?']},
+  dek:{lead:'Nie wiesz, co wybrać? Zapytaj Asystenta AI', qs:['Dekoder czy aplikacja na Smart TV?', 'Czym różni się Dekoder 4K od Dekodera 4K Duo?']}};
+function devAnswer(t){
+  const q = t.toLowerCase();
+  if (/który modem|jaki modem/.test(q)){
+    const fast = ['2g', '8g'].includes(state.speed), m = MODEMS.find(x => x.id === (fast ? 'fb10' : 'fb7')), sp = speedDef(state.speed, state.period);
+    const text = fast ? `Przy Światłowodzie ${sp.name} wybierz FunBox 10. Ma technologię XGS-PON i port 10 Gb/s, więc wykorzysta całą prędkość łącza.`
+      : `Przy Światłowodzie ${sp.name} w zupełności wystarczy FunBox 7. Ma Wi‑Fi 7, niskie opóźnienia do gier i streamingu oraz port 2,5 Gb/s. FunBox 10 przyda się dopiero przy prędkościach od 2 Gb/s.`;
+    if (state.modem === m.id) return {text: text + ' Masz go już w koszyku.'};
+    return {text, act:{title:`Wybierz ${m.name}`, sub:`${fmt(modemPrice(m, state.speed))}/mies.`, apply:() => {
+      state.modem = m.id; if (panelSvc) closePanel(); fresh = new Set(['router']); renderSpeeds(); renderAll(); return `Wybrano modem ${m.name}`; }}};
+  }
+  if (/smartbox|wzmacniacz|zasięg/.test(q)){
+    const text = 'Smartbox Wi‑Fi 7 przyda się, gdy Wi‑Fi nie dociera do dalszych pokoi – w dużym mieszkaniu, w domu z piętrem albo za grubymi ścianami. Łączy się z modemem w jedną sieć, więc przechodząc z pokoju do pokoju nie tracisz internetu. W małym mieszkaniu zwykle wystarczy sam modem.';
+    if (state.smartbox) return {text: text + ' Masz go już w koszyku.'};
+    return {text, act:{title:`Dodaj ${SMARTBOX.name}`, sub:`${fmt(SMARTBOX.price)}/mies.`, apply:() => {
+      state.smartbox = true; if (panelSvc) closePanel(); fresh = new Set(['router']); renderSpeeds(); renderAll(); return `Dodano ${SMARTBOX.name}`; }}};
+  }
+  if (/dekoder czy aplikacj|bez dekodera/.test(q))
+    return {text:'Jeśli masz Smart TV z Android TV 10 lub nowszym albo Samsunga z Tizen 6.5 lub nowszym, wystarczy bezpłatna Aplikacja Orange TV – oglądasz w 4K, nagrywasz i cofasz programy bez dodatkowego sprzętu.\nDekoder wybierz, gdy telewizor jest starszy albo nie obsługuje aplikacji.'};
+  if (/4k duo|różni się dekoder/.test(q))
+    return {text:'Oba dekodery mają TV i VOD w 4K oraz Multinagrywarkę, więc cofniesz i nagrasz programy.\n• Dekoder 4K – prosty i kompaktowy, do samej telewizji.\n• Dekoder 4K Duo – dodatkowo aplikacje ze sklepu Google Play, np. serwisy streamingowe i gry. Wybierz go, jeśli chcesz zamienić zwykły telewizor w Smart TV.'};
+  return null;
+}
 function pakAnswer(t){
   const q = t.toLowerCase();
   if (/różni.*paczk|paczka s.*paczk|paczk.*s.*l\b/.test(q))
@@ -4509,6 +4535,7 @@ function aiAnswer(t){
     return isB2B ? pkConfStart() : {text:'Paczki usług są w ofercie dla firm. W tym koszyku mogę pomóc dobrać prędkość światłowodu, telewizję albo numer komórkowy.'};
   const fa = feesAnswer(t); if (fa) return fa;
   const pa = pakAnswer(t); if (pa) return pa;
+  const da = devAnswer(t); if (da) return da;
   const q = t.toLowerCase(), sp = speedDef(state.speed, state.period);
   if (/esim|karta sim|karty sim|fizyczn/.test(q))
     return {text:'Obie działają tak samo: ten sam numer, zasięg i internet. Różnią się tylko formą.\n• Karta eSIM jest wbudowana w telefon. Aktywujesz ją kodem QR, który wyślemy e-mailem – nie czekasz na kuriera i nie zgubisz karty.\n• Fizyczna karta SIM to mała karta, którą wkładasz do telefonu. Dostarczymy ją razem z zamówieniem.\nKartę eSIM wybierz, jeśli Twój telefon ją obsługuje – sprawdzisz to w ustawieniach telefonu.'};
