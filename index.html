@@ -3095,12 +3095,13 @@ function renderSpeeds(){
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl([...pakServices(pk).split(' · '), ...pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => r.label)])}${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
         ${isB2B && md ? `<div class="dev-row"><dt>Modem</dt><dd>${md.name}<small>Wypożyczenie · ${fmt(modemPrice(md, state.speed))}/mies.</small></dd>${zBtn('data-net-tile="modem"')}</div>` : ''}
         ${isB2B && state.smartbox ? `<div class="dev-row"><dt>Wzmacniacz</dt><dd>${SMARTBOX.name}<small>Wypożyczenie · ${fmt(SMARTBOX.price)}/mies.</small></dd>${zBtn('data-net-tile="modem"')}</div>` : ''}
+        ${isB2B && mrO ? `<div class="dev-row"><dt>Multiroom</dt><dd>${netxSvc('multi').map((id, i) => { const d = svcById('dek').options.find(x => x.id === mrDev(id)), o = svcById('multi').options.find(x => x.id === id); return `<span class="dev-i">Multiroom ${i + 1} + ${d.name}<small>Umowa na 24 miesiące · ${fmt(o.price)}/mies.</small></span>`; }).join('')}</dd>${zBtn('data-inet-open="multi" data-ctx="net"')}</div>` : ''}
         ${isB2B && inst.length ? `<div class="dev-row"><dt>Usługi i instalacja</dt><dd>${state.inst.map(id => { const x = INSTALL.find(y => y.id === id); return `<span class="dev-i">${x.name}<small>Jednorazowo · ${fmt(x.price)}</small></span>`; }).join('')}</dd>${zBtn('data-net-tile="inst"')}</div>` : ''}
         ${isB2B && dekO ? `<div class="dev-row"><dt>Dekoder</dt><dd>${dekO.name}<small>Wypożyczenie · ${fmt(dekO.price)}/mies.</small></dd>${zBtn('data-dek-open data-ctx="net"')}</div>` : ''}
       </dl>
       ${pBadges('net')}
       ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, ...(pk ? [{label:pakFeeLabel(pk), steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : []),
-        ...(isB2B ? [...(md ? [{label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}] : []), ...(state.smartbox ? [{label:SMARTBOX.name, steps:flat(SMARTBOX.price)}] : []), ...(dekO ? [{label:dekO.name, steps:optSteps(dekO)}] : [])] : [])], state.period,
+        ...(isB2B ? [...(md ? [{label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}] : []), ...(state.smartbox ? [{label:SMARTBOX.name, steps:flat(SMARTBOX.price)}] : []), ...(dekO ? [{label:dekO.name, steps:optSteps(dekO)}] : []), ...netxSvc('multi').map((id, i) => { const o = svcById('multi').options.find(x => x.id === id), d = svcById('dek').options.find(x => x.id === mrDev(id)); return {label:`Multiroom ${i + 1} + ${d.name}`, steps:optSteps(o)}; })] : [])], state.period,
         [{label:'Opłata aktywacyjna', n:actFee()}, ...(isB2B ? state.inst.map(id => INSTALL.find(y => y.id === id)).map(x => ({label:x.name, n:x.price})) : [])],
         state.period === '24' ? AFTER_24.net : null)}
     </div>
@@ -3110,7 +3111,7 @@ function renderSpeeds(){
       ${nbdFees(flat(SMARTBOX.price))}</div>` : ''}
     ${dekO && !isB2B ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="${dekO.img || 'assets/cart/dekoder.svg'}" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="net">Zmień</button></div>
       ${nbdFees(optSteps(dekO))}</div>` : ''}
-    ${mrO ? `<div class="net-box nb-dev"><div class="nbd-item">${mrBlocks(netxSvc('multi'), 'net', 'nbd-sub')}</div></div>` : ''}
+    ${mrO && !isB2B ? `<div class="net-box nb-dev"><div class="nbd-item">${mrBlocks(netxSvc('multi'), 'net', 'nbd-sub')}</div></div>` : ''}
     ${inst.length && !isB2B ? `<div class="net-box nb-dev"><div class="nbd-item">${state.inst.map((id, i) => { const x = INSTALL.find(y => y.id === id); return `<div class="nbd-h nbd-sub"><div class="nbd-tx"><h4>${x.name}</h4><small>${x.meta}</small><small class="nbd-p">Jednorazowo <b>${fmt(x.price)}</b></small><img class="nbd-ic" src="assets/cart/ic-install.svg" alt=""></div>${i ? '' : '<button class="tvc-z" type="button" data-net-tile="inst">Zmień</button>'}</div>`; }).join('')}</div></div>` : ''}
     <div class="net-box note"><span>Technik zainstaluje przyłącza w lokalu lub w budynku. Modem i dekoder podłączysz samodzielnie – łatwo, krok po kroku.</span><img src="assets/cart/ic-socket.svg" alt=""></div>
     ${md && inst.length && dekO && mrO ? '' : `<div class="net-box nb-more"><h4>To może Ci się przydać:</h4><div class="tvc-tiles">
