@@ -886,6 +886,8 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .tile:has(input:focus-visible){outline:3px solid var(--orange);outline-offset:2px}
 .tile .t{font-weight:700;font-size:14px}
 .tile .d{font-size:12px;margin-top:2px}
+.dev-i{display:block}
+.dev-i + .dev-i{margin-top:8px}
 .tile.has-img{grid-template-columns:24px 56px minmax(0,1fr) auto;align-items:start}
 .tile.has-img > .ind{align-self:start;margin-top:16px}
 .tile.has-img > .p{align-self:start;margin-top:12px}
@@ -3024,18 +3026,19 @@ function renderSpeeds(){
       <dl class="nrows">
         <div><dt>Prędkość</dt><dd>Światłowód ${sp.name}<small>${stepsText(sp.steps)}</small><small class="addr">${isB2B ? bAddress() : avAddress()}</small></dd>${zBtn('id="net-change"')}</div>
         <div><dt>Umowa</dt><dd>${state.period === 'bez' ? 'Bezterminowa' : '24 miesiące'}</dd></div>
-        <div><dt>Instalacja</dt><dd>Technik w cenie<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small></dd></div>
+        <div><dt>Instalacja</dt><dd>Technik w cenie${isB2B ? '' : `<small>${inst.length ? inst.join(', ') : 'bez dodatków'}</small>`}</dd></div>
         ${tvRow(id => state.added[id] || [], '')}
         ${isB2B && !pk ? `<div class="pk-row"><dt>Paczka usług</dt><dd>Internet z pakietem rozszerzonym<small>CyberTarcza i wsparcie IT · od ${zl(PAK_S)}/mies.</small>${pakAiChips()}</dd><button class="btn-s" type="button" id="pak-change">+ Dodaj</button></div>` : ''}
         ${pk ? `<div><dt>Paczka usług</dt><dd>${pk.name}${pkUl([...pakServices(pk).split(' · '), ...pakUpRows(pk.id, state.pakL || [], state.pakUp).map(r => r.label)])}${pakAiChips()}</dd>${zBtn('id="pak-change"')}</div>` : ''}
         ${isB2B && md ? `<div class="dev-row"><dt>Modem</dt><dd>${md.name}<small>Wypożyczenie · ${fmt(modemPrice(md, state.speed))}/mies.</small></dd>${zBtn('data-net-tile="modem"')}</div>` : ''}
         ${isB2B && state.smartbox ? `<div class="dev-row"><dt>Wzmacniacz</dt><dd>${SMARTBOX.name}<small>Wypożyczenie · ${fmt(SMARTBOX.price)}/mies.</small></dd>${zBtn('data-net-tile="modem"')}</div>` : ''}
+        ${isB2B && inst.length ? `<div class="dev-row"><dt>Usługi i instalacja</dt><dd>${state.inst.map(id => { const x = INSTALL.find(y => y.id === id); return `<span class="dev-i">${x.name}<small>Jednorazowo · ${fmt(x.price)}</small></span>`; }).join('')}</dd>${zBtn('data-net-tile="inst"')}</div>` : ''}
         ${isB2B && dekO ? `<div class="dev-row"><dt>Dekoder</dt><dd>${dekO.name}<small>Wypożyczenie · ${fmt(dekO.price)}/mies.</small></dd>${zBtn('data-dek-open data-ctx="net"')}</div>` : ''}
       </dl>
       ${pBadges('net')}
       ${feesHtml('net', [{label:`Abonament za Światłowód ${sp.name}`, steps:sp.steps}, ...(pk ? [{label:pakFeeLabel(pk), steps:optSteps(pk)}, ...(pk.id === 'pakL' ? pakExtras() : []), ...pakUpRows(pk.id, state.pakL || [], state.pakUp)] : []),
         ...(isB2B ? [...(md ? [{label:`Modem ${md.name}`, steps:flat(modemPrice(md, state.speed))}] : []), ...(state.smartbox ? [{label:SMARTBOX.name, steps:flat(SMARTBOX.price)}] : []), ...(dekO ? [{label:dekO.name, steps:optSteps(dekO)}] : [])] : [])], state.period,
-        [{label:'Opłata aktywacyjna', n:actFee()}],
+        [{label:'Opłata aktywacyjna', n:actFee()}, ...(isB2B ? state.inst.map(id => INSTALL.find(y => y.id === id)).map(x => ({label:x.name, n:x.price})) : [])],
         state.period === '24' ? AFTER_24.net : null)}
     </div>
     ${md && !isB2B ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${md.name}</h4><small>Modem wypożyczony</small><img src="${md.img}" alt=""></div><button class="tvc-z" type="button" data-net-tile="modem">Zmień</button></div>
@@ -3045,7 +3048,7 @@ function renderSpeeds(){
     ${dekO && !isB2B ? `<div class="net-box nb-dev"><div class="nbd-h"><div class="nbd-tx"><h4>${dekO.name}</h4><small>Dekoder wypożyczony</small><img src="${dekO.img || 'assets/cart/dekoder.svg'}" alt=""></div><button class="tvc-z" type="button" data-dek-open data-ctx="net">Zmień</button></div>
       ${nbdFees(optSteps(dekO))}</div>` : ''}
     ${mrO ? `<div class="net-box nb-dev"><div class="nbd-item"><div class="nbd-h"><div class="nbd-tx"><h4>Multiroom 1 + Aplikacja Orange TV</h4><small>Usługa + aplikacja</small><small>Umowa na 24 miesiące</small><small class="nbd-p">Od 1. miesiąca <b>${fmt(mrO.price)}/mies.</b></small><img class="nbd-ic" src="assets/cart/ic-otv.svg" alt=""></div><button class="tvc-z" type="button" data-inet-open="multi" data-ctx="net">Zmień</button></div></div></div>` : ''}
-    ${inst.length ? `<div class="net-box nb-dev"><div class="nbd-item">${state.inst.map((id, i) => { const x = INSTALL.find(y => y.id === id); return `<div class="nbd-h nbd-sub"><div class="nbd-tx"><h4>${x.name}</h4><small>${x.meta}</small><small class="nbd-p">Jednorazowo <b>${fmt(x.price)}</b></small><img class="nbd-ic" src="assets/cart/ic-install.svg" alt=""></div>${i ? '' : '<button class="tvc-z" type="button" data-net-tile="inst">Zmień</button>'}</div>`; }).join('')}</div></div>` : ''}
+    ${inst.length && !isB2B ? `<div class="net-box nb-dev"><div class="nbd-item">${state.inst.map((id, i) => { const x = INSTALL.find(y => y.id === id); return `<div class="nbd-h nbd-sub"><div class="nbd-tx"><h4>${x.name}</h4><small>${x.meta}</small><small class="nbd-p">Jednorazowo <b>${fmt(x.price)}</b></small><img class="nbd-ic" src="assets/cart/ic-install.svg" alt=""></div>${i ? '' : '<button class="tvc-z" type="button" data-net-tile="inst">Zmień</button>'}</div>`; }).join('')}</div></div>` : ''}
     <div class="net-box note"><span>Technik zainstaluje przyłącza w lokalu lub w budynku. Modem i dekoder podłączysz samodzielnie – łatwo, krok po kroku.</span><img src="assets/cart/ic-socket.svg" alt=""></div>
     ${md && inst.length && dekO && mrO ? '' : `<div class="net-box nb-more"><h4>To może Ci się przydać:</h4><div class="tvc-tiles">
       ${md ? '' : '<button class="tvc-t" type="button" data-net-tile="modem"><img src="assets/cart/ic-modem.svg" alt=""><span>Modem</span></button>'}
