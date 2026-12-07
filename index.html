@@ -2866,7 +2866,7 @@ function renderTvp(){
   const keep = [...document.querySelectorAll('#tvp-body .track')].map(t => t.scrollLeft);
   if (tvpMode === 'biz'){ $('tvp-body').innerHTML = bizSection(); document.querySelectorAll('#tvp-body .track').forEach((t, i) => { t.scrollLeft = keep[i] || 0; syncCar(t.parentElement); }); return; }
   /* the business add-ons screen has no 'Moc rozrywki' promo */
-  $('tvp-body').innerHTML = (isB2B ? pakSection() : '') + TV_SECTIONS.filter(sec => !(isB2B && sec.promo)).map(sec => sec.promo
+  $('tvp-body').innerHTML = (isB2B && !tvpTvOnly ? pakSection() : '') + TV_SECTIONS.filter(sec => !(isB2B && sec.promo)).map(sec => sec.promo
     ? `<section class="tvp-promo gutter"><div class="promo">
         <div class="art" aria-hidden="true"><img class="sh" src="assets/tv/promo-shape.svg" alt=""><img class="girl" src="assets/tv/promo-girl.png" alt=""></div>
         <div class="left"><h2>Moc rozrywki dla Ciebie!</h2><p>Te pakiety podkręcą Twoje wieczory!</p></div>
@@ -2887,9 +2887,10 @@ function syncCar(car){
     ind.innerHTML = Array.from({length:pages}, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('');
   }
 }
-let tvpFirst = false, tvpMode = 'tv';
+/* B2B has two upsell screens: the full one after 'Konfiguruj' (packages + TV) and a TV-only one opened from the cart */
+let tvpFirst = false, tvpMode = 'tv', tvpTvOnly = false;
 function openBiz(){ tvpMode = 'biz'; tvpFirst = false; $('tvp-h').textContent = 'Rozwiązania biznesowe'; $('tvp-back').textContent = 'Wróć do koszyka'; renderTvp(); show('tvp'); window.scrollTo(0, 0); requestAnimationFrame(() => document.querySelectorAll('#tvp-body .car').forEach(syncCar)); }
-function openTvp(first = false){ tvpMode = 'tv'; tvpFirst = first; $('tvp-h').textContent = isB2B ? 'Usługi dodatkowe' : 'Pakiety TV'; $('tvp-back').textContent = first ? 'Przejdź do koszyka' : 'Wróć do koszyka'; renderTvp(); show('tvp'); requestAnimationFrame(() => document.querySelectorAll('#tvp-body .car').forEach(syncCar)); }
+function openTvp(first = false, tvOnly = !first){ tvpMode = 'tv'; tvpFirst = first; tvpTvOnly = tvOnly; $('tvp-h').textContent = isB2B && !tvOnly ? 'Usługi dodatkowe' : 'Pakiety TV'; $('tvp-back').textContent = first ? 'Przejdź do koszyka' : 'Wróć do koszyka'; renderTvp(); show('tvp'); requestAnimationFrame(() => document.querySelectorAll('#tvp-body .car').forEach(syncCar)); }
 function toggleTv(id){
   const o = tvOpt(id), cur = state.added.tv || [];
   undoState = JSON.parse(JSON.stringify(state));
