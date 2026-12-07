@@ -891,6 +891,8 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 #mr-box{display:flex;flex-direction:column;gap:12px}
 #mr-box[hidden]{display:none}
 .mr-prod{border-color:var(--line)}
+.mr-car .car .track{padding-top:0;align-items:flex-start}
+.mr-car .mr-card{width:min(300px,76vw);flex:none;scroll-snap-align:start}
 .mr-prod.on{border-color:var(--orange-ring)}
 .mr-ds{margin:8px 0 0;font-size:14px;line-height:20px}
 .mr-det{margin-top:8px}
@@ -2359,15 +2361,20 @@ function renderMr(){
         <input type="checkbox" name="opt" id="opt-mr" value="mr" ${mrOn ? 'checked' : ''} hidden>
         <button class="mr-pick" type="button" data-mr-on aria-pressed="${mrOn}">${mrOn ? 'Wybrano' : 'Wybierz'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${mrOn ? 'M6 12h12' : 'M12 6v12M6 12h12'}"/></svg></button>
       </div></div>`;
+  const keepX = $('mr-box').querySelector('.track')?.scrollLeft || 0;
   $('mr-box').hidden = !mrOn;
   $('mr-box').innerHTML = `<h3 class="p-sub">Twoje Multiroomy</h3>
+    <div class="pvas mr-car"><div class="car"><button class="nav l" type="button" data-mr-nav="-1" aria-label="Poprzednie Multiroomy" hidden><img src="assets/tv/arrow-left.svg" alt=""></button><div class="track">
     ${mrRooms.map((d, i) => `<div class="mr-card ${mrShut[i] ? 'shut' : ''}">
       <div class="mr-img"><span><img src="assets/cart/ic-multiroom.svg" alt=""></span></div>
       <div class="mr-b">
         <div class="mr-h"><h4>Multiroom ${i + 1} + aplikacja lub dekoder</h4><button class="mr-tg" type="button" data-mr-tg="${i}" aria-expanded="${!mrShut[i]}" aria-label="${mrShut[i] ? 'Rozwiń' : 'Zwiń'}"><img src="assets/cart/arrow-down.svg" alt=""></button></div>
         <p class="mr-p">Cena za usługę<b>${fmt(base.price)}/mies.</b></p>
         <div class="mr-opts">${devs.map(o => `<label class="mr-o"><input type="radio" name="mr-${i}" value="${o.id}" ${d === o.id ? 'checked' : ''}><span class="ind" aria-hidden="true"></span><span><b>${o.name}</b><small>${fmt(o.price)}/mies.</small></span></label>`).join('')}</div>
-      </div></div>`).join('')}`;
+      </div></div>`).join('')}</div>
+      <button class="nav r" type="button" data-mr-nav="1" aria-label="Następne Multiroomy" hidden><img src="assets/tv/arrow-right.svg" alt=""></button><div class="ind" hidden></div></div></div>`;
+  const car = $('mr-box').querySelector('.car');
+  setTimeout(() => { car.querySelector('.track').scrollLeft = keepX; syncCar(car); });
 }
 document.addEventListener('change', e => {
   if (!panelSvc || panelSvc.id !== 'multi') return;
@@ -2376,6 +2383,8 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('click', e => {
   if (!panelSvc || panelSvc.id !== 'multi') return;
+  const nv = e.target.closest('[data-mr-nav]');
+  if (nv){ const tr = nv.parentElement.querySelector('.track'); tr.scrollBy({left:+nv.dataset.mrNav * tr.clientWidth * .8, behavior:'smooth'}); return; }
   const t = e.target.closest('[data-mr-tg]');
   if (e.target.closest('[data-mr-on]')){ mrOn = !mrOn; if (mrOn && !mrRooms.length){ mrRooms = ['tvgo']; mrShut = [false]; } }
   else if (e.target.closest('[data-mr-plus]')){ if (mrRooms.length < MR_MAX){ mrRooms.push('tvgo'); mrShut.push(false); } }
