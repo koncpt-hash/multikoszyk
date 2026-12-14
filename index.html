@@ -171,7 +171,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .czas .opts{display:flex;gap:16px;justify-content:center;width:100%;flex-wrap:wrap}
 .czas button{width:296px;max-width:100%;background:#fff;border:2px solid var(--c-input);border-radius:8px;padding:16px;font-weight:700;font-size:14px;line-height:20px;color:var(--c-text)}
 .czas button[aria-pressed="true"]{border-color:var(--c-active)}
-.dishes{display:grid;grid-template-columns:repeat(4,minmax(0,294px));gap:16px;justify-content:center;margin-top:16px;padding-bottom:24px}
+.dishes{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,294px));gap:16px;justify-content:center;margin-top:16px;padding-bottom:24px}
 @media (max-width:1260px){.dishes{grid-template-columns:repeat(2,minmax(0,294px))}}
 /* phones: the dishes become a horizontal swipe row, the next one peeks in from the edge */
 @media (max-width:640px){.dishes{display:flex;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin-inline:calc(50% - 50vw);padding-inline:16px;gap:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dishes::-webkit-scrollbar{display:none}.dishes > .dish{flex:0 0 min(294px,82vw);scroll-snap-align:start}}
@@ -199,6 +199,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dish .pr .fine{font-size:12px;line-height:18px;color:var(--c-text-light)}
 .dish .cta{width:100%;background:#ff7900;color:#000;border:0;border-radius:8px;height:46px;font-weight:700;font-size:16px;line-height:22px}
 .dish .cta:hover{background:#f16e00}
+/* last dish: login teaser for existing clients (Figma from0 33:3572) */
+.dish.cli .c{align-items:stretch;gap:16px;padding:16px}
+.dish.cli .ct{display:flex;flex-direction:column;gap:8px;text-align:left}
+.dish.cli h3{margin:0;font-weight:700;font-size:20px;line-height:26px;color:var(--c-text)}
+.dish.cli .ct p{margin:0;font-weight:500;font-size:14px;line-height:20px;color:#444}
+.dish.cli .im{flex:1;min-height:150px;border-radius:8px;padding:8px;background:#b5e8f7 url(assets/lp/client-offer.png) right top/cover no-repeat;font-weight:500;font-size:14px;line-height:20px;color:#444;text-align:left}
 
 /* why orange */
 .lp-why{background:#000;padding:40px 0 20px}
@@ -2465,7 +2471,13 @@ function renderTiles(){
         <span class="fine">${st.length > 1 ? `${firstFor(st[0])}, potem ${st.length > 2 ? 'od ' : ''}${zl(st[1][2])}/mies.` : ''}${lp.period === 'bez' ? ' · bez zobowiązania' : ''}</span></div>
       <button class="cta" type="button" data-check="${sp.id}">Sprawdź dostępność</button>
     </div></article>`;
-  }).join('');
+  }).join('') + `<article class="dish cli"><div class="c">
+      <div class="ct"><h3>Jesteś klientem Orange?</h3><p>Zaloguj się i zobacz specjalne oferty przygotowane tylko dla klientów Orange.</p></div>
+      <div class="im">Nawet do 30 % taniej...</div>
+      <button class="cta" type="button" id="lp-cli-login">Zaloguj się</button>
+    </div></article>`;
+  $('tiles').style.setProperty('--n', $('tiles').children.length);
+  $('lp-cli-login').addEventListener('click', () => { cmB2B = false; $('lg-form').reset(); show('login'); setTimeout(() => $('lg-mail').focus(), 30); });
   $('tiles').querySelectorAll('[data-check]').forEach(b => b.addEventListener('click', () => checkAvailability(b.dataset.check)));
 }
 /* address form: street and numbers unlock after the city is chosen, like in the Figma states */
