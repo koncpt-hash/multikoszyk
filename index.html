@@ -589,6 +589,20 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .zone-h{margin:0;font-weight:700;font-size:24px;line-height:28px;color:#232323}
 .zone-h span{font-weight:500;font-size:16px;color:#666}
 .offers{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.mofr{position:relative;border:2px solid #ff7900;border-radius:8px;padding:24px 20px 20px;margin-top:20px;background:#fff}
+.mofr-tag{position:absolute;top:-11px;left:16px;background:#ff7900;color:#000;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px}
+.mofr h3{margin:0;font-size:18px}
+.mofr-sub{margin:4px 0 16px;font-size:14px;color:#595959}
+.mofr-cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.mofr-d{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:1px solid #ccc;border-radius:8px;padding:20px 12px 16px}
+.mofr-d.rec{border:2px solid #000}
+.mofr-rec{position:absolute;top:-10px;background:#000;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px}
+.mofr-p{font-size:14px}.mofr-p b{font-size:24px}
+.mofr-d small{font-size:13px;color:#595959;margin-bottom:8px}
+.mofr-k{font-size:13px;color:#595959}
+.mofr-now{margin-top:auto;font-size:14px;font-weight:700;color:#595959;padding:9px 0}
+.mofr-d button{margin-top:auto;width:100%;padding:9px 14px}.mofr-d .pri{background:#000;color:#fff}
+@media (max-width:640px){.mofr-cmp{grid-template-columns:1fr}}
 .offers > .zone-h + .sec-head h3{margin-top:4px}
 .incart{display:inline-block;vertical-align:2px;margin-left:8px;background:#fff;border-radius:4px;padding:2px 8px;font-weight:700;font-size:12px;line-height:18px;color:#17a02f}
 .card.flash{animation:flash 1.6s ease-out}
@@ -848,6 +862,12 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 .offers .add-dev{margin:0 0 16px}
 .mph-act{display:flex;gap:16px;align-self:flex-start;flex:none}
 .mline .mdev:empty{display:none}
+/* wireframe v2: Plan S → Plan M offer shown right on the client's number in the cart */
+.mline .mup{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid #ff7900;border-radius:8px;padding:12px 14px;background:#fff;font-weight:500}
+.mline .mup b{display:block;font-weight:700}
+.mline .mup small{display:block;color:var(--c-text-light, #595959);font-size:14px}
+.mline .mup-ok{flex-basis:100%;font-size:14px;font-weight:500;color:#238636}
+.mline .mup-ok button{margin-left:8px}
 .mph-tx b{font-size:15px;line-height:20px}
 .mph-tx small{font-weight:500}
 .mph-pr{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;line-height:18px;font-weight:700;color:var(--plus)}
@@ -1449,6 +1469,7 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
       <button class="btn-s" id="go-cart" type="button">Koszyk B2C</button>
       <button class="btn-s" id="go-lp-b2b" type="button">LP B2B (od początku)</button>
       <button class="btn-s" id="go-cart-b2b" type="button">Koszyk B2B</button>
+      <a class="btn-s" href="wireframe.html" style="text-decoration:none;color:inherit">Wireframe</a>
       <span class="pvar" role="group" aria-label="Paczka L na LP B2B"><span>Paczka L na LP B2B:</span><button class="btn-s" type="button" data-pvar="a" aria-pressed="false">Wersja A – w diszy</button><button class="btn-s" type="button" data-pvar="b" aria-pressed="true">Wersja B – pod diszami</button></span>
       <button class="btn-s" id="demo" type="button" hidden>▶ Odtwórz demo</button>
       <button class="btn-s" id="reset" type="button" hidden>Wyczyść koszyk</button>
@@ -2174,6 +2195,46 @@ const MAX_LINES = 10;
 /* under each number of the business bundle: a divider, then 'Dodaj urządzenie' / 'Dodaj akcesoria' tiles */
 /* under every number: device + add-on services (tertiary buttons) */
 const lineBtns = (n, l) => `<div class="mdev mbtns">${l.dev ? '' : `<button class="btn-t" type="button" data-line-dev="${l.id}" aria-label="Dodaj urządzenie do numeru ${n}">Dodaj urządzenie</button>`}<button class="btn-t" type="button" data-line-vas="${l.id}" aria-label="Usługi dodatkowe do numeru ${n}">Usługi dodatkowe</button></div>`;
+let upsellM = false;
+const mUpDiff = () => { const o = svcById('mob').options; return o.find(x => x.id === 'm').price - o.find(x => x.id === 's').price; };
+const mUp = l => {
+  if (isB2B || !upsellM || l.number === CLI_NUM && l.plan === 's') return ''; /* the client already chose S on the offer card */
+  if (l.plan === 's') { const m = svcById('mob').options.find(x => x.id === 'm'), sp = svcById('mob').options.find(x => x.id === 's');
+    return `<div class="mup"><span><b>Plan M w cenie Twojego Planu S</b><small>${m.meta} zamiast ${sp.meta}, bez dopłaty</small></span><button class="btn-s" type="button" data-up-m="${l.id}">Zmień na Plan M</button></div>`; }
+  if (l.plan === 'm' && l.upM) return `<p class="mup-ok">✓ Plan M w cenie Planu S – rabat ${fmt(mUpDiff())}/mies. naliczony<button class="lnk3" type="button" data-up-s="${l.id}">Cofnij</button></p>`;
+  return '';
+};
+/* v2: the client's own number (Plan S) is not in the cart yet – offer to join it on Plan M for the Plan S price */
+const CLI_NUM = '601 234 567';
+const mOfferCard = () => {
+  if (isB2B || !upsellM || state.lines.some(l => l.number === CLI_NUM)) return '';
+  const o = svcById('mob').options, m = o.find(x => x.id === 'm'), sp = o.find(x => x.id === 's');
+  const inPak = sp.price - BUNDLE_DISCOUNT - CLIENT_MOB_DISCOUNT, zl = n => fmt(n).replace(',00', ''); /* Plan M costs the same as Plan S in the package */
+  const x = (parseInt(m.meta) / parseInt(sp.meta)).toFixed(1).replace('.', ',');
+  return `<section class="mofr" aria-label="Oferta dla Twojego numeru"><span class="mofr-tag">Dla Ciebie</span>
+    <h3>Zamień swój Plan S na Plan M w pakiecie</h3>
+    <p class="mofr-sub">Numer +48 ${CLI_NUM}</p>
+    <div class="mofr-cmp">
+      <div class="mofr-d"><span class="mofr-k">Teraz masz</span><b>Plan S · ${sp.meta}</b><span class="mofr-p"><b>${zl(sp.price)}</b>/mies.</span>
+        <span class="mofr-now">✓ Twój obecny plan</span></div>
+      <div class="mofr-d rec"><span class="mofr-rec">Polecamy</span><span class="mofr-k">Możesz mieć</span><b>Plan M · ${m.meta}</b><span class="mofr-p"><b>${zl(inPak)}</b>/mies.</span><small>${x}× więcej GB, z rabatem za pakiet ze światłowodem</small>
+        <button class="btn-s pri" type="button" data-join="m">Wybierz Plan M</button></div>
+    </div></section>`;
+};
+document.addEventListener('click', e => {
+  const j = e.target.closest('[data-join]'); if (!j) return;
+  const id = `l${Date.now()}`, plan = j.dataset.join;
+  state.lines.push({id, proc:'new', number:CLI_NUM, plan, sim:'esim', upM:plan === 'm'}); syncMob();
+  fresh.add(`mob:${id}`); renderAll();
+  toast(plan === 'm' ? 'Dodano Twój numer z Planem M w cenie Planu S' : 'Dodano Twój numer z Planem S', false);
+});
+document.addEventListener('click', e => {
+  const up = e.target.closest('[data-up-m], [data-up-s]'); if (!up) return;
+  const l = state.lines.find(x => x.id === (up.dataset.upM || up.dataset.upS)); if (!l) return;
+  if (up.dataset.upM){ l.plan = 'm'; l.upM = true; } else if (l.number === CLI_NUM){ state.lines = state.lines.filter(x => x !== l); syncMob(); renderAll(); toast('Usunięto numer z pakietu', false); return; } else { l.plan = 's'; l.upM = false; }
+  syncMob(); renderAll();
+  toast(l.plan === 'm' ? 'Zmieniono na Plan M w cenie Planu S' : 'Wrócono do Planu S', false);
+});
 const mobMore = lines => {
   return `<div class="nb-more mob-more"><h4>To może Ci się jeszcze przydać:</h4><div class="tvc-tiles">
     <button class="tvc-t" type="button" data-mob-new><img src="assets/cart/ic-sim.svg" alt=""><span>Dodaj kolejny numer</span></button>
@@ -2714,7 +2775,9 @@ const modemPrice = (m, speed) => MODEM_FEE + Math.max(0, m.tier - MODEMS.find(x 
 /* the modem is optional now: 'none' until the customer picks one */
 const curModem = () => state.modem === 'none' ? null : MODEMS.find(m => m.id === (state.modem || defaultModem(state.speed)));
 document.querySelectorAll('[data-clone]').forEach(h => h.replaceWith(document.querySelector('#view-lp .' + h.dataset.clone).cloneNode(true)));
+let addrOverride = null;
 function avAddress(){
+  if (addrOverride) return addrOverride;
   const v = id => $(id).value.trim();
   if (!v('a-city')) return 'Warszawa, Al. Jerozolimskie 102/3';
   const no = v('a-no') + (v('a-flat') ? '/' + v('a-flat') : '');
@@ -3222,7 +3285,7 @@ function renderServices(){
       const items = sel.map(id => s.options.find(o => o.id === id));
       const list = s.id === 'mob'
         ? state.lines.map((l, i) => { const o = s.options.find(x => x.id === l.plan); return `<li class="mline"><img class="mic" src="assets/cart/ic-sim.svg" alt=""><span>Numer ${i + 1} · ${o.name} ${o.meta}<small>${lineLabel(l)} · ${SIM_TYPE[l.sim]}</small>${isB2B ? '' : `<small>${stepsText(o.steps)}</small>`}</span>
-            <span class="hbtns"><button class="lnk3" type="button" data-line-edit="${l.id}">Zmień</button></span>${lineExtras(l)}${lineBtns(i + 1, l)}</li>`; }).join('')
+            <span class="hbtns"><button class="lnk3" type="button" data-line-edit="${l.id}">Zmień</button></span>${mUp(l)}${lineExtras(l)}${lineBtns(i + 1, l)}</li>`; }).join('')
         : items.map(o => `<li><span>${o.name}<small>${o.id === 'pakL' && state.pakL ? [...PAK_L_FIXED.map(x => x.name), ...state.pakL.map(id => pklName(PAK_L_OPTS.find(x => x.id === id), state.pakLQty || {}))].join(' · ') : o.meta}${s.id === 'tv' && tvPlan(o) === 'bez' ? ' · umowa bezterminowa' : ''}</small></span><span class="num">${o.per === 'm' ? stepsText(optSteps(o)) : fmt(o.price) + perLabel(o)}</span></li>`).join('');
       return `<section class="card" id="svc-${s.id}" style="--tint:var(${s.id === 'mob' ? '--t-mob' : s.tint})" aria-label="${s.title}">
         <div class="card-h"><h2>${s.title} <span class="incart">✓ W koszyku</span></h2><button class="btn-s" type="button" data-remove="${s.id}">Usuń</button></div>
@@ -3305,8 +3368,10 @@ function renderServices(){
             ${dekOn ? '' : `<button class="tvc-t" type="button" data-dek-open data-ctx="${tvCtx}"><img src="assets/cart/ic-dekoder.svg" alt=""><span>Dekoder</span></button>`}
           </div></div>`}
       </div></section>` : '';
-  $('services').innerHTML = bunCard + added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard
+  $('services').innerHTML = bunCard + added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard + mOfferCard()
     + (offers ? `<div class="offers">${offers}</div>` : '');
+  /* v2: the personal Plan M offer replaces the generic mobile tile */
+  if ($('services').querySelector('.mofr')) $('services').querySelector('.offers #svc-mob')?.remove();
   const n = 1 + state.nets.length + (isB2B && soloHas() ? 1 : 0) + (isB2B && state.bundle ? 1 : 0) + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
   $('mine-n').textContent = `· ${n} ${n === 1 ? 'usługa' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'usługi' : 'usług'}`;
   /* a service that just moved into the cart gets scrolled to and flashed */
@@ -3373,7 +3438,8 @@ function mobDiscounts(lines){
   let left = addSteps(...lines.map(r => r.steps));
   const disc = [['disc', 'Rabat za łączenie usług', BUNDLE_DISCOUNT],
     ...(n > 1 ? [['mob:next', `Rabat za kolejne abonamenty (${n - 1} × ${fmt(NEXT_LINE_DISCOUNT)})`, (n - 1) * NEXT_LINE_DISCOUNT]] : []),
-    ...(isClient ? [['cli', 'Rabat na abonament komórkowy przez 24 mies.', CLIENT_MOB_DISCOUNT]] : [])];
+    ...(isClient ? [['cli', 'Rabat na abonament komórkowy przez 24 mies.', CLIENT_MOB_DISCOUNT]] : []),
+    ...(upsellM && !isB2B && state.lines.some(l => l.upM && l.plan === 'm') ? [['upm', 'Rabat: Plan M w cenie Planu S', state.lines.filter(l => l.upM && l.plan === 'm').length * mUpDiff()]] : [])];
   return disc.map(([key, label, d]) => { const r = {key, label, minus:true, steps:mergeSteps(left.map(([f, t, v]) => [f, t, -Math.min(d, v)]))}; left = left.map(([f, t, v]) => [f, t, v - Math.min(d, v)]); return r; });
 }
 /* per-service fees at the end of each card in the cart (Figma 6376:15537) */
@@ -3536,7 +3602,7 @@ $('pay').addEventListener('click', e => {
   payOpen.has(b.dataset.pg) ? payOpen.delete(b.dataset.pg) : payOpen.add(b.dataset.pg);
   renderSummary(); $('pay').querySelector(`[data-pg="${b.dataset.pg}"]`)?.focus();
 });
-function renderAll(){ renderSpeeds(); $('cli-note').hidden = !isClient || isB2B; $('b2b-note').hidden = true; $('vat-sw').hidden = !isB2B; /* business VAT notice removed on request; the net/gross switch stays */
+function renderAll(){ renderSpeeds(); $('cli-note').hidden = true; /* logged-in client notice removed on request */ $('b2b-note').hidden = true; $('vat-sw').hidden = !isB2B; /* business VAT notice removed on request; the net/gross switch stays */
   $('b2b-vat').textContent = gross ? 'Wszystkie ceny w koszyku są cenami brutto – zawierają 23% VAT.' : 'Wszystkie ceny w koszyku są cenami netto – do kwot doliczymy 23% VAT.';
   $('vat-sw').querySelectorAll('[data-vat]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.vat === 'gross') === gross)); renderServices(); renderSummary(); if (!$('view-tvp').hidden) renderTvp(); }
 
@@ -4818,6 +4884,29 @@ $('demo').addEventListener('click', demo);
 $('reset').addEventListener('click', () => { demoRun++; $('cursor').classList.remove('on'); if (panelSvc) closePanel(); state = emptyState(); fresh = new Set(); renderSpeeds(); renderAll(); });
 
 syncTvToggles(); renderTiles(); renderSpeeds(); renderAll();
+
+/* entry from wireframe.html: index.html?koszyk=klient&predkosc=600&plan=m opens the B2C cart as a logged-in client
+   with the chosen fibre and the client's existing mobile line on Plan S or the upgraded Plan M */
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('koszyk') !== 'klient') return;
+  const sp = q.get('predkosc'), plan = q.get('plan') === 'm' ? 'm' : 's';
+  const up = q.get('upsell'); /* koszyk = v2 (offer in cart), lp = v3 with Plan M taken on the LP, brak = v3 fibre only */
+  upsellM = up === 'koszyk' || up === 'lp';
+  lp.period = '24'; lp.mob = false; lp.tv = lp.nfx = false;
+  if (speedsFor('24').some(x => x.id === sp)) lp.speed = sp;
+  addrOverride = 'Warszawa, Aleja Krakowska 145';
+  isB2B = false; isClient = true; startCart();
+  if (!up || up === 'lp'){
+    const id = `l${Date.now()}`;
+    state.lines.push({id, proc:'new', number:'601 234 567', plan: up === 'lp' ? 'm' : plan, sim:'esim', upM: up === 'lp'}); syncMob();
+    fresh.add(`mob:${id}`); fresh.add('disc');
+  }
+  quietRender = true; renderSpeeds(); renderAll(); quietRender = false;
+  show('cart'); announceCart();
+  /* &shot: hide the prototype switcher bar for clean exports */
+  if (q.has('shot')) { document.querySelector('.proto').style.display = 'none'; $('toast').style.display = 'none'; }
+})();
 </script>
 </body>
 </html>
