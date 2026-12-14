@@ -175,7 +175,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dcar{position:relative;margin-top:16px}
 .dishes{--bleed:max(16px, calc(50vw - 50%));display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:calc(-1 * var(--bleed));padding-inline:var(--bleed);padding-bottom:4px}
 .dishes::-webkit-scrollbar{display:none}
-.dishes > .dish{flex:0 0 294px;scroll-snap-align:start}
+.dishes > .dish{flex:0 0 294px;scroll-snap-align:start;transition:opacity .2s}
+.dishes > .dish.peek{opacity:.3}
 .dnav{position:absolute;top:50%;transform:translateY(-50%);width:64px;height:64px;border:0;border-radius:8px;background:#000;display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer}
 .dnav img{width:22px;height:22px;filter:invert(1)}
 .dnav.l{left:max(-88px, calc(50% - 50vw + 8px))}
@@ -2487,6 +2488,8 @@ function renderTiles(){
       <div class="im">Nawet do 30 % taniej...</div>
       <button class="cta" type="button" id="lp-cli-login">Zaloguj się</button>
     </div></article>`;
+  /* desktop starts scrolled to the end: the first dish only peeks in from the left */
+  const t = $('tiles'); if (innerWidth > 640) t.scrollLeft = t.scrollWidth;
   syncDishes();
   $('lp-cli-login').addEventListener('click', () => { cmB2B = false; $('lg-form').reset(); show('login'); setTimeout(() => $('lg-mail').focus(), 30); });
   $('tiles').querySelectorAll('[data-check]').forEach(b => b.addEventListener('click', () => checkAvailability(b.dataset.check)));
@@ -2501,6 +2504,8 @@ function syncDishes(){
   document.querySelector('.dnav.r').hidden = !over || t.scrollLeft > max - 4;
   const n = over ? Math.round(max / step) + 1 : 0, cur = t.scrollLeft > max - 4 ? n - 1 : Math.round(t.scrollLeft / step);
   $('tiles-ind').hidden = !over;
+  const edge = t.getBoundingClientRect().left + parseFloat(getComputedStyle(t).paddingLeft) - 4;
+  t.querySelectorAll('.dish').forEach(d => d.classList.toggle('peek', d.getBoundingClientRect().left < edge));
   $('tiles-ind').innerHTML = Array.from({length:n}, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('');
 }
 document.querySelectorAll('[data-dnav]').forEach(b => b.addEventListener('click', () => $('tiles').scrollBy({left: +b.dataset.dnav * dishStep(), behavior:'smooth'})));
