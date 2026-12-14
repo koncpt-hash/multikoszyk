@@ -171,10 +171,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .czas .opts{display:flex;gap:16px;justify-content:center;width:100%;flex-wrap:wrap}
 .czas button{width:296px;max-width:100%;background:#fff;border:2px solid var(--c-input);border-radius:8px;padding:16px;font-weight:700;font-size:14px;line-height:20px;color:var(--c-text)}
 .czas button[aria-pressed="true"]{border-color:var(--c-active)}
-.dishes{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,294px));gap:16px;justify-content:center;margin-top:16px;padding-bottom:24px}
-@media (max-width:1260px){.dishes{grid-template-columns:repeat(2,minmax(0,294px))}}
-/* phones: the dishes become a horizontal swipe row, the next one peeks in from the edge */
-@media (max-width:640px){.dishes{display:flex;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin-inline:calc(50% - 50vw);padding-inline:16px;gap:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dishes::-webkit-scrollbar{display:none}.dishes > .dish{flex:0 0 min(294px,82vw);scroll-snap-align:start}}
+/* dishes carousel: first card lines up with the content, the row bleeds to the screen edges so the next dish peeks in */
+.dcar{position:relative;margin-top:16px}
+.dishes{--bleed:max(16px, calc(50vw - 50%));display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:calc(-1 * var(--bleed));padding-inline:var(--bleed);padding-bottom:4px}
+.dishes::-webkit-scrollbar{display:none}
+.dishes > .dish{flex:0 0 294px;scroll-snap-align:start}
+.dnav{position:absolute;top:50%;transform:translateY(-50%);width:64px;height:64px;border:0;border-radius:8px;background:#000;display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer}
+.dnav img{width:22px;height:22px;filter:invert(1)}
+.dnav.l{left:max(-88px, calc(50% - 50vw + 8px))}
+.dnav.r{right:max(-88px, calc(50% - 50vw + 8px))}
+.dind{display:flex;gap:6px;width:min(760px,100%);margin:20px auto 0}
+.dind i{flex:1;height:4px;border-radius:4px;background:#ccc}
+.dind i.on{background:#000}
+.lp-offers{overflow-x:clip}
+@media (max-width:640px){.dishes{gap:12px}.dishes > .dish{flex-basis:min(294px,82vw)}.dnav{display:none}}
 .dish{border:2px solid var(--c-input);border-radius:8px;overflow:hidden;background:#fff;display:flex}
 .dish .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 20px}
 .dish .top{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;text-align:center}
@@ -1523,7 +1533,8 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
           </div>
         </div>
       </div>
-      <div class="dishes" id="tiles"></div>
+      <div class="dcar"><button class="dnav l" type="button" data-dnav="-1" aria-label="Poprzednie oferty" hidden><img src="assets/tv/arrow-left.svg" alt=""></button><div class="dishes" id="tiles"></div><button class="dnav r" type="button" data-dnav="1" aria-label="Następne oferty" hidden><img src="assets/tv/arrow-right.svg" alt=""></button></div>
+      <div class="dind" id="tiles-ind" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -2476,10 +2487,25 @@ function renderTiles(){
       <div class="im">Nawet do 30 % taniej...</div>
       <button class="cta" type="button" id="lp-cli-login">Zaloguj się</button>
     </div></article>`;
-  $('tiles').style.setProperty('--n', $('tiles').children.length);
+  syncDishes();
   $('lp-cli-login').addEventListener('click', () => { cmB2B = false; $('lg-form').reset(); show('login'); setTimeout(() => $('lg-mail').focus(), 30); });
   $('tiles').querySelectorAll('[data-check]').forEach(b => b.addEventListener('click', () => checkAvailability(b.dataset.check)));
 }
+/* dishes carousel: arrows move one dish, the bar under it shows where you are */
+const dishStep = () => { const d = $('tiles').querySelector('.dish'); return d ? d.offsetWidth + parseFloat(getComputedStyle($('tiles')).columnGap || 16) : 310; };
+function syncDishes(){
+  const t = $('tiles'), max = t.scrollWidth - t.clientWidth, over = max > 4, step = dishStep();
+  /* scroll-padding % would count from the scroller itself, so copy the real side padding over */
+  t.style.scrollPaddingInline = getComputedStyle(t).paddingLeft;
+  document.querySelector('.dnav.l').hidden = !over || t.scrollLeft < 4;
+  document.querySelector('.dnav.r').hidden = !over || t.scrollLeft > max - 4;
+  const n = over ? Math.round(max / step) + 1 : 0, cur = t.scrollLeft > max - 4 ? n - 1 : Math.round(t.scrollLeft / step);
+  $('tiles-ind').hidden = !over;
+  $('tiles-ind').innerHTML = Array.from({length:n}, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('');
+}
+document.querySelectorAll('[data-dnav]').forEach(b => b.addEventListener('click', () => $('tiles').scrollBy({left: +b.dataset.dnav * dishStep(), behavior:'smooth'})));
+$('tiles').addEventListener('scroll', () => requestAnimationFrame(syncDishes), {passive:true});
+addEventListener('resize', () => syncDishes());
 /* address form: street and numbers unlock after the city is chosen, like in the Figma states */
 function syncSelect(sel){
   const f = sel.closest('.fld'); const lab = f.querySelector('.lab');
