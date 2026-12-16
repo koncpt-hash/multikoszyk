@@ -61,7 +61,13 @@ body{margin:0;font:14px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#222;
 .dsh .pr{font-weight:700}.dsh .pr b{font-size:24px}
 body:not(.v3) .v3only{display:none!important} body:not(.v4) .v4only{display:none!important}
 .kor h2{margin:8px 0 0}
-.kup-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kup-car{position:relative}
+.kup-row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px 10px;margin:0 -10px;scroll-padding:0 10px}
+.kup-row::-webkit-scrollbar{display:none}
+.kup-row > .kup{flex:0 0 calc((100% - 32px) / 3);scroll-snap-align:start}
+.kup-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border-radius:50%;border:1.5px solid #222;background:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.kup-arr.prev{left:-22px}.kup-arr.next{right:-22px}
+.kup-arr[disabled]{display:none}
 .kup{padding:18px 20px !important}
 .kup{position:relative;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:#222;background:#fdecea;border:0;border-radius:10px;padding:18px 26px;cursor:pointer;min-height:84px}
 .kup::before,.kup::after{content:'';position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff}
@@ -81,15 +87,16 @@ body:not(.v3) .v3only{display:none!important} body:not(.v4) .v4only{display:none
 .kup-f{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .kup-m.wide{max-width:720px}
 /* „Oferta dla Ciebie”: recommendation cards, each with its own CTA */
-.rek{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.rek article{display:flex;flex-direction:column;gap:6px;border:1.5px solid #ccc;border-radius:8px;padding:14px;background:#fff}
-.rek .ph{height:72px;border-radius:6px;background:#e6e6e6;display:grid;place-items:center;color:#888;font-size:12px}
-.rek .tag{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:#222;color:#fff}
+.rek{display:flex;flex-direction:column;gap:10px}
+.rek article{display:grid;grid-template-columns:96px 1fr auto;grid-template-rows:auto auto 1fr;column-gap:16px;row-gap:4px;align-items:start;border:1.5px solid #ccc;border-radius:8px;padding:12px 14px;background:#fff}
+.rek .ph{grid-row:1 / 4;height:84px;border-radius:6px;background:#e6e6e6;display:grid;place-items:center;color:#888;font-size:12px}
+.rek .tag{justify-self:start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:#222;color:#fff}
 .rek .tag.o{background:#ff7900}
 .rek h3{margin:2px 0 0;font-size:16px}
 .rek p{margin:0;font-size:13px;color:#444}
-.rek .btn{margin-top:auto}
-@media (max-width:640px){.rek{grid-template-columns:1fr}}
+.rek .btn{grid-column:3;grid-row:1 / 4;align-self:center;width:auto;white-space:nowrap}
+.kup-m:has(.rek){max-height:calc(100vh - 40px)}
+@media (max-width:640px){.rek article{grid-template-columns:72px 1fr}.rek .ph{height:64px}.rek .btn{grid-column:1 / 3;grid-row:auto;width:100%;margin-top:6px}}
 /* v4: Plan M is chosen in the benefits coupon, so the toggle next to TV/Netflix goes */
 body.v4 .tgme{display:none}
 body:has(.tgme.sel) .kup[data-kup="planm"]{outline:2px solid #ff7900}
@@ -112,8 +119,7 @@ body:has(.tgme.sel) .kup[data-kup="planm"] u::before{content:'✓ Dodano do ofer
 .kup-m.picked .mcmp .new{border:2.5px solid #222;background:#fff}.kup-m.picked .mcmp .now{border:1.5px solid #999;background:#fafafa;opacity:.6}
 .kup-m.picked .mcmp .new .btn{background:#222}
 @media (max-width:640px){.mcmp{grid-template-columns:1fr}.mcmp .arr{transform:rotate(90deg)}}
-@media (max-width:1100px){.kup-row{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:760px){.kup-row{grid-template-columns:1fr}} body.v3 .v3hide{display:none}
+@media (max-width:760px){.kup-row > .kup{flex-basis:85%}.kup-arr.prev{left:-6px}.kup-arr.next{right:-6px}} body.v3 .v3hide{display:none}
 .tgme{position:relative;cursor:pointer;background:#fff;border:2px solid #ff7900}
 .tgme-tag{position:absolute;top:-10px;left:10px;background:#ff7900;color:#000;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px}
 .tgme b{color:#222}
@@ -306,12 +312,13 @@ body.v3:has(.tgme.sel) .dsh .dplus{display:block}
     <!-- wersja 4: client benefits as coupons; each opens a modal with details -->
     <div class="v4only stack kor">
       <h2>Twoje korzyści</h2>
+      <div class="kup-car"><button class="kup-arr prev" type="button" aria-label="Poprzednie korzyści" disabled>‹</button><button class="kup-arr next" type="button" aria-label="Następne korzyści">›</button>
       <div class="kup-row">
         <button class="kup hero" type="button" data-kup="ceny"><span class="kup-ic">Orange</span><span><b>Ceny dla klienta Orange – światłowód nawet 30% taniej</b><u>Pokaż szczegóły →</u></span></button>
         <button class="kup" type="button" data-kup="planm"><span class="kup-ic">%</span><span><b>Plan M w cenie S dla Twojego numeru</b><u>Pokaż szczegóły →</u></span></button>
         <button class="kup" type="button" data-kup="abo"><span class="kup-ic">%</span><span><b>Za każdy abonament 20 zł/mies. taniej</b><u>Pokaż szczegóły →</u></span></button>
         <button class="kup" type="button" data-kup="ofer"><span class="kup-ic">★</span><span><b>Oferta dla Ciebie</b><u>Zobacz rekomendacje →</u></span></button>
-      </div>
+      </div></div>
     </div>
 
 
@@ -435,6 +442,14 @@ document.querySelectorAll('[data-ver]').forEach(a => { a.setAttribute('aria-curr
 document.addEventListener('click', e => { const d = document.querySelector('.bar .ver'); if (d.open && !d.contains(e.target)) d.open = false; });
 document.body.classList.toggle('v3', v3);
 document.body.classList.toggle('v4', ver === '4');
+/* benefits carousel: arrows scroll by one coupon and hide at the ends */
+document.querySelectorAll('.kup-car').forEach(c => {
+  const row = c.querySelector('.kup-row'), [pv, nx] = c.querySelectorAll('.kup-arr');
+  const step = () => row.querySelector('.kup').offsetWidth + 16;
+  const upd = () => { pv.disabled = row.scrollLeft < 4; nx.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; };
+  pv.addEventListener('click', () => row.scrollBy({left:-step()})); nx.addEventListener('click', () => row.scrollBy({left:step()}));
+  row.addEventListener('scroll', upd, {passive:true}); new ResizeObserver(upd).observe(row); /* also fires when the screen becomes visible */
+});
 const KUP = {
   ofer: {wide:true, t:'Oferta dla Ciebie', b:`<p class="center">Wybraliśmy dla Ciebie oferty, które pasują do tego, co już masz w Orange.</p>
     <div class="rek">
