@@ -33,6 +33,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .proto-actions{display:flex;gap:8px;flex-wrap:wrap}
 .pvar{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .proto .btn-s{font-size:10px;padding:2px 8px;border-width:1px}
+.pmenu{position:relative}
+.pmenu summary{list-style:none;cursor:pointer}
+.pmenu summary::-webkit-details-marker{display:none}
+.pmenu[open] summary{background:var(--ink);color:var(--bar-ink)}
+.pmenu-l{position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:120px;background:#fff;border:1px solid var(--ink);border-radius:4px;padding:4px;display:grid;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.pmenu-l button{background:none;border:0;text-align:left;font:inherit;font-size:11px;font-weight:700;color:var(--ink);padding:6px 8px;border-radius:3px;white-space:nowrap;cursor:pointer}
+.pmenu-l button:hover{background:var(--grey-2)}
 .pvar .btn-s[aria-pressed="true"]{background:#232323;color:#fff;border-color:#232323}
 
 /* buttons */
@@ -896,6 +903,24 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
 #svc-bun .mline, #svc-mob .mline{background:#fff;border-radius:8px;padding:16px}
 #svc-bun .mline + .mline, #svc-mob .mline + .mline{border-top:0;padding-top:16px;margin-top:0}
 #svc-bun .fees3, #svc-mob .fees3{border-top:0;margin-top:0}
+/* B2C variant 'osobne abonamenty': one tinted card per mobile number (as on production) */
+.mobc{border-width:2px}
+.mobc > .card-b{background:var(--tint);padding:0 2px 4px;gap:4px}
+.mobc > .card-b > *{background:#fff;border-radius:8px;padding:16px;margin:0}
+.mobc .fees3{border-top:0;margin-top:0}
+.mobc .mbox{display:flex;flex-direction:column;gap:12px}
+.mobc .mbox-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid #ddd}
+.mobc .mbox-h h3{margin:0;font-size:20px;line-height:26px}
+.mobc .mbox-h small{display:block;font-size:12px;color:#595959}
+.mobc .mbox-h img{width:32px;height:32px}
+.mobc .mterms{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-weight:700;font-size:14px}
+.mobc .mterms li{display:flex;align-items:center;gap:10px}
+.mobc .mterms li::before{content:'';width:7px;height:7px;border-radius:50%;background:#1a5fd0}
+.mobc .mrow{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px 16px;align-items:center;padding-top:12px;border-top:1px solid #ddd}
+.mobc .mrow small{display:block;font-size:12px;color:#595959}
+.mobc .mrow b{font-size:14px}
+.mobc .mbox > .mx, .mobc .mbox > .mup, .mobc .mbox > .mup-ok{margin:0}
+@media (max-width:640px){.mobc .mrow{grid-template-columns:1fr auto}}
 .add-dev{display:flex;align-items:center;gap:16px;width:100%;margin-top:4px;padding:20px 16px;background:#fff;border:2px solid #ccc;border-radius:8px;font-weight:700;font-size:16px;line-height:22px;color:#232323;text-align:left}
 .add-dev:hover{border-color:#232323}
 .add-dev span{flex:1}
@@ -1466,12 +1491,16 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
   <div class="wrap">
     <span>Prototyp · LP ze światłowodem → koszyk z panelem bocznym · ceny przykładowe</span>
     <div class="proto-actions">
-      <button class="btn-s" id="go-lp" type="button">LP B2C (od początku)</button>
-      <button class="btn-s" id="go-cart" type="button">Koszyk B2C</button>
-      <button class="btn-s" id="go-lp-b2b" type="button">LP B2B (od początku)</button>
-      <button class="btn-s" id="go-cart-b2b" type="button">Koszyk B2B</button>
+      <details class="pmenu"><summary class="btn-s">B2C ▾</summary><div class="pmenu-l">
+        <button type="button" id="go-lp">LP B2C</button>
+        <button type="button" id="go-cart">Koszyk B2C</button>
+        <button type="button" id="go-cart-split">Koszyk B2C · osobne abonamenty</button>
+      </div></details>
+      <details class="pmenu"><summary class="btn-s">B2B ▾</summary><div class="pmenu-l">
+        <button type="button" id="go-lp-b2b">LP B2B</button>
+        <button type="button" id="go-cart-b2b">Koszyk B2B</button>
+      </div></details>
       <a class="btn-s" href="wireframe.html" style="text-decoration:none;color:inherit">Wireframe</a>
-      <span class="pvar" role="group" aria-label="Paczka L na LP B2B"><span>Paczka L na LP B2B:</span><button class="btn-s" type="button" data-pvar="a" aria-pressed="false">Wersja A – w diszy</button><button class="btn-s" type="button" data-pvar="b" aria-pressed="true">Wersja B – pod diszami</button></span>
       <button class="btn-s" id="demo" type="button" hidden>▶ Odtwórz demo</button>
       <button class="btn-s" id="reset" type="button" hidden>Wyczyść koszyk</button>
     </div>
@@ -2197,6 +2226,7 @@ const MAX_LINES = 10;
 /* under every number: device + add-on services (tertiary buttons) */
 const lineBtns = (n, l) => `<div class="mdev mbtns">${l.dev ? '' : `<button class="btn-t" type="button" data-line-dev="${l.id}" aria-label="Dodaj urządzenie do numeru ${n}">Dodaj urządzenie</button>`}<button class="btn-t" type="button" data-line-vas="${l.id}" aria-label="Usługi dodatkowe do numeru ${n}">Usługi dodatkowe</button></div>`;
 let upsellM = false;
+let mobSplit = /[?&]abo=osobno\b/.test(location.search); /* B2C cart variant: every mobile number in its own card */
 const mUpDiff = () => { const o = svcById('mob').options; return o.find(x => x.id === 'm').price - o.find(x => x.id === 's').price; };
 const mUp = l => {
   if (isB2B || !upsellM || l.number === CLI_NUM && l.plan === 's') return ''; /* the client already chose S on the offer card */
@@ -2495,8 +2525,6 @@ function show(view){
   $('demo').hidden = view !== 'cart' || isB2B;
   $('reset').hidden = view !== 'cart';
   $('ai-fab').hidden = !['cart', 'tvp'].includes(view) || !$('ai-win').hidden;
-  $('go-cart').hidden = view === 'cart' && !isB2B;
-  $('go-cart-b2b').hidden = view === 'cart' && isB2B;
   if (panelSvc) closePanel();
   window.scrollTo(0, 0);
 }
@@ -2652,7 +2680,7 @@ const bSteps = o => (bTV() ? o.tv.map(([f, t, v]) => [f, t, v ? Math.round((v - 
 const pkNote = () => `<button class="pk-note" type="button" data-pkm><span class="tx"><b>Zabezpiecz firmę</b><span>CyberTarcza i wsparcie IT od ${zl(PAK_S)}/mies. + VAT – dodasz w koszyku. <u>Zobacz paczki usług</u></span></span><img src="assets/vas/safety.svg" alt=""></button>`;
 /* Paczka L ad on the LP, two variants for the business to compare: A = condensed inside each dish, B = box under the dishes (?paczki=a opens A) */
 const PKL_TILES = [['cyber', 'CyberTarcza'], ['repair', 'Wsparcie zdalne'], ['ip', 'Stały adres IP'], ['sla', 'SLA 8H'], ['cloud', 'Backup 250 GB'], ['office', 'Orange Office'], ['laptop', 'Wsparcie Zaawansowane']];
-let pkVar = /[?&]paczki=a\b/.test(location.search) ? 'a' : 'b';
+let pkVar = /[?&]paczki=b\b/.test(location.search) ? 'b' : 'a'; /* B (box under the dishes) removed from the bar; still reachable with ?paczki=b */
 /* version B: the same wide Paczka L box also under the offer cards after the address check */
 { const c = $('pkbox').cloneNode(true); c.id = 'pkbox2'; $('pkbox2-slot').replaceWith(c); }
 /* Paczka L shows only once the Paczka S switch is on; TV is always there */
@@ -3278,6 +3306,36 @@ function renderSpeeds(){
 }
 
 let mineBefore = [], quietRender = false;
+/* variant 'osobne abonamenty': first number carries the bundle discount, every next one the next-number discount */
+function mobSplitCards(){
+  const svc = svcById('mob');
+  return state.lines.map((l, i) => {
+    const o = svc.options.find(x => x.id === l.plan), row = {label:`Abonament ${o.name}`, steps:o.steps};
+    let left = row.steps.map(x => [...x]);
+    const disc = [i === 0 ? ['disc', 'Rabat za łączenie usług', BUNDLE_DISCOUNT] : ['mob:next', 'Rabat za kolejny abonament', NEXT_LINE_DISCOUNT],
+      ...(isClient ? [['cli', 'Rabat na abonament komórkowy przez 24 mies.', CLIENT_MOB_DISCOUNT]] : []),
+      ...(upsellM && l.upM && l.plan === 'm' ? [['upm', 'Rabat: Plan M w cenie Planu S', mUpDiff()]] : [])]
+      .map(([key, label, d]) => { const r = {key, label, minus:true, steps:mergeSteps(left.map(([f, t, v]) => [f, t, -Math.min(d, v)]))}; left = left.map(([f, t, v]) => [f, t, v - Math.min(d, v)]); return r; });
+    const badge = i === 0 ? `Rabat za łączenie usług ${zl(BUNDLE_DISCOUNT)}/mies.` : `Rabat za kolejny abonament ${zl(NEXT_LINE_DISCOUNT)}/mies.`;
+    return `<section class="card mobc" id="${i === 0 ? 'svc-mob' : `svc-mob-${l.id}`}" style="--tint:var(--t-mob)" aria-label="Abonament ${i + 1}">
+      <div class="card-h"><h2>Abonament</h2><button class="btn-s" type="button" data-line-del="${l.id}">Usuń</button></div>
+      <div class="card-b">
+        <div class="mbox">
+          <div class="mbox-h"><div><h3>${o.name}</h3><small>Abonament komórkowy</small></div><img src="assets/cart/ic-sim.svg" alt=""></div>
+          ${isClient ? pBadges('mob') : ''}<div class="pbadges"><span class="pbadge">${badge}</span></div>
+          <ul class="mterms"><li>Umowa na 24 miesiące</li><li>Internet: ${o.meta}${/GB$/.test(o.meta) ? '/mies.' : ''}</li></ul>
+          <div class="mrow"><span><small>${l.proc === 'new' ? 'Twój nowy numer' : 'Numer'}</small><b>${l.proc === 'new' ? l.number : 'Przenoszony numer'}</b></span><button class="btn-t" type="button" data-line-edit="${l.id}">Zmień</button>
+            <span><small>Rodzaj karty SIM</small><b>${SIM_TYPE[l.sim]}</b></span><button class="btn-t" type="button" data-line-edit="${l.id}">Zmień</button></div>
+          ${mUp(l)}${lineExtras(l)}
+          ${feesHtml(`mob-${l.id}`, [row, ...vasRows([l]), ...devRows([l]), ...disc], '24', devOnce([l]), AFTER_24.mob)}
+        </div>
+        <div class="mbox"><h4>To może Ci się przydać:</h4><div class="tvc-tiles">
+          ${l.dev ? '' : `<button class="tvc-t" type="button" data-line-dev="${l.id}"><img src="assets/cart/ic-phone.svg" alt=""><span>Telefony</span></button>`}
+          <button class="tvc-t" type="button" data-line-vas="${l.id}"><img src="assets/cart/ic-acc.svg" alt=""><span>Usługi dodatkowe</span></button>
+        </div></div>
+      </div></section>`;
+  }).join('') + (state.lines.length < MAX_LINES ? `<button class="add-net" type="button" data-mob-new>+ Dodaj kolejny numer</button>` : ''); /* link under the last number, like '+ Dodaj kolejny internet' */
+}
 function renderServices(){
   const card = (s, offer = false) => {
     const sel = offer ? null : state.added[s.id];
@@ -3369,11 +3427,11 @@ function renderServices(){
             ${dekOn ? '' : `<button class="tvc-t" type="button" data-dek-open data-ctx="${tvCtx}"><img src="assets/cart/ic-dekoder.svg" alt=""><span>Dekoder</span></button>`}
           </div></div>`}
       </div></section>` : '';
-  $('services').innerHTML = bunCard + added.map(id => card(svcById(id))).join('') + soloCard + netCards + devCard + mOfferCard()
+  $('services').innerHTML = bunCard + added.map(id => id === 'mob' && mobSplit && !isB2B ? mobSplitCards() : card(svcById(id))).join('') + soloCard + netCards + devCard + mOfferCard()
     + (offers ? `<div class="offers">${offers}</div>` : '');
   /* v2: the personal Plan M offer replaces the generic mobile tile */
   if ($('services').querySelector('.mofr')) $('services').querySelector('.offers #svc-mob')?.remove();
-  const n = 1 + state.nets.length + (isB2B && soloHas() ? 1 : 0) + (isB2B && state.bundle ? 1 : 0) + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
+  const n = 1 + state.nets.length + (mobSplit && !isB2B && has('mob') ? state.lines.length - 1 : 0) + (isB2B && soloHas() ? 1 : 0) + (isB2B && state.bundle ? 1 : 0) + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
   $('mine-n').textContent = `· ${n} ${n === 1 ? 'usługa' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'usługi' : 'usług'}`;
   /* a service that just moved into the cart gets scrolled to and flashed */
   const moved = added.filter(id => !mineBefore.includes(id));
@@ -4617,8 +4675,17 @@ $('back-lp').addEventListener('click', () => { if (isB2B){ avbReady(); renderAvb
 /* shortcut: jump straight to the cart, keeping it if it was already filled */
 let cartStarted = false;
 $('go-cart').addEventListener('click', () => { avReady(); if (!cartStarted || isB2B){ isB2B = false; startCart(); } show('cart'); });
+/* the two B2C cart entries switch the mobile layout: one shared card vs one card per number */
+$('go-cart').addEventListener('click', () => { if (mobSplit){ mobSplit = false; renderAll(); } }, true);
+$('go-cart-split').addEventListener('click', () => { $('go-cart').click(); mobSplit = true; renderAll(); });
 $('go-lp').addEventListener('click', () => { isClient = false; demoRun++; $('cursor').classList.remove('on'); avReady(); show('lp'); });
 $('go-lp-b2b').addEventListener('click', () => { show('lpb'); bNav(); });
+/* prototype bar dropdowns: close after picking, on outside click, and keep only one open */
+document.querySelectorAll('.pmenu').forEach(d => {
+  d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('.pmenu[open]').forEach(o => o !== d && (o.open = false)); });
+  d.querySelectorAll('.pmenu-l button').forEach(b => b.addEventListener('click', () => { d.open = false; }));
+});
+document.addEventListener('click', e => { if (!e.target.closest('.pmenu')) document.querySelectorAll('.pmenu[open]').forEach(o => o.open = false); });
 /* business cart: same cart, business offer; the TV packages screen is skipped */
 function goCartB2B(client = false, upsell = false){ isB2B = true; gross = false; isClient = client; avbReady(); startCart(); if (upsell){ ctxIn('solo'); return openTvp(true); } show('cart'); announceCart(); }
 $('go-cart-b2b').addEventListener('click', () => { if (!cartStarted || !isB2B){ lpb.speed = lpb.speed || '1g'; goCartB2B(); } else show('cart'); });

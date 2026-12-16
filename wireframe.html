@@ -12,7 +12,13 @@ body{margin:0;font:14px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#222;
 .bar b{margin-right:8px}
 .bar a,.bar button{font:inherit;font-weight:600;padding:5px 12px;border:1.5px solid #222;border-radius:4px;background:#fff;color:#222;text-decoration:none;cursor:pointer}
 .bar button[aria-current="true"],.bar a[aria-current="true"]{background:#222;color:#fff}
-.bar .ver{display:inline-flex;gap:4px;margin-right:12px;padding-right:12px;border-right:1.5px solid #bbb}
+.bar .ver{position:relative;margin-right:12px;padding-right:12px;border-right:1.5px solid #bbb}
+.bar .ver summary{list-style:none;font-weight:600;padding:5px 12px;border:1.5px solid #222;border-radius:4px;background:#222;color:#fff;cursor:pointer;white-space:nowrap}
+.bar .ver summary::-webkit-details-marker{display:none}
+.bar .ver-l{position:absolute;top:calc(100% + 4px);left:0;z-index:20;min-width:100%;display:grid;gap:2px;padding:4px;background:#fff;border:1.5px solid #222;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.bar .ver-l a{border:0;padding:7px 10px;white-space:nowrap}
+.bar .ver-l a:hover{background:#eee}
+.bar .ver-l a[aria-current="true"]{background:#222;color:#fff}
 .screen{max-width:1100px;margin:24px auto;padding:24px;background:#fff;border:1px dashed #bbb;border-radius:8px}
 .screen[hidden]{display:none}
 .box{border:1.5px solid #999;border-radius:6px;padding:16px;background:#fafafa}
@@ -168,7 +174,12 @@ body.v3:has(.tgme.sel) .dsh .dplus{display:block}
 <body>
 <nav class="bar" aria-label="Ekrany wireframe">
   <b>Wireframe</b>
-  <span class="ver" role="group" aria-label="Wersja flow"><a href="wireframe.html#1" data-ver="1">Wersja 1 · upsell</a> <a href="wireframe.html?wersja=2#1" data-ver="2">Wersja 2 · upsell w koszyku</a> <a href="wireframe.html?wersja=3#1" data-ver="3">Wersja 3 · upsell na LP</a> <a href="wireframe.html?wersja=4#1" data-ver="4">Wersja 4 · LP + korzyści</a></span>
+  <details class="ver"><summary id="ver-cur">Wersja 1 · upsell ▾</summary><div class="ver-l" aria-label="Wersja flow">
+    <a href="wireframe.html#1" data-ver="1">Wersja 1 · upsell</a>
+    <a href="wireframe.html?wersja=2#1" data-ver="2">Wersja 2 · upsell w koszyku</a>
+    <a href="wireframe.html?wersja=3#1" data-ver="3">Wersja 3 · upsell na LP</a>
+    <a href="wireframe.html?wersja=4#1" data-ver="4">Wersja 4 · LP + korzyści</a>
+  </div></details>
   <span id="tabs"></span>
   <a href="index.html" style="margin-left:auto">← Prototyp</a>
 </nav>
@@ -407,7 +418,8 @@ document.addEventListener('click', e => {
 let upsSpeed = '600';
 /* ?wersja=2: no upsell screen – „Wybierz” goes straight to the cart, where the Plan M offer sits on the client's number */
 const ver = new URLSearchParams(location.search).get('wersja') || '1', v2 = ver === '2', v3 = ver === '3' || ver === '4'; /* v4 = v3 + „Twoje korzyści” coupons under the address */
-document.querySelectorAll('[data-ver]').forEach(a => a.setAttribute('aria-current', a.dataset.ver === ver));
+document.querySelectorAll('[data-ver]').forEach(a => { a.setAttribute('aria-current', a.dataset.ver === ver); if (a.dataset.ver === ver) document.getElementById('ver-cur').textContent = a.textContent + ' ▾'; });
+document.addEventListener('click', e => { const d = document.querySelector('.bar .ver'); if (d.open && !d.contains(e.target)) d.open = false; });
 document.body.classList.toggle('v3', v3);
 document.body.classList.toggle('v4', ver === '4');
 const KUP = {
