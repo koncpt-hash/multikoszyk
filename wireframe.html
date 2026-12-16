@@ -61,7 +61,8 @@ body{margin:0;font:14px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#222;
 .dsh .pr{font-weight:700}.dsh .pr b{font-size:24px}
 body:not(.v3) .v3only{display:none!important} body:not(.v4) .v4only{display:none!important}
 .kor h2{margin:8px 0 0}
-.kup-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.kup-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kup{padding:18px 20px !important}
 .kup{position:relative;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:#222;background:#fdecea;border:0;border-radius:10px;padding:18px 26px;cursor:pointer;min-height:84px}
 .kup::before,.kup::after{content:'';position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff}
 .kup::before{left:-9px}.kup::after{right:-9px}
@@ -79,6 +80,16 @@ body:not(.v3) .v3only{display:none!important} body:not(.v4) .v4only{display:none
 .kup-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:24px;cursor:pointer}
 .kup-f{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .kup-m.wide{max-width:720px}
+/* „Oferta dla Ciebie”: recommendation cards, each with its own CTA */
+.rek{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.rek article{display:flex;flex-direction:column;gap:6px;border:1.5px solid #ccc;border-radius:8px;padding:14px;background:#fff}
+.rek .ph{height:72px;border-radius:6px;background:#e6e6e6;display:grid;place-items:center;color:#888;font-size:12px}
+.rek .tag{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:#222;color:#fff}
+.rek .tag.o{background:#ff7900}
+.rek h3{margin:2px 0 0;font-size:16px}
+.rek p{margin:0;font-size:13px;color:#444}
+.rek .btn{margin-top:auto}
+@media (max-width:640px){.rek{grid-template-columns:1fr}}
 /* v4: Plan M is chosen in the benefits coupon, so the toggle next to TV/Netflix goes */
 body.v4 .tgme{display:none}
 body:has(.tgme.sel) .kup[data-kup="planm"]{outline:2px solid #ff7900}
@@ -101,6 +112,7 @@ body:has(.tgme.sel) .kup[data-kup="planm"] u::before{content:'✓ Dodano do ofer
 .kup-m.picked .mcmp .new{border:2.5px solid #222;background:#fff}.kup-m.picked .mcmp .now{border:1.5px solid #999;background:#fafafa;opacity:.6}
 .kup-m.picked .mcmp .new .btn{background:#222}
 @media (max-width:640px){.mcmp{grid-template-columns:1fr}.mcmp .arr{transform:rotate(90deg)}}
+@media (max-width:1100px){.kup-row{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.kup-row{grid-template-columns:1fr}} body.v3 .v3hide{display:none}
 .tgme{position:relative;cursor:pointer;background:#fff;border:2px solid #ff7900}
 .tgme-tag{position:absolute;top:-10px;left:10px;background:#ff7900;color:#000;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px}
@@ -298,6 +310,7 @@ body.v3:has(.tgme.sel) .dsh .dplus{display:block}
         <button class="kup hero" type="button" data-kup="ceny"><span class="kup-ic">Orange</span><span><b>Ceny dla klienta Orange – światłowód nawet 30% taniej</b><u>Pokaż szczegóły →</u></span></button>
         <button class="kup" type="button" data-kup="planm"><span class="kup-ic">%</span><span><b>Plan M w cenie S dla Twojego numeru</b><u>Pokaż szczegóły →</u></span></button>
         <button class="kup" type="button" data-kup="abo"><span class="kup-ic">%</span><span><b>Za każdy abonament 20 zł/mies. taniej</b><u>Pokaż szczegóły →</u></span></button>
+        <button class="kup" type="button" data-kup="ofer"><span class="kup-ic">★</span><span><b>Oferta dla Ciebie</b><u>Zobacz rekomendacje →</u></span></button>
       </div>
     </div>
 
@@ -423,6 +436,13 @@ document.addEventListener('click', e => { const d = document.querySelector('.bar
 document.body.classList.toggle('v3', v3);
 document.body.classList.toggle('v4', ver === '4');
 const KUP = {
+  ofer: {wide:true, t:'Oferta dla Ciebie', b:`<p class="center">Wybraliśmy dla Ciebie oferty, które pasują do tego, co już masz w Orange.</p>
+    <div class="rek">
+      <article><span class="ph">zdjęcie</span><span class="tag o">Dla Twojego numeru</span><h3>Plan M zamiast S w promocyjnej cenie</h3><p>Przedłuż umowę na swój numer i przejdź z Planu S na Plan M w promocyjnej cenie.</p><button class="btn full" type="button">Przedłuż z Planem M</button></article>
+      <article><span class="ph">zdjęcie</span><span class="tag">Smartfon</span><h3>iPhone ze zniżką 100 zł</h3><p>Weź iPhone'a do abonamentu i zapłać 100 zł mniej.</p><button class="btn full" type="button">Wybierz iPhone'a</button></article>
+      <article><span class="ph">zdjęcie</span><span class="tag">Black Weeks</span><h3>Rabaty na urządzenia</h3><p>Z planem i bez abonamentu. Taniej m.in. smartwatche Huawei Watch GT 7 i GT 7 Pro.</p><button class="btn full" type="button">Zobacz promocje</button></article>
+      <article><span class="ph">zdjęcie</span><span class="tag">Świąteczne zestawy</span><h3>Smartfon + drugie urządzenie w jednej umowie</h3><p>Tylko z planem, np. Samsung Galaxy S26 z Galaxy A18 albo Xiaomi REDMI Note 17 Pro z REDMI 17. Im wyższy plan, tym lepszy zestaw!</p><button class="btn full" type="button">Wybierz zestaw</button></article>
+    </div>`},
   ceny: {ic:'Orange', t:'Ceny dla klienta Orange', b:'<p>Jesteś z nami, więc widzisz niższe ceny światłowodu – nawet 30% taniej niż w ofercie dla nowych klientów.</p><ul><li>Ceny na ofertach poniżej już to uwzględniają.</li><li>Przekreślona kwota to cena standardowa.</li><li>Rabat obowiązuje przez cały okres umowy.</li></ul>'},
   planm: {wide:true, t:'Plan M w cenie Twojego Planu S', b:`<p class="center">W pakiecie ze światłowodem Twój Plan S kosztowałby 40 zł/mies. Za tyle samo masz Plan M.</p>
     <div class="mcmp">
