@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multikoszyk – wireframe</title>
+<style>
+/* quick low-fi wireframe: grey boxes, one screen at a time, top bar switches screens */
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#222;background:#f4f4f4}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid #ddd}
+.bar b{margin-right:8px}
+.bar a,.bar button{font:inherit;font-weight:600;padding:5px 12px;border:1.5px solid #222;border-radius:4px;background:#fff;color:#222;text-decoration:none;cursor:pointer}
+.bar button[aria-current="true"],.bar a[aria-current="true"]{background:#222;color:#fff}
+.bar .ver{position:relative;margin-right:12px;padding-right:12px;border-right:1.5px solid #bbb}
+.bar .ver summary{list-style:none;font-weight:600;padding:5px 12px;border:1.5px solid #222;border-radius:4px;background:#222;color:#fff;cursor:pointer;white-space:nowrap}
+.bar .ver summary::-webkit-details-marker{display:none}
+.bar .ver-l{position:absolute;top:calc(100% + 4px);left:0;z-index:20;min-width:100%;display:grid;gap:2px;padding:4px;background:#fff;border:1.5px solid #222;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.bar .ver-l a{border:0;padding:7px 10px;white-space:nowrap}
+.bar .ver-l a:hover{background:#eee}
+.bar .ver-l a[aria-current="true"]{background:#222;color:#fff}
+.screen{max-width:1100px;margin:24px auto;padding:24px;background:#fff;border:1px dashed #bbb;border-radius:8px}
+.screen[hidden]{display:none}
+.box{border:1.5px solid #999;border-radius:6px;padding:16px;background:#fafafa}
+.ph{background:#e3e3e3;border-radius:4px;min-height:24px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row > *{flex:1;min-width:180px}
+.btn{display:inline-block;padding:10px 18px;border-radius:6px;background:#555;color:#fff;font-weight:700;border:0;cursor:pointer}
+.note{color:#888;font-size:12px}
+.screen h2,.screen h3{margin:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.center{text-align:center;align-items:center}
+.btn.o{background:#fff;color:#222;border:1.5px solid #222}
+.btn.full{width:100%;text-align:center}
+.lnk{text-decoration:underline;cursor:pointer}
+/* LP – mirrors the prototype's LP B2C structure and copy, in grey */
+.hdr{display:flex;align-items:center;gap:20px;padding:10px 14px;border-bottom:1.5px solid #999}
+.logo{width:36px;height:36px;background:#bbb;border-radius:2px}
+.hdr .mk{font-size:12px;color:#666}
+.hdr .nav{display:flex;gap:14px;color:#444;flex-wrap:wrap}
+.hdr .tools{margin-left:auto;display:flex;gap:16px;font-weight:600}
+.crumb{font-size:12px;color:#888}
+.hero{display:flex;gap:16px;flex-wrap:wrap;background:#eee;border-radius:6px;padding:16px}
+.hero .txt{flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.hero .img{flex:1;min-width:200px;min-height:160px;background:#d6d6d6;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#888;font-size:12px}
+.cnt{display:flex;gap:8px}.cnt div{display:flex;flex-direction:column;align-items:center;padding:6px 10px;border:1.5px solid #999;border-radius:4px;background:#fff}.cnt b{font-size:18px}.cnt span{font-size:11px;color:#666}
+.fld{border:1.5px solid #999;border-radius:4px;padding:9px 10px;color:#888;background:#fff;display:flex;justify-content:space-between;gap:8px}
+.fld.dis{background:#f0f0f0;color:#bbb;border-color:#ccc}
+.addr .rowi{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}.addr .rowi .fld{flex:1;min-width:120px}.addr .rowi .w{flex:0 0 110px;min-width:0}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:#eee;border-radius:4px}
+.tg span{font-size:12px;color:#666}
+.sw{flex:none;width:34px;height:18px;border-radius:9px;background:#bbb}
+.seg{display:flex;gap:12px;justify-content:center}.seg span{padding:10px 30px;border:1.5px solid #999;border-radius:6px;font-weight:600}.seg .on{border-color:#222;border-width:2px}
+.dwrap{position:relative}
+.dsh{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.dsh .d{flex:0 0 200px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.dsh .d.peek{opacity:.3}
+.dsh.ctr{justify-content:safe center}
+.dsh .d.cli{align-items:stretch;text-align:left}
+.dsh .g{width:36px;height:18px;border:4px solid #999;border-bottom:0;border-radius:36px 36px 0 0}
+.dsh .ds{font-size:11px;color:#666;min-height:48px}
+.dsh .pr{font-weight:700}.dsh .pr b{font-size:24px}
+body:not(.v3) .v3only{display:none!important} body:not(.v4) .v4only{display:none!important}
+.kor h2{margin:8px 0 0}
+.kup-car{position:relative}
+.kup-row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px 10px;margin:0 -10px;scroll-padding:0 10px}
+.kup-row::-webkit-scrollbar{display:none}
+.kup-row > .kup{flex:0 0 calc((100% - 32px) / 3);scroll-snap-align:start}
+.kup-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border-radius:50%;border:1.5px solid #222;background:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.kup-arr.prev{left:-22px}.kup-arr.next{right:-22px}
+.kup-arr[disabled]{display:none}
+.kup{padding:18px 20px !important}
+.kup{position:relative;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:#222;background:#fdecea;border:0;border-radius:10px;padding:18px 26px;cursor:pointer;min-height:84px}
+.kup::before,.kup::after{content:'';position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff}
+.kup::before{left:-9px}.kup::after{right:-9px}
+.kup b{display:block;font-weight:600;margin-bottom:4px}
+.kup u{text-decoration:none;color:#c2410c;font-weight:600;font-size:13px}
+.kup-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ff7900;color:#fff;font-weight:800;font-size:18px}
+.kup.hero{background:#555;color:#fff}.kup.hero u{color:#fff}
+.kup.hero .kup-ic{width:auto;height:auto;padding:4px 10px;border-radius:14px;background:transparent;border:1.5px solid #fff;font-size:12px}
+.kup:hover{outline:2px solid #222}
+.kup-m{border:0;border-radius:10px;padding:28px;max-width:460px;width:calc(100% - 32px)}
+.kup-m::backdrop{background:rgba(0,0,0,.45)}
+.kup-m h2{margin:12px 0 8px}
+.kup-m ul{padding-left:18px;margin:8px 0 0;display:flex;flex-direction:column;gap:4px}
+.kup-ic.big{width:56px;height:56px;font-size:20px}
+.kup-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:24px;cursor:pointer}
+.kup-f{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.kup-m.wide{max-width:720px}
+/* „Oferta dla Ciebie”: recommendation cards, each with its own CTA */
+.rek{display:flex;flex-direction:column;gap:10px}
+.rek article{display:grid;grid-template-columns:96px 1fr auto;grid-template-rows:auto auto 1fr;column-gap:16px;row-gap:4px;align-items:start;border:1.5px solid #ccc;border-radius:8px;padding:12px 14px;background:#fff}
+.rek .ph{grid-row:1 / 4;height:84px;border-radius:6px;background:#e6e6e6;display:grid;place-items:center;color:#888;font-size:12px}
+.rek .tag{justify-self:start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:#222;color:#fff}
+.rek .tag.o{background:#ff7900}
+.rek h3{margin:2px 0 0;font-size:16px}
+.rek p{margin:0;font-size:13px;color:#444}
+.rek .btn{grid-column:3;grid-row:1 / 4;align-self:center;width:auto;white-space:nowrap}
+.kup-m:has(.rek){max-height:calc(100vh - 40px)}
+@media (max-width:640px){.rek article{grid-template-columns:72px 1fr}.rek .ph{height:64px}.rek .btn{grid-column:1 / 3;grid-row:auto;width:100%;margin-top:6px}}
+/* v4: Plan M is chosen in the benefits coupon, so the toggle next to TV/Netflix goes */
+body.v4 .tgme{display:none}
+body:has(.tgme.sel) .kup[data-kup="planm"]{outline:2px solid #ff7900}
+body:has(.tgme.sel) .kup[data-kup="planm"] u::before{content:'✓ Dodano do oferty · '}
+.kup-m.wide .kup-ic{display:none}
+.kup-m.wide h2{text-align:center;margin-top:0}
+.kup-m .center{text-align:center;max-width:420px;margin:0 auto 16px;color:#444}
+.mcmp{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.mcmp .box{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.mcmp .now{border:2.5px solid #222;background:#fff}
+.mcmp .gb{font-size:28px;font-weight:700}
+.mcmp ul{margin:0;padding:0;list-style-position:inside;color:#444;font-size:13px}
+.mcmp .pr{font-size:14px}.mcmp .pr b{font-size:24px}.mcmp s{color:#888}
+.mcmp .arr{font-size:28px;color:#888;align-self:center}
+.mcmp .pst{margin-top:auto}
+.mcmp .new .btn{margin-top:6px}
+.mcmp .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:#222;color:#fff}
+.mcmp .on{display:none}
+.kup-m.picked .mcmp .on{display:inline}.kup-m.picked .mcmp .off{display:none}
+.kup-m.picked .mcmp .new{border:2.5px solid #222;background:#fff}.kup-m.picked .mcmp .now{border:1.5px solid #999;background:#fafafa;opacity:.6}
+.kup-m.picked .mcmp .new .btn{background:#222}
+@media (max-width:640px){.mcmp{grid-template-columns:1fr}.mcmp .arr{transform:rotate(90deg)}}
+@media (max-width:760px){.kup-row > .kup{flex-basis:85%}.kup-arr.prev{left:-6px}.kup-arr.next{right:-6px}} body.v3 .v3hide{display:none}
+.tgme{position:relative;cursor:pointer;background:#fff;border:2px solid #ff7900}
+.tgme-tag{position:absolute;top:-10px;left:10px;background:#ff7900;color:#000;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px}
+.tgme b{color:#222}
+.tgme .sw{position:relative;flex:none}
+.tgme.sel .sw{background:#ff7900}
+.tgme.sel .sw::after{left:auto;right:3px}
+.dsh .dplus{display:none;font-size:12px;background:#fff3e6;border:1px dashed #ff7900;border-radius:4px;padding:4px 6px;width:100%}
+body.v3:has(.tgme.sel) .dsh .dplus{display:block}
+.dsh .im{flex:1;min-height:80px;background:#ddd;border-radius:4px;padding:6px;font-size:12px;color:#555}
+.dnav{position:absolute;top:45%;width:34px;height:34px;border-radius:6px;background:#333;color:#fff;border:0;font-weight:700}
+.dnav.l{left:-6px}
+.dind{display:flex;gap:6px;width:60%;margin:10px auto 0}.dind i{flex:1;height:3px;background:#ccc}.dind i.on{background:#222}
+.dsh .steps{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#444;border-top:1px dashed #ccc;padding-top:6px;width:100%}
+.inc{width:100%;text-align:left;display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.inc ul{list-style:none;margin:0 0 6px;padding:0}
+.inc li{display:flex;align-items:center;gap:6px;padding:7px 0 7px 12px;border-bottom:1px solid #ddd;font-size:12px;position:relative}
+.inc li::before{content:"";position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2px;border-radius:50%;background:#888}
+.inc li > span{flex:1}
+.inc .ico{flex:none;width:22px;height:22px;border-radius:4px;background:#eee;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+.ups .pick{padding:10px 14px;background:#eee;border-radius:6px;display:flex;gap:8px;flex-wrap:wrap}
+.ups .badge{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:#222;color:#fff}
+.uhero{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:20px;border:2px solid #222;border-radius:8px}
+.uhero .badge{align-self:center}
+.uhero p{margin:0;max-width:560px;color:#444}
+.cmp{display:flex;gap:12px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+.cmp .box{flex:0 1 280px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.cmp .badge{align-self:center}
+.cmp .box{cursor:pointer;transition:opacity .15s}
+.cmp .box.sel{border:2.5px solid #222;background:#fff}
+.cmp:has(.new.sel) .now{opacity:.6}
+.cmp .pst{margin-top:auto}
+.cmp .on-m{display:none}
+.cmp:has(.new.sel) .on-s{display:none}.cmp:has(.new.sel) .on-m{display:inline}
+.cmp .now .on-s{font-size:12px;color:#666}
+.cmp .new .btn{background:#555}.cmp .new.sel .btn{background:#222}
+.cmp .gb{font-size:28px;font-weight:700}
+.cmp ul{margin:0;padding:0;list-style-position:inside;color:#444;font-size:13px}
+.cmp .pr{font-size:14px}.cmp .pr b{font-size:24px}.cmp s{color:#888}
+.cmp .arr{font-size:28px;color:#888;align-self:center}
+.ben{margin:0 auto;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:#444}
+.ups .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.uslim{max-width:360px;margin:0 auto;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.uslim p{margin:0;color:#444}
+.uslim .new{width:100%;display:flex;flex-direction:column;gap:4px;align-items:center;border:2.5px solid #222;background:#fff}
+.uslim .gb{font-size:32px;font-weight:700}
+.uslim .pr{font-size:14px;margin-top:4px}.uslim .pr b{font-size:26px}.uslim s{color:#888}
+.fbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:flex-end;padding:12px 24px;background:#fff;border-top:1.5px solid #999;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.fbar .btn{min-width:200px}
+.screen:has(.fbar){margin-bottom:96px}
+.cmp .new .btn{margin-top:6px}
+.hot{outline:3px solid #f60;outline-offset:2px}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.why .big{grid-column:1/-1}
+.why .box,.arts .box{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.why ul{margin:0;padding-left:18px;color:#444}
+.inbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:#eee;border-radius:6px}
+.arts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stk{font-size:11px;padding:2px 6px;border:1px solid #999;border-radius:3px}
+.arts .ph{width:100%;height:90px}
+.faq .q{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ddd}
+.foot{background:#eee;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:12px;color:#555}
+.foot .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.foot .cols div{display:flex;flex-direction:column;gap:4px}.foot b{color:#222}
+@media (max-width:700px){.why,.arts,.foot .cols{grid-template-columns:1fr}}
+/* login – mirrors the prototype's login card */
+.lgc{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.lgc .fld{padding:12px}
+.or{display:flex;align-items:center;gap:8px;color:#888;font-size:12px}.or::before,.or::after{content:"";flex:1;border-top:1px solid #ccc}
+.c{text-align:center}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Ekrany wireframe">
+  <b>Wireframe</b>
+  <details class="ver"><summary id="ver-cur">Wersja 1 · upsell ▾</summary><div class="ver-l" aria-label="Wersja flow">
+    <a href="wireframe.html#1" data-ver="1">Wersja 1 · upsell</a>
+    <a href="wireframe.html?wersja=2#1" data-ver="2">Wersja 2 · upsell w koszyku</a>
+    <a href="wireframe.html?wersja=3#1" data-ver="3">Wersja 3 · upsell na LP</a>
+    <a href="wireframe.html?wersja=4#1" data-ver="4">Wersja 4 · LP + korzyści</a>
+  </div></details>
+  <span id="tabs"></span>
+  <a href="index.html" style="margin-left:auto">← Prototyp</a>
+</nav>
+
+<!-- screens: add one <section class="screen" data-title="..."> per step of the flow -->
+<section class="screen" data-title="1. LP B2C">
+  <div class="stack">
+    <div class="hdr"><span class="logo"></span><span class="mk">Klient indywidualny ▾</span><span class="nav"><span>Oferta</span><span>Sklep</span><span>Пропозиція / Offer</span><span>Pomoc</span><span>Kontakt</span></span><span class="tools"><span>Szukaj</span><span>Zaloguj</span></span></div>
+    <span class="crumb">Lorem ipsum dolor sit amet</span>
+    <div class="hero">
+      <div class="txt"><h2>Światłowód nawet 12×0<br>i Netflix na 3 mies.<br>w prezencie</h2><span class="note">Do końca promocji pozostało</span><div class="cnt"><div><b>00</b><span>dni</span></div><div><b>00</b><span>godz.</span></div><div><b>00</b><span>min.</span></div><div><b>00</b><span>sek.</span></div></div></div>
+      <div class="img">zdjęcie</div>
+    </div>
+    <div class="box stack addr">
+      <h3>Sprawdź, czy jesteś w zasięgu</h3>
+      <div class="rowi"><span class="fld">Miejscowość*<span>▾</span></span><span class="fld dis">Ulica*<span>▾</span></span><span class="fld dis w">Nr domu*</span><span class="fld dis w">Nr lokalu</span><span class="btn">Pokaż oferty</span></div>
+      <label class="note"><input type="checkbox"> W mojej miejscowości nie ma ulicy</label>
+      <span class="note"><span class="lnk">Przetwarzanie danych osobowych</span>, w tym adresu, służy jedynie do dopasowania oferty.</span>
+    </div>
+
+    <div class="stack center" style="margin-top:16px">
+      <h2>Przykładowe oferty ze światłowodem</h2>
+      <span class="note">Przedłużasz umowę? <span class="lnk">Zaloguj się</span>, by poznać oferty</span>
+    </div>
+    <div class="row">
+      <div class="tg"><div><b>Telewizja i Amazon Prime</b><br><span>209 kanałów <u>Szczegóły</u></span></div><span class="sw"></span></div>
+      <div class="tg"><div><b>Netflix</b><br><span>nawet 12 mies. za 0 zł</span></div><span class="sw"></span></div>
+      <div class="tg v3hide"><div><b>Abonament komórkowy</b><br><span>Plan M 500 GB, 3 mies. za 0 zł</span></div><span class="sw"></span></div>
+    </div>
+    <div class="stack center"><b>Czas trwania umowy</b><div class="seg"><span class="on">24 miesiące</span><span>Bezterminowo</span></div></div>
+    <div class="dwrap">
+      <button class="dnav l" type="button" aria-label="Poprzednie oferty">‹</button>
+      <div class="dsh">
+      <div class="d box peek"><span class="g"></span><span class="note">Światłowód</span><b>do 300 Mb/s</b><span class="ds">Dla 1 osoby: przeglądanie, seriale w HD, praca zdalna</span><span class="pr">od <b>0,00</b> zł/mies.</span><span class="note">przez 3 mies., potem 70 zł/mies.</span><span class="btn full">Sprawdź dostępność</span></div>
+      <div class="d box"><span class="g"></span><span class="note">Światłowód</span><b>do 600 Mb/s</b><span class="ds">Dla 1–2 osób: seriale w HD, praca zdalna, wideorozmowy</span><span class="pr">od <b>0,00</b> zł/mies.</span><span class="note">przez 6 mies., potem 80 zł/mies.</span><span class="btn full">Sprawdź dostępność</span></div>
+      <div class="d box"><span class="g"></span><span class="note">Światłowód</span><b>do 1 Gb/s</b><span class="ds">Dla rodziny: filmy 4K na kilku ekranach naraz, gry online</span><span class="pr">od <b>0,00</b> zł/mies.</span><span class="note">przez 6 mies., potem 90 zł/mies.</span><span class="btn full">Sprawdź dostępność</span></div>
+      <div class="d box"><span class="g"></span><span class="note">Światłowód</span><b>do 2 Gb/s</b><span class="ds">Dla wymagających: duże pliki, wiele urządzeń, streaming na żywo</span><span class="pr">od <b>0,00</b> zł/mies.</span><span class="note">przez 6 mies., potem 100 zł/mies.</span><span class="btn full">Sprawdź dostępność</span></div>
+      <div class="d box cli"><b>Jesteś klientem Orange?</b><span class="note">Zaloguj się i zobacz specjalne oferty przygotowane tylko dla klientów Orange.</span><div class="im">Nawet do 30 % taniej...</div><button class="btn full hot" type="button" data-go="1">Zaloguj się</button></div>
+      </div>
+      <div class="dind"><i></i><i class="on"></i></div>
+    </div>
+    <p class="note">Karuzela startuje przewinięta do końca; pierwsza dysza przygaszona. Klikalne: pomarańczowa ramka → ekran 2.</p>
+
+    <h2 style="margin-top:16px">Dlaczego warto wybrać światłowód Orange?</h2>
+    <div class="why">
+      <div class="box big"><h3>Najlepsze Wi‑Fi w Twoim domu</h3><ul><li>Wi‑Fi 7 – szybko, stabilnie, od laptopa i konsoli, po kamery i smart głośniki</li><li>Niski ping, zero zacięć – do grania i streamingu</li><li>Masz wsparcie przez czat, infolinię lub apkę</li></ul><span class="lnk">Szczegóły</span></div>
+      <div class="box"><span>Najszybszy internet wg SpeedTest - idealny nie tylko dla graczy</span><span class="lnk">Szczegóły</span></div>
+      <div class="box"><span>Poznaj telewizję od Orange - nawet 209 kanałów TV i wiele więcej</span><span class="lnk">Szczegóły</span></div>
+      <div class="box"><span>Twój internet, Twoje show nawet na 6 mies. za 0 zł</span><span class="lnk">Szczegóły</span></div>
+    </div>
+    <div class="inbar"><span>Dobre? To sprawdź, czy jesteś w zasięgu.</span><span class="btn o">Sprawdź</span></div>
+
+    <h2 style="margin-top:16px">Twój internet, Twoja moc</h2>
+    <div class="arts">
+      <div class="box"><span class="stk">Baza wiedzy</span><b>Co to jest światłowód - co warto wiedzieć?</b><span class="note">Czyli wszystko, co musisz wiedzieć o tej technologii</span><span class="btn o">Sprawdź</span><div class="ph"></div></div>
+      <div class="box"><span class="stk">Wi-Fi</span><b>Standard Wi-Fi 7 w Twoim domu</b><span class="note">Poznaj możliwości, jakie daje najnowszy standard Wi-Fi</span><span class="btn o">Sprawdź</span><div class="ph"></div></div>
+      <div class="box"><span class="stk">Wzmocnij sygnał</span><b>Internet do gier – jaki wybrać?</b><span class="note">Zobacz, jaki ping wystarczy do rozgrywki online</span><span class="btn o">Sprawdź</span><div class="ph"></div></div>
+    </div>
+
+    <div class="stack faq" style="margin-top:16px">
+      <div class="seg"><span class="on">Najczęstsze pytania</span><span>Dokumenty</span></div>
+      <div><div class="q"><span>Czym jest światłowód i jakie daje korzyści?</span><b>+</b></div><div class="q"><span>Mam już światłowód - czy mogę zmienić prędkość?</span><b>+</b></div><div class="q"><span>Czy mogę przenieść swój numer telefonu do Orange razem z internetem?</span><b>+</b></div><div class="q"><span>Co się stanie, jeśli się przeprowadzę?</span><b>+</b></div></div>
+      <div class="c"><span class="btn o">Pokaż więcej</span></div>
+    </div>
+
+    <div class="stack"><h3>W Orange dostajesz więcej!</h3><div class="ph"></div><div class="ph" style="width:70%"></div><span class="lnk note">Więcej</span></div>
+
+    <div class="foot">
+      <div class="cols">
+        <div><b>Oferta</b><span>Przedłuż umowę</span><span>Przenieś numer</span><span>Internet</span><span>Orange Flex</span><span>Offers for foreigners</span></div>
+        <div><b>Na skróty</b><span>Regulaminy i cenniki</span><span>Roaming i połączenia międzynarodowe</span><span>Poradnik Orange</span><span>Status urządzenia na raty</span></div>
+        <div><b>Serwisy</b><span>Dla inwestorów</span><span>Dla operatorów</span><span>Dla dostawców</span><span>Dla mediów</span><span>Dla seniora</span></div>
+        <div><b>O firmie</b><span>O nas</span><span>Kariera</span><span>Znajdź salon</span></div>
+      </div>
+      <div class="row"><span>Chcę kupić - oddzwońcie</span><span>Sprawdź mapę zasięgu</span><span>Kontakt</span><span>Etyka i Compilance</span></div>
+      <span>© 2022 Orange Polska S.A. Wszystkie prawa zastrzeżone.</span>
+    </div>
+  </div>
+</section>
+
+
+<section class="screen" data-title="2. Logowanie / rejestracja">
+  <div class="box lgc">
+    <h2>Masz konto? Zaloguj się</h2>
+    <span class="fld">Adres e-mail</span>
+    <span class="fld">Hasło<span>👁</span></span>
+    <span class="lnk">Nie pamiętasz hasła?</span>
+    <button class="btn full hot" type="button" data-go="2">Zaloguj się</button>
+    <button class="btn o full hot" type="button" data-go="2">Zaloguj się numerem Orange</button>
+    <div class="or">lub</div>
+    <h2>Nie masz konta?</h2>
+    <span class="btn o full">Załóż konto</span>
+    <span class="lnk c">Kup bez zakładania konta</span>
+    <button class="btn o full" type="button" data-go="0">Wróć</button>
+  </div>
+  <p class="note c">„Zaloguj się” → ekran 3. „Wróć” → ekran 1.</p>
+</section>
+
+<section class="screen" data-title="3. LP B2C po zalogowaniu">
+  <div class="stack">
+    <div class="hdr"><span class="logo"></span><span class="mk">Klient indywidualny ▾</span><span class="nav"><span>Oferta</span><span>Sklep</span><span>Пропозиція / Offer</span><span>Pomoc</span><span>Kontakt</span></span><span class="tools"><span>Szukaj</span><span>Zaloguj</span></span></div>
+    <span class="crumb">Lorem ipsum dolor sit amet</span>
+    <div class="hero">
+      <div class="txt"><h2>Światłowód nawet 12×0<br>i Netflix na 3 mies.<br>w prezencie</h2><span class="note">Do końca promocji pozostało</span><div class="cnt"><div><b>00</b><span>dni</span></div><div><b>00</b><span>godz.</span></div><div><b>00</b><span>min.</span></div><div><b>00</b><span>sek.</span></div></div></div>
+      <div class="img">zdjęcie</div>
+    </div>
+    <div class="box stack addr">
+      <h3>Twój adres</h3>
+      <div class="rowi"><span class="fld" style="color:#222;font-weight:600">Warszawa, Aleja Krakowska 145<span class="lnk" style="font-weight:400">Zmień</span></span></div>
+    </div>
+
+    <!-- wersja 4: client benefits as coupons; each opens a modal with details -->
+    <div class="v4only stack kor">
+      <h2>Twoje korzyści</h2>
+      <div class="kup-car"><button class="kup-arr prev" type="button" aria-label="Poprzednie korzyści" disabled>‹</button><button class="kup-arr next" type="button" aria-label="Następne korzyści">›</button>
+      <div class="kup-row">
+        <button class="kup hero" type="button" data-kup="ceny"><span class="kup-ic">Orange</span><span><b>Ceny dla klienta Orange – światłowód nawet 30% taniej</b><u>Pokaż szczegóły →</u></span></button>
+        <button class="kup" type="button" data-kup="planm"><span class="kup-ic">%</span><span><b>Plan M w cenie S dla Twojego numeru</b><u>Pokaż szczegóły →</u></span></button>
+        <button class="kup" type="button" data-kup="abo"><span class="kup-ic">%</span><span><b>Za każdy abonament 20 zł/mies. taniej</b><u>Pokaż szczegóły →</u></span></button>
+        <button class="kup" type="button" data-kup="ofer"><span class="kup-ic">★</span><span><b>Oferta dla Ciebie</b><u>Zobacz rekomendacje →</u></span></button>
+      </div></div>
+    </div>
+
+
+    <div class="stack center" style="margin-top:16px">
+      <h2>Przykładowe oferty ze światłowodem</h2>
+      <span class="note">Przedłużasz umowę? <span class="lnk">Zaloguj się</span>, by poznać oferty</span>
+    </div>
+    <div class="row">
+      <div class="tg"><div><b>Telewizja i Amazon Prime</b><br><span>209 kanałów <u>Szczegóły</u></span></div><span class="sw"></span></div>
+      <div class="tg"><div><b>Netflix</b><br><span>nawet 12 mies. za 0 zł</span></div><span class="sw"></span></div>
+      <div class="tg v3only tgme" id="lpup" role="switch" aria-checked="false" tabindex="0"><span class="tgme-tag">Dla Ciebie</span><div><b>Abonament komórkowy Plan M</b><br><span>W miejsce Twojego S: 500 GB za 40 zł/mies.</span></div><span class="sw"></span></div>
+      <div class="tg v3hide"><div><b>Abonament komórkowy</b><br><span>Plan M 500 GB, 3 mies. za 0 zł</span></div><span class="sw"></span></div>
+    </div>
+    <div class="stack center"><b>Czas trwania umowy</b><div class="seg"><span class="on">24 miesiące</span><span>Bezterminowo</span></div></div>
+    <div class="dsh ctr">
+      <div class="d box"><span class="g"></span><span class="note">Światłowód</span><b>do 300 Mb/s</b><span class="ds">Dla 1 osoby: przeglądanie, seriale w HD, praca zdalna</span><span class="pr">od <b>0,00</b> zł/mies.</span><s class="note">70 zł/mies.</s><span class="steps"><span><b>0 zł</b> przez 3 mies.</span><span><b>49 zł</b> od 4. do 24. mies.</span></span><span class="v3only dplus">+ Plan M 500 GB: <b>40 zł/mies.</b></span><button class="btn full hot" type="button" data-go="3" data-sp="300">Wybierz</button><div class="inc"><span class="note">W ofercie dostaniesz:</span><ul><li><span>Internet światłowodowy do <b>300 Mb/s</b></span><i class="ico">i</i></li><li><span><b>47 kanałów</b> (Start TV)</span><i class="ico">›</i></li><li><span>Możliwość otrzymania rabatu <b>20 zł/mies.</b> na abonament komórkowy</span><i class="ico">›</i></li><li><span>Modem <b>Funbox 6</b></span><i class="ico">›</i></li><li><span><b>Gwarancja ceny na 2 lata</b></span></li></ul><span class="note">Dodatkowe opłaty:</span><ul><li><span><b>60,00 zł</b> jednorazowa aktywacja</span></li><li><span><b>4,99 zł/mies</b> za internet dostarczany na sieci innego dostawcy</span></li><li><span><b>4,99 zł/mies.</b> za Modem <b>Funbox 6</b></span></li></ul></div></div>
+      <div class="d box"><span class="g"></span><span class="note">Światłowód</span><b>do 600 Mb/s</b><span class="ds">Dla 1–2 osób: seriale w HD, praca zdalna, wideorozmowy</span><span class="pr">od <b>0,00</b> zł/mies.</span><s class="note">80 zł/mies.</s><span class="steps"><span><b>0 zł</b> przez 6 mies.</span><span><b>56 zł</b> od 7. do 24. mies.</span></span><span class="v3only dplus">+ Plan M 500 GB: <b>40 zł/mies.</b></span><button class="btn full hot" type="button" data-go="3" data-sp="600">Wybierz</button><div class="inc"><span class="note">W ofercie dostaniesz:</span><ul><li><span>Internet światłowodowy do <b>600 Mb/s</b></span><i class="ico">i</i></li><li><span><b>47 kanałów</b> (Start TV)</span><i class="ico">›</i></li><li><span>Możliwość otrzymania rabatu <b>20 zł/mies.</b> na abonament komórkowy</span><i class="ico">›</i></li><li><span>Modem <b>Funbox 6</b></span><i class="ico">›</i></li><li><span><b>Gwarancja ceny na 2 lata</b></span></li></ul><span class="note">Dodatkowe opłaty:</span><ul><li><span><b>60,00 zł</b> jednorazowa aktywacja</span></li><li><span><b>4,99 zł/mies</b> za internet dostarczany na sieci innego dostawcy</span></li><li><span><b>4,99 zł/mies.</b> za Modem <b>Funbox 6</b></span></li></ul></div></div>
+      <div class="d box"><span class="g"></span><span class="note">Światłowód</span><b>do 1 Gb/s</b><span class="ds">Dla rodziny: filmy 4K na kilku ekranach naraz, gry online</span><span class="pr">od <b>0,00</b> zł/mies.</span><s class="note">90 zł/mies.</s><span class="steps"><span><b>0 zł</b> przez 6 mies.</span><span><b>63 zł</b> od 7. do 24. mies.</span></span><span class="v3only dplus">+ Plan M 500 GB: <b>40 zł/mies.</b></span><button class="btn full hot" type="button" data-go="3" data-sp="1g">Wybierz</button><div class="inc"><span class="note">W ofercie dostaniesz:</span><ul><li><span>Internet światłowodowy do <b>1 Gb/s</b></span><i class="ico">i</i></li><li><span><b>47 kanałów</b> (Start TV)</span><i class="ico">›</i></li><li><span>Możliwość otrzymania rabatu <b>20 zł/mies.</b> na abonament komórkowy</span><i class="ico">›</i></li><li><span>Modem <b>Funbox 7</b></span><i class="ico">›</i></li><li><span><b>Gwarancja ceny na 2 lata</b></span></li></ul><span class="note">Dodatkowe opłaty:</span><ul><li><span><b>60,00 zł</b> jednorazowa aktywacja</span></li><li><span><b>4,99 zł/mies</b> za internet dostarczany na sieci innego dostawcy</span></li><li><span><b>4,99 zł/mies.</b> za Modem <b>Funbox 7</b></span></li></ul></div></div>
+      <div class="d box"><span class="g"></span><span class="note">Światłowód</span><b>do 2 Gb/s</b><span class="ds">Dla wymagających: duże pliki, wiele urządzeń, streaming na żywo</span><span class="pr">od <b>0,00</b> zł/mies.</span><s class="note">100 zł/mies.</s><span class="steps"><span><b>0 zł</b> przez 6 mies.</span><span><b>70 zł</b> od 7. do 24. mies.</span></span><span class="v3only dplus">+ Plan M 500 GB: <b>40 zł/mies.</b></span><button class="btn full hot" type="button" data-go="3" data-sp="2g">Wybierz</button><div class="inc"><span class="note">W ofercie dostaniesz:</span><ul><li><span>Internet światłowodowy do <b>2 Gb/s</b></span><i class="ico">i</i></li><li><span><b>47 kanałów</b> (Start TV)</span><i class="ico">›</i></li><li><span>Możliwość otrzymania rabatu <b>20 zł/mies.</b> na abonament komórkowy</span><i class="ico">›</i></li><li><span>Modem <b>Funbox 10</b></span><i class="ico">›</i></li><li><span><b>Gwarancja ceny na 2 lata</b></span></li></ul><span class="note">Dodatkowe opłaty:</span><ul><li><span><b>60,00 zł</b> jednorazowa aktywacja</span></li><li><span><b>4,99 zł/mies</b> za internet dostarczany na sieci innego dostawcy</span></li><li><span><b>4,99 zł/mies.</b> za Modem <b>Funbox 10</b></span></li></ul></div></div>
+    </div>
+    <p class="note">Ceny dla klienta przykładowe (ok. 30% taniej). Bez dyszy „Jesteś klientem Orange?”.</p>
+
+    <h2 style="margin-top:16px">Dlaczego warto wybrać światłowód Orange?</h2>
+    <div class="why">
+      <div class="box big"><h3>Najlepsze Wi‑Fi w Twoim domu</h3><ul><li>Wi‑Fi 7 – szybko, stabilnie, od laptopa i konsoli, po kamery i smart głośniki</li><li>Niski ping, zero zacięć – do grania i streamingu</li><li>Masz wsparcie przez czat, infolinię lub apkę</li></ul><span class="lnk">Szczegóły</span></div>
+      <div class="box"><span>Najszybszy internet wg SpeedTest - idealny nie tylko dla graczy</span><span class="lnk">Szczegóły</span></div>
+      <div class="box"><span>Poznaj telewizję od Orange - nawet 209 kanałów TV i wiele więcej</span><span class="lnk">Szczegóły</span></div>
+      <div class="box"><span>Twój internet, Twoje show nawet na 6 mies. za 0 zł</span><span class="lnk">Szczegóły</span></div>
+    </div>
+    <div class="inbar"><span>Dobre? To sprawdź, czy jesteś w zasięgu.</span><span class="btn o">Sprawdź</span></div>
+
+    <h2 style="margin-top:16px">Twój internet, Twoja moc</h2>
+    <div class="arts">
+      <div class="box"><span class="stk">Baza wiedzy</span><b>Co to jest światłowód - co warto wiedzieć?</b><span class="note">Czyli wszystko, co musisz wiedzieć o tej technologii</span><span class="btn o">Sprawdź</span><div class="ph"></div></div>
+      <div class="box"><span class="stk">Wi-Fi</span><b>Standard Wi-Fi 7 w Twoim domu</b><span class="note">Poznaj możliwości, jakie daje najnowszy standard Wi-Fi</span><span class="btn o">Sprawdź</span><div class="ph"></div></div>
+      <div class="box"><span class="stk">Wzmocnij sygnał</span><b>Internet do gier – jaki wybrać?</b><span class="note">Zobacz, jaki ping wystarczy do rozgrywki online</span><span class="btn o">Sprawdź</span><div class="ph"></div></div>
+    </div>
+
+    <div class="stack faq" style="margin-top:16px">
+      <div class="seg"><span class="on">Najczęstsze pytania</span><span>Dokumenty</span></div>
+      <div><div class="q"><span>Czym jest światłowód i jakie daje korzyści?</span><b>+</b></div><div class="q"><span>Mam już światłowód - czy mogę zmienić prędkość?</span><b>+</b></div><div class="q"><span>Czy mogę przenieść swój numer telefonu do Orange razem z internetem?</span><b>+</b></div><div class="q"><span>Co się stanie, jeśli się przeprowadzę?</span><b>+</b></div></div>
+      <div class="c"><span class="btn o">Pokaż więcej</span></div>
+    </div>
+
+    <div class="stack"><h3>W Orange dostajesz więcej!</h3><div class="ph"></div><div class="ph" style="width:70%"></div><span class="lnk note">Więcej</span></div>
+
+    <div class="foot">
+      <div class="cols">
+        <div><b>Oferta</b><span>Przedłuż umowę</span><span>Przenieś numer</span><span>Internet</span><span>Orange Flex</span><span>Offers for foreigners</span></div>
+        <div><b>Na skróty</b><span>Regulaminy i cenniki</span><span>Roaming i połączenia międzynarodowe</span><span>Poradnik Orange</span><span>Status urządzenia na raty</span></div>
+        <div><b>Serwisy</b><span>Dla inwestorów</span><span>Dla operatorów</span><span>Dla dostawców</span><span>Dla mediów</span><span>Dla seniora</span></div>
+        <div><b>O firmie</b><span>O nas</span><span>Kariera</span><span>Znajdź salon</span></div>
+      </div>
+      <div class="row"><span>Chcę kupić - oddzwońcie</span><span>Sprawdź mapę zasięgu</span><span>Kontakt</span><span>Etyka i Compilance</span></div>
+      <span>© 2022 Orange Polska S.A. Wszystkie prawa zastrzeżone.</span>
+    </div>
+  </div>
+</section>
+
+<section class="screen" data-title="4. Upsell Plan M">
+  <div class="stack ups">
+    <p><span class="lnk" data-go="2">← Wróć do ofert</span></p>
+    <div class="uslim">
+      <h2>Plan M w cenie Twojego Planu S</h2>
+      <p>W pakiecie ze światłowodem Twój Plan S kosztowałby 40 zł/mies. Za tyle samo masz Plan M.</p>
+    </div>
+    <div class="cmp">
+      <div class="box now sel" data-plan="s">
+        <span class="note">Teraz masz</span>
+        <h3>Plan S</h3>
+        <span class="gb">150 GB</span>
+        <ul><li>Rozmowy i SMS-y bez limitu</li><li>Roaming w UE</li></ul>
+        <span class="pr"><b>70 zł</b>/mies.</span>
+        <span class="note">w pakiecie: 40 zł/mies.</span>
+        <span class="pst"><span class="on-s">✓ Twój obecny plan</span><span class="lnk on-m" data-pick="s">Zostań przy Planie S</span></span>
+      </div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="box new" data-plan="m">
+        <span class="badge">Polecamy</span>
+        <span class="note">Możesz mieć</span>
+        <h3>Plan M</h3>
+        <span class="gb">500 GB</span>
+        <ul><li>Rozmowy i SMS-y bez limitu</li><li>Roaming w UE</li><li>Internet 5G</li></ul>
+        <span class="pr"><s>80 zł</s> <b>40 zł</b>/mies.</span>
+        <span class="note">w pakiecie ze światłowodem – tyle co Plan S</span>
+        <button class="btn full pst" type="button" data-pick="m"><span class="on-s">Wybierz Plan M</span><span class="on-m">Wybrano ✓</span></button>
+      </div>
+    </div>
+    <p class="note c">Ceny i GB przykładowe. Domyślnie wybrany Plan S. „Dalej” → koszyk w prototypie (światłowód + wybrany plan).</p>
+  </div>
+  <div class="fbar"><button class="btn" type="button" id="ups-next">Dalej z <span id="ups-plan">Planem S</span></button></div>
+</section>
+
+<dialog class="kup-m" id="kup-m" aria-labelledby="kup-t">
+  <button class="kup-x" type="button" aria-label="Zamknij" data-kup-close>×</button>
+  <span class="kup-ic big" id="kup-ic">%</span>
+  <h2 id="kup-t"></h2>
+  <div id="kup-b"></div>
+  <div class="kup-f"><button class="btn o" type="button" data-kup-close>Zamknij</button></div>
+</dialog>
+<script>
+const screens = [...document.querySelectorAll('.screen')];
+function go(i){
+  screens.forEach((s, k) => s.hidden = k !== i);
+  document.querySelectorAll('#tabs button').forEach((b, k) => b.setAttribute('aria-current', k === i));
+  history.replaceState(null, '', '#' + (i + 1)); scrollTo(0, 0);
+  document.querySelectorAll('.dsh').forEach(d => d.scrollLeft = d.scrollWidth);
+}
+document.getElementById('tabs').innerHTML = screens.map((s, i) => `<button type="button" data-go="${i}">${s.dataset.title}</button>`).join(' ');
+/* upsell: Plan S is preselected; picking a card (or its button) switches the choice and the label in the bottom bar */
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-pick], .cmp [data-plan]'); if (!c) return;
+  const p = c.dataset.pick || c.dataset.plan;
+  document.querySelectorAll('.cmp [data-plan]').forEach(k => k.classList.toggle('sel', k.dataset.plan === p));
+  document.getElementById('ups-plan').textContent = p === 'm' ? 'Planem M' : 'Planem S';
+});
+let upsSpeed = '600';
+/* ?wersja=2: no upsell screen – „Wybierz” goes straight to the cart, where the Plan M offer sits on the client's number */
+const ver = new URLSearchParams(location.search).get('wersja') || '1', v2 = ver === '2', v3 = ver === '3' || ver === '4'; /* v4 = v3 + „Twoje korzyści” coupons under the address */
+document.querySelectorAll('[data-ver]').forEach(a => { a.setAttribute('aria-current', a.dataset.ver === ver); if (a.dataset.ver === ver) document.getElementById('ver-cur').textContent = a.textContent + ' ▾'; });
+document.addEventListener('click', e => { const d = document.querySelector('.bar .ver'); if (d.open && !d.contains(e.target)) d.open = false; });
+document.body.classList.toggle('v3', v3);
+document.body.classList.toggle('v4', ver === '4');
+/* benefits carousel: arrows scroll by one coupon and hide at the ends */
+document.querySelectorAll('.kup-car').forEach(c => {
+  const row = c.querySelector('.kup-row'), [pv, nx] = c.querySelectorAll('.kup-arr');
+  const step = () => row.querySelector('.kup').offsetWidth + 16;
+  const upd = () => { pv.disabled = row.scrollLeft < 4; nx.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; };
+  pv.addEventListener('click', () => row.scrollBy({left:-step()})); nx.addEventListener('click', () => row.scrollBy({left:step()}));
+  row.addEventListener('scroll', upd, {passive:true}); new ResizeObserver(upd).observe(row); /* also fires when the screen becomes visible */
+});
+const KUP = {
+  ofer: {wide:true, t:'Oferta dla Ciebie', b:`<p class="center">Wybraliśmy dla Ciebie oferty, które pasują do tego, co już masz w Orange.</p>
+    <div class="rek">
+      <article><span class="ph">zdjęcie</span><span class="tag o">Dla Twojego numeru</span><h3>Plan M zamiast S w promocyjnej cenie</h3><p>Przedłuż umowę na swój numer i przejdź z Planu S na Plan M w promocyjnej cenie.</p><button class="btn full" type="button">Przedłuż z Planem M</button></article>
+      <article><span class="ph">zdjęcie</span><span class="tag">Smartfon</span><h3>iPhone ze zniżką 100 zł</h3><p>Weź iPhone'a do abonamentu i zapłać 100 zł mniej.</p><button class="btn full" type="button">Wybierz iPhone'a</button></article>
+      <article><span class="ph">zdjęcie</span><span class="tag">Black Weeks</span><h3>Rabaty na urządzenia</h3><p>Z planem i bez abonamentu. Taniej m.in. smartwatche Huawei Watch GT 7 i GT 7 Pro.</p><button class="btn full" type="button">Zobacz promocje</button></article>
+      <article><span class="ph">zdjęcie</span><span class="tag">Świąteczne zestawy</span><h3>Smartfon + drugie urządzenie w jednej umowie</h3><p>Tylko z planem, np. Samsung Galaxy S26 z Galaxy A18 albo Xiaomi REDMI Note 17 Pro z REDMI 17. Im wyższy plan, tym lepszy zestaw!</p><button class="btn full" type="button">Wybierz zestaw</button></article>
+    </div>`},
+  ceny: {ic:'Orange', t:'Ceny dla klienta Orange', b:'<p>Jesteś z nami, więc widzisz niższe ceny światłowodu – nawet 30% taniej niż w ofercie dla nowych klientów.</p><ul><li>Ceny na ofertach poniżej już to uwzględniają.</li><li>Przekreślona kwota to cena standardowa.</li><li>Rabat obowiązuje przez cały okres umowy.</li></ul>'},
+  planm: {wide:true, t:'Plan M w cenie Twojego Planu S', b:`<p class="center">W pakiecie ze światłowodem Twój Plan S kosztowałby 40 zł/mies. Za tyle samo masz Plan M.</p>
+    <div class="mcmp">
+      <div class="box now"><span class="note">Teraz masz</span><b>Plan S</b><span class="gb">150 GB</span><ul><li>Rozmowy i SMS-y bez limitu</li><li>Roaming w UE</li></ul><span class="pr"><b>70 zł</b>/mies.</span><span class="note">w pakiecie: 40 zł/mies.</span><span class="pst note">✓ Twój obecny plan</span></div>
+      <span class="arr">→</span>
+      <div class="box new"><span class="badge">Polecamy</span><span class="note">Możesz mieć</span><b>Plan M</b><span class="gb">500 GB</span><ul><li>Rozmowy i SMS-y bez limitu</li><li>Roaming w UE</li><li>Internet 5G</li></ul><span class="pr"><s>80 zł</s> <b>40 zł</b>/mies.</span><span class="note">w pakiecie ze światłowodem – tyle co Plan S</span>
+        <button class="btn full pst" type="button" id="kup-pick"><span class="off">Wybierz Plan M</span><span class="on">Wybrano ✓</span></button></div>
+    </div>`},
+  abo: {ic:'%', t:'Za każdy abonament 20 zł/mies. taniej', b:'<p>Za każdy abonament komórkowy w pakiecie ze światłowodem płacisz <b>20 zł/mies. mniej</b>.</p><ul><li>Dotyczy też abonamentów, które już masz.</li><li>Rabat działa, dopóki masz obie usługi.</li><li>Naliczymy go automatycznie w koszyku.</li></ul>'}
+};
+const kupM = document.getElementById('kup-m');
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-kup]');
+  if (k){ const d = KUP[k.dataset.kup]; document.getElementById('kup-ic').textContent = d.ic; document.getElementById('kup-t').textContent = d.t; document.getElementById('kup-b').innerHTML = d.b;
+    kupM.classList.toggle('wide', !!d.wide); kupM.classList.toggle('picked', document.getElementById('lpup').classList.contains('sel')); kupM.showModal(); return; }
+  if (e.target.closest('[data-kup-close]') || e.target === kupM) kupM.close();
+  if (e.target.closest('#kup-pick')){ const t = document.getElementById('lpup'), on = !t.classList.contains('sel'); t.classList.toggle('sel', on); t.setAttribute('aria-checked', on); kupM.classList.toggle('picked', on); if (on) setTimeout(() => { kupM.close(); (document.body.classList.contains('v4') ? document.querySelector('section.screen:not([hidden]) .dsh') : t).scrollIntoView({block:'center', behavior:'smooth'}); }, 500); }
+});
+/* v3: the Plan M offer is a toggle on the LP; the dishes then show the added plan */
+document.getElementById('lpup').addEventListener('click', e => { const t = e.currentTarget; t.classList.toggle('sel'); t.setAttribute('aria-checked', t.classList.contains('sel')); });
+const UPS = screens.findIndex(s => s.querySelector('#ups-next'));
+if (v2 || v3) document.querySelectorAll('#tabs button')[UPS].hidden = true;
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b || !screens[+b.dataset.go]) return; if (b.dataset.sp) upsSpeed = b.dataset.sp;
+  if (v2 && +b.dataset.go === UPS){ location.href = `index.html?koszyk=klient&predkosc=${upsSpeed}&plan=s&upsell=koszyk`; return; }
+  if (v3 && +b.dataset.go === UPS){ location.href = `index.html?koszyk=klient&predkosc=${upsSpeed}&upsell=${document.getElementById('lpup').classList.contains('sel') ? 'lp' : 'brak'}`; return; }
+  go(+b.dataset.go); });
+/* 'Dalej' leaves the wireframe for the real cart, carrying the fibre speed and the chosen mobile plan */
+document.getElementById('ups-next').addEventListener('click', () => {
+  const plan = document.querySelector('.cmp [data-plan].sel')?.dataset.plan || 's';
+  location.href = `index.html?koszyk=klient&predkosc=${upsSpeed}&plan=${plan}${plan === 'm' ? '&upsell=lp' : ''}`;
+});
+/* ?shot hides the screen switcher, for clean exports */
+if (/[?&]shot\b/.test(location.search)) document.querySelector('.bar').style.display = 'none';
+/* export helpers: &m = Plan M already chosen, &modal=<id> = benefit modal open */
+{ const q = new URLSearchParams(location.search); if (q.has('m')) document.getElementById('lpup').click(); if (q.get('modal')) setTimeout(() => document.querySelector(`section.screen:not([hidden]) [data-kup="${q.get('modal')}"]`)?.click(), 0); }
+{ let i = Math.max(0, Math.min(screens.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)); if ((v2 || v3) && i === UPS) i = UPS - 1; go(i); }
+</script>
+</body>
+</html>

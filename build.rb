@@ -1,6 +1,6 @@
-# Builds offline/multikoszyk-offline.html and offline/wireframe-offline.html:
-# single files (images inside) that work when downloaded from OneDrive and opened with a double click.
-# Run after every change to index.html, wireframe.html or assets/:  ruby build-offline.rb
+# Builds index.html and wireframe.html from index.src.html and wireframe.src.html:
+# single files (images inside) that work on Vercel and when downloaded from OneDrive and opened with a double click.
+# Edit only the .src.html files, then run:  ruby build.rb
 require 'json'
 require 'base64'
 Dir.chdir(__dir__)
@@ -13,9 +13,9 @@ Dir.glob('assets/**/*.*').sort.each do |f|
 end
 
 # Links between the two pages become ?p (prototype) / ?wf (wireframe) on the same file
-proto = File.read('index.html', encoding: 'utf-8')
+proto = File.read('index.src.html', encoding: 'utf-8')
   .gsub('href="wireframe.html"', 'href="?wf"')
-wire = File.read('wireframe.html', encoding: 'utf-8')
+wire = File.read('wireframe.src.html', encoding: 'utf-8')
   .gsub('wireframe.html?', '?wf&').gsub('wireframe.html#', '?wf#')
   .gsub('href="index.html"', 'href="?p"').gsub('index.html?', '?p&')
 
@@ -48,8 +48,8 @@ def loader(title, default_wf, assets_js, proto_js, wire_js, boot)
   HTML
 end
 
-Dir.mkdir('offline') unless Dir.exist?('offline')
+
 a, p, w = js[assets], js[proto], js[wire]
-File.write('offline/multikoszyk-offline.html', loader('Multikoszyk – prototyp (offline)', false, a, p, w, BOOT))
-File.write('offline/wireframe-offline.html', loader('Multikoszyk – wireframe (offline)', true, a, p, w, BOOT))
-puts "OK: #{assets.size} obrazków; " + Dir['offline/*.html'].map { |f| "#{f} #{(File.size(f) / 1048576.0).round(1)} MB" }.join(', ')
+File.write('index.html', loader('Multikoszyk – prototyp', false, a, p, w, BOOT))
+File.write('wireframe.html', loader('Multikoszyk – wireframe', true, a, p, w, BOOT))
+puts "OK: #{assets.size} obrazków; " + %w[index.html wireframe.html].map { |f| "#{f} #{(File.size(f) / 1048576.0).round(1)} MB" }.join(', ')
