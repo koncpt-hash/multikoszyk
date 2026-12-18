@@ -1495,6 +1495,7 @@ h1.ph1{font-size:28px;font-weight:700;margin:0}
         <button type="button" id="go-lp">LP B2C</button>
         <button type="button" id="go-cart">Koszyk B2C</button>
         <button type="button" id="go-cart-split">Koszyk B2C · osobne abonamenty</button>
+        <button type="button" id="go-cart-ftth">Koszyk FTTH only</button>
       </div></details>
       <details class="pmenu"><summary class="btn-s">B2B ▾</summary><div class="pmenu-l">
         <button type="button" id="go-lp-b2b">LP B2B</button>
@@ -2226,6 +2227,7 @@ const MAX_LINES = 10;
 /* under every number: device + add-on services (tertiary buttons) */
 const lineBtns = (n, l) => `<div class="mdev mbtns">${l.dev ? '' : `<button class="btn-t" type="button" data-line-dev="${l.id}" aria-label="Dodaj urządzenie do numeru ${n}">Dodaj urządzenie</button>`}<button class="btn-t" type="button" data-line-vas="${l.id}" aria-label="Usługi dodatkowe do numeru ${n}">Usługi dodatkowe</button></div>`;
 let upsellM = false;
+let ftthOnly = /[?&]ftth\b/.test(location.search); /* B2C cart variant: only the Internet card(s) and „+ Dodaj kolejny internet”, no other services below */
 let mobSplit = /[?&]abo=osobno\b/.test(location.search); /* B2C cart variant: every mobile number in its own card */
 const mUpDiff = () => { const o = svcById('mob').options; return o.find(x => x.id === 'm').price - o.find(x => x.id === 's').price; };
 const mUp = l => {
@@ -3429,6 +3431,7 @@ function renderServices(){
       </div></section>` : '';
   $('services').innerHTML = bunCard + added.map(id => id === 'mob' && mobSplit && !isB2B ? mobSplitCards() : card(svcById(id))).join('') + soloCard + netCards + devCard + mOfferCard()
     + (offers ? `<div class="offers">${offers}</div>` : '');
+  $('services').hidden = ftthOnly && !isB2B;
   /* v2: the personal Plan M offer replaces the generic mobile tile */
   if ($('services').querySelector('.mofr')) $('services').querySelector('.offers #svc-mob')?.remove();
   const n = 1 + state.nets.length + (mobSplit && !isB2B && has('mob') ? state.lines.length - 1 : 0) + (isB2B && soloHas() ? 1 : 0) + (isB2B && state.bundle ? 1 : 0) + ORDER.filter(has).length + state.nets.reduce((a, x) => a + ADDR_SVC.filter(id => netSvc(x, id).length).length, 0);
@@ -4676,7 +4679,9 @@ $('back-lp').addEventListener('click', () => { if (isB2B){ avbReady(); renderAvb
 let cartStarted = false;
 $('go-cart').addEventListener('click', () => { avReady(); if (!cartStarted || isB2B){ isB2B = false; startCart(); } show('cart'); });
 /* the two B2C cart entries switch the mobile layout: one shared card vs one card per number */
-$('go-cart').addEventListener('click', () => { if (mobSplit){ mobSplit = false; renderAll(); } }, true);
+$('go-cart').addEventListener('click', () => { if (mobSplit || ftthOnly){ mobSplit = ftthOnly = false; renderAll(); } }, true);
+/* FTTH only: a fresh cart with the Internet alone */
+$('go-cart-ftth').addEventListener('click', () => { cartStarted = false; $('go-cart').click(); ftthOnly = true; renderAll(); });
 $('go-cart-split').addEventListener('click', () => { $('go-cart').click(); mobSplit = true; renderAll(); });
 $('go-lp').addEventListener('click', () => { isClient = false; demoRun++; $('cursor').classList.remove('on'); avReady(); show('lp'); });
 $('go-lp-b2b').addEventListener('click', () => { show('lpb'); bNav(); });
